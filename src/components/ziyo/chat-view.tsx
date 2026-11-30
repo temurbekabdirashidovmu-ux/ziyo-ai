@@ -28,6 +28,8 @@ const STARTERS = [
   { icon: Code2, label: "Dasturlash", prompt: "Python’da ro‘yxatdagi takroriy elementlarni olib tashlovchi funksiya yozib, tushuntirib ber." },
 ];
 
+const UZBEK_GREETING = /^(salom|assalomu alaykum|assalom alaykum|assalom)[!.,?\s]*$/iu;
+
 type Props = { threadId: string; thread: Thread | undefined };
 
 export function ChatView({ threadId, thread }: Props) {
@@ -54,6 +56,18 @@ export function ChatView({ threadId, thread }: Props) {
       setMessages(history);
       saveMessages(threadId, history);
       setText("");
+      if (UZBEK_GREETING.test(trimmed)) {
+        const reply = [...history, {
+          id: newId(),
+          role: "assistant" as const,
+          content: "Salom! Qanday yordam bera olaman?",
+        }];
+        setMessages(reply);
+        saveMessages(threadId, reply);
+        setStatus("ready");
+        taRef.current?.focus();
+        return;
+      }
       setStatus("submitted");
       const ctrl = new AbortController();
       abortRef.current = ctrl;
@@ -69,13 +83,15 @@ export function ChatView({ threadId, thread }: Props) {
           setStatus("streaming");
           setMessages([...history, { id: assistantId, role: "assistant", content: answer }]);
         });
-        if (!answer.trim()) code = "unknown";
+        if (!answer.trim() && !ctrl.signal.aborted) code = "unknown";
       } catch (e) {
         if (!(e instanceof DOMException && e.name === "AbortError")) code = "browser_model";
       }
       abortRef.current = null;
       setModelStatus(null);
-      const final = answer ? [...history, { id: assistantId, role: "assistant" as const, content: answer }] : history;
+      const final = answer.trim() && !code
+        ? [...history, { id: assistantId, role: "assistant" as const, content: answer.trim() }]
+        : history;
       setMessages(final);
       saveMessages(threadId, final);
       setError(code);
@@ -100,7 +116,7 @@ export function ChatView({ threadId, thread }: Props) {
               <p className="mt-2 max-w-md text-muted-foreground">
                 Savolingizga odatda o‘zbekcha javob beraman. Boshqa tilda javob kerak bo‘lsa, tilini ayting.
               </p>
-              <p className="mt-2 text-sm text-muted-foreground">Birinchi savolda taxminan 512 MB model yuklanadi.</p>
+              <p className="mt-2 text-sm text-muted-foreground">Model kerak bo‘ladigan birinchi savolda taxminan 512 MB yuklanadi.</p>
               <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">
                 {STARTERS.map((s) => (
                   <button
