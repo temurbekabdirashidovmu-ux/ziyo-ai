@@ -9,9 +9,11 @@ export type BrowserModelRequest = {
 };
 
 type ModelEvent =
-  | { type: "loading" | "generating" | "done" | "error" }
+  | { type: "loading" | "generating" | "done" | "error" | "activity" | "language_error" }
   | { type: "delta"; delta: string }
   | { type: "progress"; percent: number };
+
+export class UzbekAnswerError extends Error {}
 
 export type BrowserModelStatus = { phase: "loading" | "generating"; percent?: number };
 
@@ -69,6 +71,8 @@ export async function generateInBrowser(
           case "generating": onStatus({ phase: "generating" }); break;
           case "delta": onDelta(data.delta); break;
           case "done": dispose(); resolve(); break;
+          case "activity": break;
+          case "language_error": dispose(); reject(new UzbekAnswerError()); break;
           case "error": onError(); break;
         }
       };

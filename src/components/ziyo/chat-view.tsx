@@ -17,7 +17,7 @@ import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
 import { ANSWER_LANGUAGES, MODEL_OPTIONS, type AnswerLanguage, type ModelMode } from "@/lib/model-options";
 import { calculateAnswer } from "@/lib/calculator";
-import { generateInBrowser, type BrowserModelStatus } from "@/lib/browser-model";
+import { generateInBrowser, UzbekAnswerError, type BrowserModelStatus } from "@/lib/browser-model";
 import { MAX_MESSAGE_CHARS, trimHistory } from "@/lib/chat-limits";
 import { chatErrorMessages, type ChatErrorCode } from "@/lib/chat-errors";
 import { newId, saveMessages, type StoredMessage, type Thread } from "@/lib/chat-store";
@@ -96,7 +96,7 @@ export function ChatView({ threadId, thread }: Props) {
         });
         if (!answer.trim() && !ctrl.signal.aborted) code = "unknown";
       } catch (e) {
-        if (!(e instanceof DOMException && e.name === "AbortError")) code = "browser_model";
+        if (!(e instanceof DOMException && e.name === "AbortError")) code = e instanceof UzbekAnswerError ? "uzbek_answer" : "browser_model";
       }
       if (abortRef.current !== ctrl) return;
       abortRef.current = null;
