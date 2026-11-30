@@ -16,7 +16,7 @@ import {
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
 import { ANSWER_LANGUAGES, MODEL_OPTIONS, type AnswerLanguage, type ModelMode } from "@/lib/model-options";
-import { findUzbekSource, freezingExplanation, sourceTopic } from "@/lib/uzbek-sources";
+import { findUzbekSource, freezingExplanation, sourceFollowup, sourceTopic } from "@/lib/uzbek-sources";
 import { calculateAnswer } from "@/lib/calculator";
 import { generateInBrowser, UzbekAnswerError, type BrowserModelStatus } from "@/lib/browser-model";
 import { MAX_MESSAGE_CHARS, trimHistory } from "@/lib/chat-limits";
@@ -68,8 +68,10 @@ export function ChatView({ threadId, thread }: Props) {
       setMessages(history);
       saveMessages(threadId, history);
       setText("");
+      const previous = base.at(-1);
+      const sourcedReply = sourceFollowup(trimmed, previous?.role === "assistant" ? previous.content : undefined);
       const quickReply = language === "uz"
-        ? UZBEK_GREETING.test(trimmed) ? "Salom! Qanday yordam bera olaman?" : calculateAnswer(trimmed) ?? freezingExplanation(trimmed)
+        ? UZBEK_GREETING.test(trimmed) ? "Salom! Qanday yordam bera olaman?" : calculateAnswer(trimmed) ?? freezingExplanation(trimmed) ?? sourcedReply
         : null;
       if (quickReply) {
         const reply = [...history, {

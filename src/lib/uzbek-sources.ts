@@ -83,3 +83,26 @@ export async function findUzbekSource(topic: string, signal: AbortSignal, exact 
   const extract = markdownText(page.extract.trim().replace(/\n{3,}/gu, "\n\n"));
   return `**${title}**\n\n${extract}\n\n[Manba: O‘zbekcha Vikipediya · ${title}](${WIKI}/?curid=${page.pageid})`;
 }
+
+const SOURCE_FOLLOWUP = /^(?:manba(?:si)?(?:\s+(?:qani|nima|qayerda))?|manba(?:sini)?\s+(?:ber|ko[’‘ʻʼ']rsat)|havola(?:sini)?(?:\s+(?:ber|qani))?)[.!?]*$/iu;
+const SHORT_FOLLOWUP = /^(?:qisqaroq|qisqa(?:cha)?|bir gapda|bitta gap(?:da| bilan))(?:\s+(?:ayt|aytib ber|yoz|tushuntir))?[.!?]*$/iu;
+const VERIFIED_SOURCE_FOOTER = /\[Manba: [^\n]+\]\((?:https:\/\/uz\.wikipedia\.org\/\?curid=\d+|https:\/\/pubs\.usgs\.gov\/gip\/219\/gip219\.pdf)\)$/u;
+
+export function sourceFollowup(question: string, previousAnswer: string | undefined): string | null {
+  if (!previousAnswer) return null;
+  const footer = VERIFIED_SOURCE_FOOTER.exec(previousAnswer.trimEnd());
+  if (!footer) return null;
+  if (SOURCE_FOLLOWUP.test(question.trim())) return footer[0];
+  if (!SHORT_FOLLOWUP.test(question.trim())) return null;
+
+  const paragraphs = previousAnswer.slice(0, footer.index).trim().split(/\n\n+/u);
+  const prose = paragraphs
+    .filter((paragraph) => !paragraph.startsWith("**") && !paragraph.startsWith("Ushbu maqola "))
+    .join(" ")
+    .replace(/\\([.!?])/gu, "$1");
+  if (!prose) return null;
+
+  const sentences = [...new Intl.Segmenter("uz", { granularity: "sentence" }).segment(prose)];
+  const sentence = sentences[0]?.segment.trim();
+  return sentence ? `${markdownText(sentence)}\n\n${footer[0]}` : null;
+}
