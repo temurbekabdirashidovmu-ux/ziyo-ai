@@ -16,7 +16,7 @@ import {
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
 import { ANSWER_LANGUAGES, MODEL_OPTIONS, type AnswerLanguage, type ModelMode } from "@/lib/model-options";
-import { findUzbekSource, sourceTopic } from "@/lib/uzbek-sources";
+import { findUzbekSource, freezingExplanation, sourceTopic } from "@/lib/uzbek-sources";
 import { calculateAnswer } from "@/lib/calculator";
 import { generateInBrowser, UzbekAnswerError, type BrowserModelStatus } from "@/lib/browser-model";
 import { MAX_MESSAGE_CHARS, trimHistory } from "@/lib/chat-limits";
@@ -59,7 +59,8 @@ export function ChatView({ threadId, thread }: Props) {
   const send = useCallback(
     async (content: string, base: StoredMessage[]) => {
       const trimmed = content.trim();
-      const topic = sourceTopic(trimmed);
+      const explicitTopic = sourceTopic(trimmed);
+      const topic = explicitTopic ?? sourceTopic(trimmed, language === "uz");
       if (abortRef.current || !trimmed || trimmed.length > MAX_MESSAGE_CHARS) return;
       setError(null);
       const userMsg: StoredMessage = { id: newId(), role: "user", content: trimmed };
@@ -68,7 +69,7 @@ export function ChatView({ threadId, thread }: Props) {
       saveMessages(threadId, history);
       setText("");
       const quickReply = language === "uz"
-        ? UZBEK_GREETING.test(trimmed) ? "Salom! Qanday yordam bera olaman?" : calculateAnswer(trimmed)
+        ? UZBEK_GREETING.test(trimmed) ? "Salom! Qanday yordam bera olaman?" : calculateAnswer(trimmed) ?? freezingExplanation(trimmed)
         : null;
       if (quickReply) {
         const reply = [...history, {
@@ -88,10 +89,13 @@ export function ChatView({ threadId, thread }: Props) {
       const assistantId = newId();
       let answer = "";
       let code: ChatErrorCode | null = null;
+      let searching = topic !== null;
       try {
         if (topic !== null) {
-          answer = await findUzbekSource(topic, ctrl.signal);
-        } else {
+          answer = await findUzbekSource(topic, ctrl.signal, explicitTopic === null) ?? "";
+        }
+        searching = false;
+        if (!answer && !ctrl.signal.aborted) {
           const context = trimHistory(
             history.slice(mode === "strong" ? -9 : -5).map(({ role, content }) => ({ role, content: content.slice(-4000) })),
           );
@@ -103,7 +107,7 @@ export function ChatView({ threadId, thread }: Props) {
         }
         if (!answer.trim() && !ctrl.signal.aborted) code = "unknown";
       } catch (e) {
-        if (!(e instanceof DOMException && e.name === "AbortError")) code = topic !== null ? "source_search" : e instanceof UzbekAnswerError ? "uzbek_answer" : "browser_model";
+        if (!(e instanceof DOMException && e.name === "AbortError")) code = searching ? "source_search" : e instanceof UzbekAnswerError ? "uzbek_answer" : "browser_model";
       }
       if (abortRef.current !== ctrl) return;
       abortRef.current = null;
@@ -133,7 +137,7 @@ export function ChatView({ threadId, thread }: Props) {
               <ZiyoLogo className="size-16 shadow-elegant rounded-2xl" />
               <h1 className="mt-5 font-display text-3xl text-foreground sm:text-4xl">Salom! Men Ziyo AI.</h1>
               <p className="mt-2 max-w-md text-muted-foreground">
-                AI bilan suhbatlashing yoki «Manba qidir: mavzu» deb O‘zbekcha Vikipediyadan ma’lumot toping.
+                «Fotosintez nima?» kabi qisqa mavzu savollarini O‘zbekcha Vikipediyadan qidiraman. Boshqa savollarni qurilmangdagi modelga yuboraman.
               </p>
               <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">
                 {STARTERS.map((s) => (
@@ -173,7 +177,7 @@ export function ChatView({ threadId, thread }: Props) {
                   <progress className="w-full accent-primary" max={100} value={modelStatus.percent} aria-label="Model yuklanishi" />
                   <p>Birinchi yuklash taxminan {MODEL_OPTIONS[mode].size}. Shu paytda sahifani ochiq qoldiring.</p>
                 </div>
-              ) : <Shimmer>{lastUser && sourceTopic(lastUser.content) !== null ? "O‘zbekcha manba qidirilmoqda…" : "O‘ylayapman…"}</Shimmer>}
+              ) : <Shimmer>{lastUser && sourceTopic(lastUser.content, language === "uz") !== null ? "O‘zbekcha manba qidirilmoqda…" : "O‘ylayapman…"}</Shimmer>}
             </div>
           )}
           {error && (

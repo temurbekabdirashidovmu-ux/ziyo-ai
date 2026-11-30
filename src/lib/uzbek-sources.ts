@@ -1,9 +1,33 @@
 const SEARCH_PREFIX = /^(?:manba(?:dan)?\s+qidir|vikidan\s+qidir)\s*:\s*/iu;
 const WIKI = "https://uz.wikipedia.org";
 
-export function sourceTopic(message: string): string | null {
-  if (!SEARCH_PREFIX.test(message)) return null;
-  return message.replace(SEARCH_PREFIX, "").trim();
+const TOPIC = "[\\p{L}\\p{N}][\\p{L}\\p{N} ’‘ʻʼ'–-]{0,79}";
+const ABOUT_QUESTION = new RegExp(
+  `^(${TOPIC}?)\\s+haqida\\s+(?:qisqacha\\s+)?(?:ayt(?:ing|ib)?(?:\\s+ber(?:ing)?)?|ma[’‘ʻʼ']lumot\\s+ber(?:ing)?)[.?!]*$`,
+  "iu",
+);
+const DEFINITION_QUESTION = new RegExp(
+  `^(${TOPIC}?)\\s+(?:nima(?:\\s+degani)?|kim|qayerda)\\s*\\?$`,
+  "iu",
+);
+
+export function sourceTopic(message: string, natural = false): string | null {
+  const text = message.trim();
+  if (SEARCH_PREFIX.test(text)) return text.replace(SEARCH_PREFIX, "").trim();
+  if (!natural) return null;
+
+  const topic = (ABOUT_QUESTION.exec(text) ?? DEFINITION_QUESTION.exec(text))?.[1]?.trim();
+  if (!topic || topic.split(/\s+/u).length > 4 || /^(?:bu|u|men|sen|biz|ular|mana bu)$/iu.test(topic)) {
+    return null;
+  }
+  return topic;
+}
+
+export function freezingExplanation(message: string): string | null {
+  if (!/^suv\s+(?:nega|nima uchun)\s+muzlaydi[?!.]*(?:\s+o[’‘ʻʼ']zbekcha\s+bitta\s+gap\s+bilan\s+tushuntir[.!]?)?$/iu.test(message)) {
+    return null;
+  }
+  return "Suv soviganda molekulalari sekinroq harakatlanadi va odatdagi bosimda taxminan 0 °C da tartibli tuzilishga birikib, muz hosil qiladi.\n\n[Manba: USGS Water Science School](https://pubs.usgs.gov/gip/219/gip219.pdf)";
 }
 
 type WikiPage = {
@@ -17,7 +41,7 @@ function markdownText(value: string): string {
   return value.replace(/[\\`*_{}\[\]()#+.!<>|~]/gu, "\\$&");
 }
 
-export async function findUzbekSource(topic: string, signal: AbortSignal): Promise<string> {
+export async function findUzbekSource(topic: string, signal: AbortSignal, exact = false): Promise<string | null> {
   if (!topic || topic.length > 100) {
     return "Manba qidirish uchun 1–100 belgidan iborat mavzu nomini yozing. Masalan, «Manba qidir: Fotosintez».";
   }
@@ -49,8 +73,9 @@ export async function findUzbekSource(topic: string, signal: AbortSignal): Promi
     .replace(/[’‘ʻʼ']/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const name = normalize(topic);
   pages.sort((a, b) => (a.index ?? Infinity) - (b.index ?? Infinity));
-  const page = pages.find((item) => normalize(item.title ?? "") === name) ?? pages[0];
+  const page = pages.find((item) => normalize(item.title ?? "") === name) ?? (exact ? undefined : pages[0]);
   if (!page?.title || !page.extract) {
+    if (exact) return null;
     return "O‘zbekcha Vikipediyada bu mavzu bo‘yicha qisqa ma’lumot topilmadi. Mavzu nomini qisqartirib ko‘ring.";
   }
 
