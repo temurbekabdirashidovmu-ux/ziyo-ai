@@ -15,6 +15,7 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
+import { calculateAnswer } from "@/lib/calculator";
 import { generateInBrowser, type BrowserModelStatus } from "@/lib/browser-model";
 import { MAX_MESSAGE_CHARS, trimHistory } from "@/lib/chat-limits";
 import { chatErrorMessages, type ChatErrorCode } from "@/lib/chat-errors";
@@ -24,7 +25,7 @@ import { ZiyoLogo } from "./logo";
 const STARTERS = [
   { icon: Languages, label: "Ingliz tili", prompt: "Ingliz tilida \"Present Perfect\" zamonini oddiy misollar bilan tushuntirib ber." },
   { icon: BookOpen, label: "Nemis tili", prompt: "Nemis tilida o‘zimni tanishtirish uchun 10 ta foydali ibora va ularning tarjimasini yoz." },
-  { icon: Calculator, label: "Matematika", prompt: "x² − 5x + 6 = 0 tenglamani bosqichma-bosqich yech." },
+  { icon: Calculator, label: "Matematika", prompt: "Hisobla: (24 + 16) × 3 ÷ 4" },
   { icon: Code2, label: "Dasturlash", prompt: "Python’da ro‘yxatdagi takroriy elementlarni olib tashlovchi funksiya yozib, tushuntirib ber." },
 ];
 
@@ -43,7 +44,11 @@ export function ChatView({ threadId, thread }: Props) {
 
   useEffect(() => {
     taRef.current?.focus();
-    return () => abortRef.current?.abort();
+    return () => {
+      const pending = abortRef.current;
+      abortRef.current = null;
+      pending?.abort();
+    };
   }, []);
 
   const send = useCallback(
@@ -56,11 +61,14 @@ export function ChatView({ threadId, thread }: Props) {
       setMessages(history);
       saveMessages(threadId, history);
       setText("");
-      if (UZBEK_GREETING.test(trimmed)) {
+      const quickReply = UZBEK_GREETING.test(trimmed)
+        ? "Salom! Qanday yordam bera olaman?"
+        : calculateAnswer(trimmed);
+      if (quickReply) {
         const reply = [...history, {
           id: newId(),
           role: "assistant" as const,
-          content: "Salom! Qanday yordam bera olaman?",
+          content: quickReply,
         }];
         setMessages(reply);
         saveMessages(threadId, reply);
@@ -87,9 +95,10 @@ export function ChatView({ threadId, thread }: Props) {
       } catch (e) {
         if (!(e instanceof DOMException && e.name === "AbortError")) code = "browser_model";
       }
+      if (abortRef.current !== ctrl) return;
       abortRef.current = null;
       setModelStatus(null);
-      const final = answer.trim() && !code
+      const final = answer.trim() && !code && !ctrl.signal.aborted
         ? [...history, { id: assistantId, role: "assistant" as const, content: answer.trim() }]
         : history;
       setMessages(final);
