@@ -15,6 +15,7 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
+import { generateInBrowser } from "@/lib/browser-model";
 import { MAX_MESSAGE_CHARS, trimHistory } from "@/lib/chat-limits";
 import { chatErrorMessages, type ChatErrorCode } from "@/lib/chat-errors";
 import { newId, saveMessages, type StoredMessage, type Thread } from "@/lib/chat-store";
@@ -29,41 +30,11 @@ const STARTERS = [
 
 type Props = { threadId: string; thread: Thread | undefined };
 
-async function readSse(res: Response, onDelta: (t: string) => void): Promise<ChatErrorCode | null> {
-  const reader = res.body?.getReader();
-  if (!reader) return "unknown";
-  const dec = new TextDecoder();
-  let buf = "";
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, { stream: true });
-    const lines = buf.split("\n");
-    buf = lines.pop() ?? "";
-    for (const line of lines) {
-      if (!line.startsWith("data:")) continue;
-      const data = line.slice(5).trim();
-      if (!data || data === "[DONE]") continue;
-      let ev: { type?: string; delta?: string; error?: { code?: string } };
-      try {
-        ev = JSON.parse(data);
-      } catch {
-        continue;
-      }
-      if (ev.type === "response.output_text.delta" && typeof ev.delta === "string") onDelta(ev.delta);
-      else if (ev.type === "error" || ev.type === "response.failed") {
-        const c = ev.error?.code ?? "";
-        return c.includes("rate") ? "rate_limited" : c.includes("payment") ? "payment_required" : "unknown";
-      }
-    }
-  }
-  return null;
-}
-
 export function ChatView({ threadId, thread }: Props) {
   const [messages, setMessages] = useState<StoredMessage[]>(() => thread?.messages ?? []);
   const [status, setStatus] = useState<ChatStatus>("ready");
   const [error, setError] = useState<ChatErrorCode | null>(null);
+  const [loadingModel, setLoadingModel] = useState(false);
   const [text, setText] = useState("");
   const abortRef = useRef<AbortController | null>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -76,7 +47,7 @@ export function ChatView({ threadId, thread }: Props) {
   const send = useCallback(
     async (content: string, base: StoredMessage[]) => {
       const trimmed = content.trim();
-      if (!trimmed || trimmed.length > MAX_MESSAGE_CHARS) return;
+      if (abortRef.current || !trimmed || trimmed.length > MAX_MESSAGE_CHARS) return;
       setError(null);
       const userMsg: StoredMessage = { id: newId(), role: "user", content: trimmed };
       const history = [...base.filter((m) => !m.error), userMsg];
@@ -90,29 +61,20 @@ export function ChatView({ threadId, thread }: Props) {
       let answer = "";
       let code: ChatErrorCode | null = null;
       try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            messages: trimHistory(history.map(({ role, content: c }) => ({ role, content: c }))),
-          }),
-          signal: ctrl.signal,
+        const context = trimHistory(
+          history.slice(-5).map(({ role, content }) => ({ role, content: content.slice(-4000) })),
+        );
+        await generateInBrowser(context, ctrl.signal, setLoadingModel, (delta) => {
+          answer += delta;
+          setStatus("streaming");
+          setMessages([...history, { id: assistantId, role: "assistant", content: answer }]);
         });
-        if (!res.ok) {
-          const j = (await res.json().catch(() => ({}))) as { error?: ChatErrorCode };
-          code = j.error && j.error in chatErrorMessages ? j.error : "unknown";
-        } else {
-          code = await readSse(res, (d) => {
-            answer += d;
-            setStatus("streaming");
-            setMessages([...history, { id: assistantId, role: "assistant", content: answer }]);
-          });
-          if (!code && !answer) code = "unknown";
-        }
+        if (!answer.trim()) code = "unknown";
       } catch (e) {
-        if (!(e instanceof DOMException && e.name === "AbortError")) code = "network";
+        if (!(e instanceof DOMException && e.name === "AbortError")) code = "browser_model";
       }
       abortRef.current = null;
+      setLoadingModel(false);
       const final = answer ? [...history, { id: assistantId, role: "assistant" as const, content: answer }] : history;
       setMessages(final);
       saveMessages(threadId, final);
@@ -136,7 +98,7 @@ export function ChatView({ threadId, thread }: Props) {
               <ZiyoLogo className="size-16 shadow-elegant rounded-2xl" />
               <h1 className="mt-5 font-display text-3xl text-foreground sm:text-4xl">Salom! Men Ziyo AI.</h1>
               <p className="mt-2 max-w-md text-muted-foreground">
-                Istalgan savolingizni o‘zbek, rus, ingliz yoki nemis tilida bering — shu tilda javob beraman.
+                AI shu brauzerda ishlaydi. Birinchi savolda taxminan 512 MB model yuklanadi.
               </p>
               <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">
                 {STARTERS.map((s) => (
@@ -170,7 +132,7 @@ export function ChatView({ threadId, thread }: Props) {
           )}
           {status === "submitted" && (
             <div role="status" aria-live="polite">
-              <Shimmer>O‘ylayapman…</Shimmer>
+              <Shimmer>{loadingModel ? "AI modeli yuklanmoqda…" : "O‘ylayapman…"}</Shimmer>
             </div>
           )}
           {error && (

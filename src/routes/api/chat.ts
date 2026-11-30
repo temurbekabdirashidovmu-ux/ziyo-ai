@@ -24,8 +24,8 @@ export const Route = createFileRoute("/api/chat")({
         const parsed = chatRequestSchema.safeParse(body);
         if (!parsed.success) return fail("invalid_input");
 
-        const apiKey = process.env.GEMINI_API_KEY;
-        const model = process.env.GEMINI_MODEL;
+        const apiKey = process.env["GEMINI_API_KEY"];
+        const model = process.env["GEMINI_MODEL"];
         if (!apiKey || !model) return fail("not_configured");
 
         try {
