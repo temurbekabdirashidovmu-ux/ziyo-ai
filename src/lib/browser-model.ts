@@ -1,5 +1,13 @@
 import type { ChatTurn } from "./chat-limits";
 
+import type { AnswerLanguage, ModelMode } from "./model-options";
+
+export type BrowserModelRequest = {
+  messages: ChatTurn[];
+  mode: ModelMode;
+  language: AnswerLanguage;
+};
+
 type ModelEvent =
   | { type: "loading" | "generating" | "done" | "error" }
   | { type: "delta"; delta: string }
@@ -9,15 +17,21 @@ export type BrowserModelStatus = { phase: "loading" | "generating"; percent?: nu
 
 let worker: Worker | undefined;
 let busy = false;
+let workerMode: ModelMode | undefined;
 
 export async function generateInBrowser(
-  messages: ChatTurn[],
+  request: BrowserModelRequest,
   signal: AbortSignal,
   onStatus: (status: BrowserModelStatus) => void,
   onDelta: (delta: string) => void,
 ): Promise<void> {
   signal.throwIfAborted();
   if (busy) throw new Error("The model is busy");
+  if (worker && workerMode !== request.mode) {
+    worker.terminate();
+    worker = undefined;
+  }
+  workerMode = request.mode;
   const active = worker ??= new Worker(new URL("./browser-model.worker.ts", import.meta.url), {
     type: "module",
   });
@@ -62,7 +76,7 @@ export async function generateInBrowser(
       active.addEventListener("error", onError);
       signal.addEventListener("abort", onAbort, { once: true });
       watch();
-      active.postMessage(messages);
+      active.postMessage(request);
     });
   } finally {
     busy = false;

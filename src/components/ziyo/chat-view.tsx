@@ -15,6 +15,7 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
+import { ANSWER_LANGUAGES, MODEL_OPTIONS, type AnswerLanguage, type ModelMode } from "@/lib/model-options";
 import { calculateAnswer } from "@/lib/calculator";
 import { generateInBrowser, type BrowserModelStatus } from "@/lib/browser-model";
 import { MAX_MESSAGE_CHARS, trimHistory } from "@/lib/chat-limits";
@@ -38,6 +39,8 @@ export function ChatView({ threadId, thread }: Props) {
   const [status, setStatus] = useState<ChatStatus>("ready");
   const [error, setError] = useState<ChatErrorCode | null>(null);
   const [modelStatus, setModelStatus] = useState<BrowserModelStatus | null>(null);
+  const [mode, setMode] = useState<ModelMode>("light");
+  const [language, setLanguage] = useState<AnswerLanguage>("uz");
   const [text, setText] = useState("");
   const abortRef = useRef<AbortController | null>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -61,9 +64,9 @@ export function ChatView({ threadId, thread }: Props) {
       setMessages(history);
       saveMessages(threadId, history);
       setText("");
-      const quickReply = UZBEK_GREETING.test(trimmed)
-        ? "Salom! Qanday yordam bera olaman?"
-        : calculateAnswer(trimmed);
+      const quickReply = language === "uz"
+        ? UZBEK_GREETING.test(trimmed) ? "Salom! Qanday yordam bera olaman?" : calculateAnswer(trimmed)
+        : null;
       if (quickReply) {
         const reply = [...history, {
           id: newId(),
@@ -84,9 +87,9 @@ export function ChatView({ threadId, thread }: Props) {
       let code: ChatErrorCode | null = null;
       try {
         const context = trimHistory(
-          history.slice(-5).map(({ role, content }) => ({ role, content: content.slice(-4000) })),
+          history.slice(mode === "strong" ? -9 : -5).map(({ role, content }) => ({ role, content: content.slice(-4000) })),
         );
-        await generateInBrowser(context, ctrl.signal, setModelStatus, (delta) => {
+        await generateInBrowser({ messages: context, mode, language }, ctrl.signal, setModelStatus, (delta) => {
           answer += delta;
           setStatus("streaming");
           setMessages([...history, { id: assistantId, role: "assistant", content: answer }]);
@@ -107,7 +110,7 @@ export function ChatView({ threadId, thread }: Props) {
       setStatus(code ? "error" : "ready");
       taRef.current?.focus();
     },
-    [threadId],
+    [threadId, mode, language],
   );
 
   const busy = status === "submitted" || status === "streaming";
@@ -125,7 +128,6 @@ export function ChatView({ threadId, thread }: Props) {
               <p className="mt-2 max-w-md text-muted-foreground">
                 Savolingizga odatda o‘zbekcha javob beraman. Boshqa tilda javob kerak bo‘lsa, tilini ayting.
               </p>
-              <p className="mt-2 text-sm text-muted-foreground">Model kerak bo‘ladigan birinchi savolda taxminan 512 MB yuklanadi.</p>
               <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">
                 {STARTERS.map((s) => (
                   <button
@@ -162,7 +164,7 @@ export function ChatView({ threadId, thread }: Props) {
                 <div className="max-w-sm space-y-2 text-sm text-muted-foreground">
                   <p>{modelStatus.percent === undefined ? "Model yuklanishi boshlanmoqda…" : modelStatus.percent === 100 ? "Model ishga tushirilmoqda…" : `AI modeli yuklanmoqda · ${modelStatus.percent}%`}</p>
                   <progress className="w-full accent-primary" max={100} value={modelStatus.percent} aria-label="Model yuklanishi" />
-                  <p>Birinchi yuklash taxminan 512 MB. Shu paytda sahifani ochiq qoldiring.</p>
+                  <p>Birinchi yuklash taxminan {MODEL_OPTIONS[mode].size}. Shu paytda sahifani ochiq qoldiring.</p>
                 </div>
               ) : <Shimmer>O‘ylayapman…</Shimmer>}
             </div>
@@ -194,6 +196,26 @@ export function ChatView({ threadId, thread }: Props) {
 
       <div className="border-t bg-background/90 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
         <div className="mx-auto w-full max-w-3xl">
+          <div className="mb-2 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+            <label className="flex items-center gap-2">
+              AI rejimi
+              <select className="rounded-md border bg-card px-2 py-1 text-foreground" value={mode}
+                disabled={busy} onChange={(event) => setMode(event.target.value as ModelMode)}>
+                {Object.entries(MODEL_OPTIONS).map(([key, model]) => (
+                  <option key={key} value={key}>{model.label} · {model.size}</option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-2">
+              Javob tili
+              <select className="rounded-md border bg-card px-2 py-1 text-foreground" value={language}
+                disabled={busy} onChange={(event) => setLanguage(event.target.value as AnswerLanguage)}>
+                {Object.entries(ANSWER_LANGUAGES).map(([key, item]) => (
+                  <option key={key} value={key}>{item.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
           <PromptInput onSubmit={(msg) => void send(msg.text ?? text, messages)} className="bg-card">
             <PromptInputTextarea
               ref={taRef}
