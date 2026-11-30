@@ -15,7 +15,7 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
-import { generateInBrowser } from "@/lib/browser-model";
+import { generateInBrowser, type BrowserModelStatus } from "@/lib/browser-model";
 import { MAX_MESSAGE_CHARS, trimHistory } from "@/lib/chat-limits";
 import { chatErrorMessages, type ChatErrorCode } from "@/lib/chat-errors";
 import { newId, saveMessages, type StoredMessage, type Thread } from "@/lib/chat-store";
@@ -34,7 +34,7 @@ export function ChatView({ threadId, thread }: Props) {
   const [messages, setMessages] = useState<StoredMessage[]>(() => thread?.messages ?? []);
   const [status, setStatus] = useState<ChatStatus>("ready");
   const [error, setError] = useState<ChatErrorCode | null>(null);
-  const [loadingModel, setLoadingModel] = useState(false);
+  const [modelStatus, setModelStatus] = useState<BrowserModelStatus | null>(null);
   const [text, setText] = useState("");
   const abortRef = useRef<AbortController | null>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -64,7 +64,7 @@ export function ChatView({ threadId, thread }: Props) {
         const context = trimHistory(
           history.slice(-5).map(({ role, content }) => ({ role, content: content.slice(-4000) })),
         );
-        await generateInBrowser(context, ctrl.signal, setLoadingModel, (delta) => {
+        await generateInBrowser(context, ctrl.signal, setModelStatus, (delta) => {
           answer += delta;
           setStatus("streaming");
           setMessages([...history, { id: assistantId, role: "assistant", content: answer }]);
@@ -74,7 +74,7 @@ export function ChatView({ threadId, thread }: Props) {
         if (!(e instanceof DOMException && e.name === "AbortError")) code = "browser_model";
       }
       abortRef.current = null;
-      setLoadingModel(false);
+      setModelStatus(null);
       const final = answer ? [...history, { id: assistantId, role: "assistant" as const, content: answer }] : history;
       setMessages(final);
       saveMessages(threadId, final);
@@ -132,7 +132,13 @@ export function ChatView({ threadId, thread }: Props) {
           )}
           {status === "submitted" && (
             <div role="status" aria-live="polite">
-              <Shimmer>{loadingModel ? "AI modeli yuklanmoqda…" : "O‘ylayapman…"}</Shimmer>
+              {modelStatus?.phase === "loading" ? (
+                <div className="max-w-sm space-y-2 text-sm text-muted-foreground">
+                  <p>{modelStatus.percent === undefined ? "Model yuklanishi boshlanmoqda…" : modelStatus.percent === 100 ? "Model ishga tushirilmoqda…" : `AI modeli yuklanmoqda · ${modelStatus.percent}%`}</p>
+                  <progress className="w-full accent-primary" max={100} value={modelStatus.percent} aria-label="Model yuklanishi" />
+                  <p>Birinchi yuklash taxminan 512 MB. Shu paytda sahifani ochiq qoldiring.</p>
+                </div>
+              ) : <Shimmer>O‘ylayapman…</Shimmer>}
             </div>
           )}
           {error && (

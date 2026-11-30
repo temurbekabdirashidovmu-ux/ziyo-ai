@@ -13,6 +13,11 @@ self.onmessage = async ({ data }: MessageEvent<ChatTurn[]>) => {
       model = pipeline("text-generation", "onnx-community/Qwen2.5-0.5B-Instruct", {
         device: "wasm",
         dtype: "q8",
+        progress_callback: (event) => {
+          if (event.status === "progress" && event.file.endsWith(".onnx")) {
+            self.postMessage({ type: "progress", percent: Math.min(100, Math.floor(event.progress)) });
+          }
+        },
       }).catch((error) => {
         model = undefined;
         throw error;

@@ -2,7 +2,10 @@ import type { ChatTurn } from "./chat-limits";
 
 type ModelEvent =
   | { type: "loading" | "generating" | "done" | "error" }
-  | { type: "delta"; delta: string };
+  | { type: "delta"; delta: string }
+  | { type: "progress"; percent: number };
+
+export type BrowserModelStatus = { phase: "loading" | "generating"; percent?: number };
 
 let worker: Worker | undefined;
 let busy = false;
@@ -10,7 +13,7 @@ let busy = false;
 export async function generateInBrowser(
   messages: ChatTurn[],
   signal: AbortSignal,
-  onStatus: (loading: boolean) => void,
+  onStatus: (status: BrowserModelStatus) => void,
   onDelta: (delta: string) => void,
 ): Promise<void> {
   signal.throwIfAborted();
@@ -21,7 +24,9 @@ export async function generateInBrowser(
   busy = true;
   try {
     await new Promise<void>((resolve, reject) => {
+      let timer: ReturnType<typeof setTimeout>;
       const dispose = () => {
+        clearTimeout(timer);
         active.removeEventListener("message", onMessage);
         active.removeEventListener("error", onError);
         signal.removeEventListener("abort", onAbort);
@@ -38,10 +43,16 @@ export async function generateInBrowser(
         worker = undefined;
         reject(new Error("Browser model failed"));
       };
+      const watch = () => {
+        clearTimeout(timer);
+        timer = setTimeout(onError, 90_000);
+      };
       const onMessage = ({ data }: MessageEvent<ModelEvent>) => {
+        watch();
         switch (data.type) {
-          case "loading": onStatus(true); break;
-          case "generating": onStatus(false); break;
+          case "loading": onStatus({ phase: "loading" }); break;
+          case "progress": onStatus({ phase: "loading", percent: data.percent }); break;
+          case "generating": onStatus({ phase: "generating" }); break;
           case "delta": onDelta(data.delta); break;
           case "done": dispose(); resolve(); break;
           case "error": onError(); break;
@@ -50,6 +61,7 @@ export async function generateInBrowser(
       active.addEventListener("message", onMessage);
       active.addEventListener("error", onError);
       signal.addEventListener("abort", onAbort, { once: true });
+      watch();
       active.postMessage(messages);
     });
   } finally {
