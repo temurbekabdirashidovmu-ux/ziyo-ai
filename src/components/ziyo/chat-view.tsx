@@ -98,8 +98,9 @@ export function ChatView({ threadId, thread }: Props) {
               <ZiyoLogo className="size-16 shadow-elegant rounded-2xl" />
               <h1 className="mt-5 font-display text-3xl text-foreground sm:text-4xl">Salom! Men Ziyo AI.</h1>
               <p className="mt-2 max-w-md text-muted-foreground">
-                AI shu brauzerda ishlaydi. Birinchi savolda taxminan 512 MB model yuklanadi.
+                Savolingizga odatda o‘zbekcha javob beraman. Boshqa tilda javob kerak bo‘lsa, tilini ayting.
               </p>
+              <p className="mt-2 text-sm text-muted-foreground">Birinchi savolda taxminan 512 MB model yuklanadi.</p>
               <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">
                 {STARTERS.map((s) => (
                   <button
