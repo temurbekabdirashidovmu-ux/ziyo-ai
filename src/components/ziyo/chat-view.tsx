@@ -16,6 +16,7 @@ import {
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
 import { ANSWER_LANGUAGES, MODEL_OPTIONS, type AnswerLanguage, type ModelMode } from "@/lib/model-options";
+import { findUzbekSource, sourceTopic } from "@/lib/uzbek-sources";
 import { calculateAnswer } from "@/lib/calculator";
 import { generateInBrowser, UzbekAnswerError, type BrowserModelStatus } from "@/lib/browser-model";
 import { MAX_MESSAGE_CHARS, trimHistory } from "@/lib/chat-limits";
@@ -26,6 +27,7 @@ import { ZiyoLogo } from "./logo";
 const STARTERS = [
   { icon: Languages, label: "Ingliz tili", prompt: "Ingliz tilida \"Present Perfect\" zamonini oddiy misollar bilan tushuntirib ber." },
   { icon: BookOpen, label: "Nemis tili", prompt: "Nemis tilida o‘zimni tanishtirish uchun 10 ta foydali ibora va ularning tarjimasini yoz." },
+  { icon: BookOpen, label: "O‘zbekcha manba", prompt: "Manba qidir: Fotosintez" },
   { icon: Calculator, label: "Matematika", prompt: "Hisobla: (24 + 16) × 3 ÷ 4" },
   { icon: Code2, label: "Dasturlash", prompt: "Python’da ro‘yxatdagi takroriy elementlarni olib tashlovchi funksiya yozib, tushuntirib ber." },
 ];
@@ -57,6 +59,7 @@ export function ChatView({ threadId, thread }: Props) {
   const send = useCallback(
     async (content: string, base: StoredMessage[]) => {
       const trimmed = content.trim();
+      const topic = sourceTopic(trimmed);
       if (abortRef.current || !trimmed || trimmed.length > MAX_MESSAGE_CHARS) return;
       setError(null);
       const userMsg: StoredMessage = { id: newId(), role: "user", content: trimmed };
@@ -86,17 +89,21 @@ export function ChatView({ threadId, thread }: Props) {
       let answer = "";
       let code: ChatErrorCode | null = null;
       try {
-        const context = trimHistory(
-          history.slice(mode === "strong" ? -9 : -5).map(({ role, content }) => ({ role, content: content.slice(-4000) })),
-        );
-        await generateInBrowser({ messages: context, mode, language }, ctrl.signal, setModelStatus, (delta) => {
-          answer += delta;
-          setStatus("streaming");
-          setMessages([...history, { id: assistantId, role: "assistant", content: answer }]);
-        });
+        if (topic !== null) {
+          answer = await findUzbekSource(topic, ctrl.signal);
+        } else {
+          const context = trimHistory(
+            history.slice(mode === "strong" ? -9 : -5).map(({ role, content }) => ({ role, content: content.slice(-4000) })),
+          );
+          await generateInBrowser({ messages: context, mode, language }, ctrl.signal, setModelStatus, (delta) => {
+            answer += delta;
+            setStatus("streaming");
+            setMessages([...history, { id: assistantId, role: "assistant", content: answer }]);
+          });
+        }
         if (!answer.trim() && !ctrl.signal.aborted) code = "unknown";
       } catch (e) {
-        if (!(e instanceof DOMException && e.name === "AbortError")) code = e instanceof UzbekAnswerError ? "uzbek_answer" : "browser_model";
+        if (!(e instanceof DOMException && e.name === "AbortError")) code = topic !== null ? "source_search" : e instanceof UzbekAnswerError ? "uzbek_answer" : "browser_model";
       }
       if (abortRef.current !== ctrl) return;
       abortRef.current = null;
@@ -126,7 +133,7 @@ export function ChatView({ threadId, thread }: Props) {
               <ZiyoLogo className="size-16 shadow-elegant rounded-2xl" />
               <h1 className="mt-5 font-display text-3xl text-foreground sm:text-4xl">Salom! Men Ziyo AI.</h1>
               <p className="mt-2 max-w-md text-muted-foreground">
-                Savolingizga odatda o‘zbekcha javob beraman. Boshqa tilda javob kerak bo‘lsa, tilini ayting.
+                AI bilan suhbatlashing yoki «Manba qidir: mavzu» deb O‘zbekcha Vikipediyadan ma’lumot toping.
               </p>
               <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">
                 {STARTERS.map((s) => (
@@ -166,7 +173,7 @@ export function ChatView({ threadId, thread }: Props) {
                   <progress className="w-full accent-primary" max={100} value={modelStatus.percent} aria-label="Model yuklanishi" />
                   <p>Birinchi yuklash taxminan {MODEL_OPTIONS[mode].size}. Shu paytda sahifani ochiq qoldiring.</p>
                 </div>
-              ) : <Shimmer>O‘ylayapman…</Shimmer>}
+              ) : <Shimmer>{lastUser && sourceTopic(lastUser.content) !== null ? "O‘zbekcha manba qidirilmoqda…" : "O‘ylayapman…"}</Shimmer>}
             </div>
           )}
           {error && (
