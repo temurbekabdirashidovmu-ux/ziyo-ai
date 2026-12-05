@@ -31,7 +31,7 @@ async function database(path, options = {}) {
 const geminiKey=process.env.GEMINI_API_KEY||process.env.GOOGLE_API_KEY;
 const aiKey=process.env.EXAM_AI_KEY||geminiKey;
 const aiBase=process.env.EXAM_AI_API_BASE||(geminiKey?'https://generativelanguage.googleapis.com/v1beta/openai/':null);
-const aiModel=process.env.EXAM_AI_MODEL||(geminiKey?'gemini-2.5-flash':null);
+const aiModel=process.env.EXAM_AI_MODEL||(geminiKey?'gemini-3.5-flash':null);
 let selectedGemini;
 async function provider(path, body) {
   if(geminiKey&&!process.env.EXAM_AI_API_BASE&&path==='chat/completions'){
@@ -42,7 +42,7 @@ async function provider(path, body) {
       if(!res.ok)throw Object.assign(Error('Model discovery failed'),{providerStatus:res.status});
       const models=(await res.json()).models||[];
       const available=models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')&&/gemini/i.test(m.name)&&!/image|audio|live|tts|embedding|robotics/i.test(m.name)).sort((a,b)=>Number(/flash/i.test(b.name))-Number(/flash/i.test(a.name)));
-      selectedGemini=available.find(m=>m.name==='models/'+aiModel)?.name||available.find(m=>!/preview|experimental|exp-/i.test(m.name))?.name||available[0]?.name;
+      selectedGemini=available.find(m=>m.name==='models/'+aiModel)?.name||available.find(m=>/gemini-3\.5-flash/i.test(m.name))?.name||available.find(m=>!/preview|experimental|exp-/i.test(m.name))?.name||available[0]?.name;
       if(!selectedGemini)throw Object.assign(Error('No model'),{providerStatus:404,stage:'discovery'});
     }
     const res=await fetch(base+selectedGemini+':generateContent',{method:'POST',headers,signal:AbortSignal.timeout(35000),body:JSON.stringify({contents:[{role:'user',parts:[{text:body.messages.map(m=>m.content).join('\n\n')}]}]})});
