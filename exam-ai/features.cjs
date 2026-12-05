@@ -32,7 +32,24 @@ const geminiKey=process.env.GEMINI_API_KEY||process.env.GOOGLE_API_KEY;
 const aiKey=process.env.EXAM_AI_KEY||geminiKey;
 const aiBase=process.env.EXAM_AI_API_BASE||(geminiKey?'https://generativelanguage.googleapis.com/v1beta/openai/':null);
 const aiModel=process.env.EXAM_AI_MODEL||(geminiKey?'gemini-2.5-flash':null);
+let selectedGemini;
 async function provider(path, body) {
+  if(geminiKey&&!process.env.EXAM_AI_API_BASE&&path==='chat/completions'){
+    const headers={'x-goog-api-key':geminiKey,'Content-Type':'application/json'};
+    const base='https://generativelanguage.googleapis.com/v1beta/';
+    if(!selectedGemini){
+      const res=await fetch(base+'models?pageSize=100',{headers,signal:AbortSignal.timeout(10000)});
+      if(!res.ok)throw Object.assign(Error('Model discovery failed'),{providerStatus:res.status});
+      const models=(await res.json()).models||[];
+      const available=models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')&&/gemini.*flash/i.test(m.name)&&!/image|audio|live|tts|embedding/i.test(m.name));
+      selectedGemini=available.find(m=>m.name==='models/'+aiModel)?.name||available.find(m=>!/preview|experimental|exp-/i.test(m.name))?.name||available[0]?.name;
+      if(!selectedGemini)throw Object.assign(Error('No model'),{providerStatus:404});
+    }
+    const res=await fetch(base+selectedGemini+':generateContent',{method:'POST',headers,signal:AbortSignal.timeout(35000),body:JSON.stringify({contents:[{role:'user',parts:[{text:body.messages.map(m=>m.content).join('\n\n')}]}]})});
+    if(!res.ok){if(res.status===404)selectedGemini=null;throw Object.assign(Error('Gemini failed'),{providerStatus:res.status});}
+    const result=await res.json();
+    return {choices:[{message:{content:result.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('')}}]};
+  }
   const response = await fetch(new URL(path,aiBase),{
     method:'POST', signal:AbortSignal.timeout(22000),
     headers:{Authorization:'Bearer '+aiKey,...(body instanceof FormData?{}:{'Content-Type':'application/json'})},
