@@ -4,13 +4,22 @@ const files = require('./assets.json');
 const uiFs = require('node:fs');
 const uiPath = require('node:path');
 const uiZlib = require('node:zlib');
-for (const [route, name, type] of [['/','claude-index.html','text/html; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8']]) {
+for (const [route, name, type] of [['/','claude-index.html','text/html; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8']]) {
   files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name))).toString('base64')};
 }
 const feature = require('./features.cjs');
+const {banks, summary} = require('./practice-data.cjs');
+const protectedBanks = JSON.stringify(banks);
+const photos = new Map(uiFs.readdirSync(uiPath.join(__dirname,'photos')).filter(name=>/^\d+\.webp$/.test(name)).map(name=>[
+  '/photos/'+name,uiFs.readFileSync(uiPath.join(__dirname,'photos',name))
+]));
+const audioFiles = new Map([1, 2, 3].map(index => [
+  '/audio/listening-' + index + '.mp3',
+  uiFs.readFileSync(uiPath.join(__dirname, 'audio', 'listening-' + index + '.mp3'))
+]));
 const clientId = process.env.GOOGLE_CLIENT_ID;
 const origin = process.env.RENDER_EXTERNAL_URL || process.env.APP_ORIGIN;
-const secret = crypto.randomBytes(32);
+const secret = process.env.EXAM_SESSION_KEY ? crypto.createHash('sha256').update(process.env.EXAM_SESSION_KEY).digest() : crypto.randomBytes(32);
 const b64 = value => Buffer.from(value).toString('base64url');
 const sign = value => crypto.createHmac('sha256', secret).update(value).digest('base64url');
 const envelope = data => { const body=b64(JSON.stringify(data)); return body+'.'+sign(body); };
@@ -31,16 +40,17 @@ async function dbAccounts(path='',options={}) {
  if(!key||!process.env.EXAM_SUPABASE_URL) throw Error('database unavailable');
  const response=await fetch(new URL('/rest/v1/exam_accounts'+path,process.env.EXAM_SUPABASE_URL),{...options,headers:{apikey:key,...(key.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+key}),'Content-Type':'application/json',...options.headers}});
  if(!response.ok) throw Error('database unavailable');
- return response.status===204?null:await response.json();
+ const body = await response.text();
+ return body ? JSON.parse(body) : null;
 }
-async function access(account) {
+async function access(account, register = false) {
  if(!account?.email) return null;
  if(account.email===ownerEmail) return {...accountInfo(account),allowed:true};
- await dbAccounts('?on_conflict=user_sub',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({user_sub:account.sub,email:account.email})});
+ if (register) await dbAccounts('?on_conflict=user_sub',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({user_sub:account.sub,email:account.email})});
  const [row]=await dbAccounts('?user_sub=eq.'+encodeURIComponent(account.sub));
  if(!row) throw Error('account unavailable');
  const trialEnds=new Date(Date.parse(row.first_seen)+7*86400000).toISOString();
- return {...accountInfo(account),role:row.role,trialEnds,allowed:Date.parse(trialEnds)>Date.now()||Date.parse(row.premium_until)>Date.now()};
+ return {...accountInfo(account),role:row.role,trialEnds,premiumUntil:row.premium_until,allowed:Date.parse(trialEnds)>Date.now()||Date.parse(row.premium_until)>Date.now()};
 }
 const cookie = (name, value, age) => '__Host-'+name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+age;
 let keys, keyExpiry=0;
@@ -67,9 +77,9 @@ http.createServer(async (req,res)=>{
   const cookies=Object.fromEntries((req.headers.cookie||'').split(';').map(x=>x.trim().split('=')));
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
+  const session=unpack(cookies['__Host-session']||'');
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
   if(req.method==='GET'&&path==='/auth/status'){
-    const session=unpack(cookies['__Host-session']||'');
     if(session) {try{return send(200,await access(session)||accountInfo(session));}catch{return send(503,{error:'Account database unavailable'});}}
     if(!clientId||!origin) return send(503,{});
     const nonce=crypto.randomBytes(24).toString('base64url');
@@ -90,26 +100,78 @@ http.createServer(async (req,res)=>{
       const {credential}=JSON.parse(body);
       if(typeof credential!=='string')return send(400,{});
       const account=await validate(credential,nonce);
+      if (!account.email) return send(401,{});
+      let permissions;
+      try { permissions = await access(account, true); } catch { return send(503,{error:'Hisob bazasi vaqtincha mavjud emas.'}); }
       res.setHeader('Set-Cookie',[cookie('session',envelope({...account,exp:Date.now()+3600000}),3600),cookie('nonce','',0)]);
-      return send(200,await access(account)||accountInfo(account));
+      return send(200,permissions);
     } catch {return send(401,{});}
   }
   if(path==='/api/admin/accounts' && ['GET','POST'].includes(req.method)){
-    const session=unpack(cookies['__Host-session']||'');
     if(session?.email!==ownerEmail)return send(403,{});
     try{
       if(req.method==='GET')return send(200,await dbAccounts('?select=user_sub,email,role,first_seen,premium_until&limit=100'));
       if(!origin||req.headers.origin!==origin)return send(403,{});
       let body='';for await(const chunk of req){body+=chunk;if(body.length>4096)return send(413,{});}
-      const {sub,role}=JSON.parse(body);
-      if(typeof sub!=='string'||!['user','admin'].includes(role))return send(400,{});
-      await dbAccounts('?user_sub=eq.'+encodeURIComponent(sub),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({role})});
+      const {sub,role,premiumDays}=JSON.parse(body);
+      if(typeof sub!=='string'||!/^\d{1,40}$/.test(sub))return send(400,{error:'Hisob noto‘g‘ri.'});
+      const changes = {};
+      if (role !== undefined) {
+        if (!['user','admin'].includes(role)) return send(400,{error:'Rol noto‘g‘ri.'});
+        changes.role = role;
+      }
+      if (premiumDays !== undefined) {
+        if (!Number.isInteger(premiumDays) || premiumDays < 0 || premiumDays > 365) return send(400,{error:'Kun soni 0–365 bo‘lishi kerak.'});
+        changes.premium_until = premiumDays ? new Date(Date.now() + premiumDays * 86400000).toISOString() : null;
+      }
+      if (!Object.keys(changes).length) return send(400,{error:'Yangilanish kiritilmadi.'});
+      const updated = await dbAccounts('?user_sub=eq.'+encodeURIComponent(sub),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(changes)});
+      if (!updated?.length) return send(404,{error:'Hisob topilmadi.'});
       return send(200,{ok:true});
     }catch{return send(503,{error:'Account database unavailable'});}
   }
+  if (req.method === 'GET' && path === '/api/catalog') return send(200, summary);
+  const practiceRead = ['GET','HEAD'].includes(req.method) && (path === '/api/banks' || audioFiles.has(path));
+  const practiceWrite = req.method === 'POST' && ['/api/results','/api/evaluate'].includes(path);
+  if (practiceRead || practiceWrite) {
+    if (practiceWrite && (!origin || req.headers.origin !== origin)) return send(403,{});
+    if (!session?.email) return send(401,{error:'Mashqlarni ochish uchun Google hisobiga kiring.'});
+    let permissions;
+    try { permissions = await access(session); }
+    catch { return send(503,{error:'Hisob bazasi vaqtincha mavjud emas.'}); }
+    if (!permissions?.allowed) return send(403,{error:'7 kunlik sinov muddati tugagan. Kirish uchun obunani faollashtiring.'});
+    if (path === '/api/banks') {
+      res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      return res.end(req.method === 'HEAD' ? undefined : protectedBanks);
+    }
+    if (audioFiles.has(path)) {
+      const audio = audioFiles.get(path);
+      const headers = {'Content-Type':'audio/mpeg','Cache-Control':'private, no-store','Accept-Ranges':'bytes'};
+      const range = req.headers.range;
+      if (!range) {
+        res.writeHead(200,{...headers,'Content-Length':audio.length});
+        return res.end(req.method === 'HEAD' ? undefined : audio);
+      }
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+      const start = match?.[1] ? Number(match[1]) : Math.max(0,audio.length - Number(match?.[2]));
+      const end = !match?.[1] || !match[2] ? audio.length - 1 : Math.min(audio.length - 1,Number(match[2]));
+      if (!match || (!match[1] && !match[2]) || start > end) {
+        res.writeHead(416,{...headers,'Content-Range':'bytes */'+audio.length});
+        return res.end();
+      }
+      res.writeHead(206,{...headers,'Content-Range':'bytes '+start+'-'+end+'/'+audio.length,'Content-Length':end-start+1});
+      return res.end(req.method === 'HEAD' ? undefined : audio.subarray(start,end+1));
+    }
+  }
+  if (['GET','HEAD'].includes(req.method) && photos.has(path)) {
+    const photo=photos.get(path);
+    res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'public, max-age=86400','Content-Length':photo.length});
+    return res.end(req.method==='HEAD'?undefined:photo);
+  }
+  if (path === '/banks.js') return send(404,{});
   if ((path==='/api/certificates' && req.method==='GET') || (path==='/api/certificates/verify' && req.method==='POST') || (path==='/api/results' && ['GET','POST'].includes(req.method)) || (path==='/api/evaluate' && req.method==='POST')) {
     if (req.method==='POST' && (!origin || req.headers.origin!==origin)) return send(403,{});
-    return feature(req,path,unpack(cookies['__Host-session']||''),send);
+    return feature(req,path,session,send);
   }
   const file=Object.hasOwn(files,path)?files[path]:null;
   if(!file||req.method!=='GET')return send(404,{});

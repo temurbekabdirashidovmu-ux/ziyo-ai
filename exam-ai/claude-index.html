@@ -76,9 +76,11 @@ footer{text-align:center;padding:20px;color:var(--mut)}
  .crit{grid-template-columns:90px 1fr 48px}section{padding:18px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ring .v{stroke-dashoffset:var(--o)}}
+[hidden]{display:none!important} audio{max-width:100%} #access-status:empty{display:none} #listening-slot{margin:12px 0} details{padding:14px;background:var(--card);border-radius:12px} summary{cursor:pointer}
+#topic{white-space:pre-line} #skill-pictures img{flex:1 1 180px;min-width:0;max-width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:12px;background:var(--soft)}
 </style>
 <header><div class="brand"><i>E</i><div>Exam AI <span>Ta’lim markazi</span></div></div>
 <nav aria-label="Asosiy menyu"><button data-page="home"><i>🏠</i>Bosh sahifa</button><button data-page="quiz"><i>📝</i>Testlar</button><button data-page="skills"><i>🎤</i>Speaking / Writing</button><button data-page="history"><i>📊</i>Natijalar</button><button data-page="plans"><i>⭐</i>Obunalar</button></nav>
 <button id="theme" aria-label="Yorug‘ / qorong‘i rejim">◐</button></header>
-<main><section class="account"><div id="google-login"></div><p id="google-status" role="status"></p></section><div id="app"></div><script type="module" src="/google.js"></script></main>
-<footer>Exam AI · Mustaqil mashq platformasi</footer><script type="module" src="app.js"></script></html>
+<main><section class="account"><div id="google-login"></div><p id="google-status" role="status"></p><p id="access-status"></p><button id="admin-entry" type="button" data-page="admin" hidden>Hisoblarni boshqarish</button></section><div id="app"></div><script type="module" src="/google.js"></script></main>
+<footer>Exam AI · Mustaqil mashq platformasi · <a href="/privacy">Maxfiylik va foydalanish</a></footer><script type="module" src="app.js"></script></html>

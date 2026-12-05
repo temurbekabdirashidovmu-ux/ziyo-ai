@@ -1,0 +1,51 @@
+{
+  "English Listening": [
+    {
+      "title": "Library orientation",
+      "script": "Welcome to Riverside Library. The building opens at nine on weekdays, but the study room is available from ten. To use the study room, book a seat online the day before. You can bring water, but please leave food in the café downstairs. Today, the introduction to the library starts at eleven beside the main entrance.",
+      "questions": [
+        ["When does the study room open on weekdays?", ["At nine", "At ten", "At eleven", "At noon"], 1, "The study room is available from ten."],
+        ["How should a visitor reserve a study seat?", ["Call on the same day", "Ask at the café", "Book online the previous day", "Sign up at the main entrance"], 2, "Visitors should book a seat online the day before."],
+        ["Where does today's introduction begin?", ["In the study room", "In the upstairs corridor", "At the café", "Beside the main entrance"], 3, "The guide says to meet beside the main entrance."]
+      ]
+    },
+    {
+      "title": "A change of plans at the station",
+      "script": "Passengers for Millford, please listen carefully. The eleven twenty service has been cancelled because of a signal problem. Your existing tickets are valid on the twelve o five train, which will leave from platform four instead of platform two. If you need to arrive earlier, an express bus leaves from outside the eastern entrance in fifteen minutes. Seats on the bus are limited, so speak to a member of staff before joining the queue.",
+      "questions": [
+        ["Why was the train cancelled?", ["Bad weather", "A signal problem", "A staff shortage", "Track repairs planned for tomorrow"], 1, "The announcement gives a signal problem as the reason."],
+        ["Which platform should passengers use for the next train?", ["Platform one", "Platform two", "Platform three", "Platform four"], 3, "The next service will leave from platform four."],
+        ["What should people do before joining the bus queue?", ["Buy a new ticket", "Speak to a staff member", "Visit platform two", "Book a seat online"], 1, "The announcement asks passengers to speak to a member of staff."]
+      ]
+    },
+    {
+      "title": "A community repair workshop",
+      "script": "When our repair workshop began, we expected people to come mainly to save money. That mattered, of course, but many regular visitors told us they kept returning because they enjoyed learning from their neighbours. This term we are moving from the town hall to the old post office. The hall was easy to reach, but we could never leave tools there overnight. At the new venue we can store equipment, and a volunteer will show beginners how to use it safely. Anyone can visit, although help with phones is available only on the first Saturday of each month.",
+      "questions": [
+        ["What encouraged many regular visitors to return?", ["A discount on new tools", "Learning from neighbours", "Easier travel to the venue", "Free phone repairs every week"], 1, "Regular visitors said they enjoyed learning from their neighbours."],
+        ["Why is the workshop moving?", ["The old venue had no parking", "Fewer volunteers are available", "The new venue allows overnight storage", "The town hall is being demolished"], 2, "The old hall did not let them leave tools overnight."],
+        ["When is phone help offered?", ["Every week", "On the first Saturday each month", "On weekdays", "On the last Sunday each month"], 1, "Phone help is offered only on the first Saturday of the month."]
+      ]
+    }
+  ],
+  "English Reading": [
+    {
+      "title": "A market with less waste",
+      "passage": "Last spring, traders at Oak Street Market began offering a small discount to shoppers who brought their own containers. At first, several stallholders worried that taking orders would become slower. The market office then printed a simple guide explaining which types of container were suitable for each food. Within two months the stalls reported using fewer disposable boxes, although sales remained stable. The organisers plan to keep the scheme and collect feedback from shoppers who have not yet used it.",
+      "questions": [
+        ["What worried some traders at first?", ["Orders might take longer", "The market would close", "Customers would buy larger amounts", "Food prices would fall"], 0, "They worried taking orders would become slower."],
+        ["What did the market office do?", ["Made containers free", "Printed a guide", "Increased the discount", "Introduced new food rules"], 1, "The office printed a guide on suitable containers."],
+        ["What happened to sales?", ["They increased sharply", "They went down", "They stayed stable", "They were not mentioned"], 2, "The passage says sales remained stable."]
+      ]
+    },
+    {
+      "title": "A different kind of museum visit",
+      "passage": "The town museum used to provide a guided tour every hour, but visitors often missed the beginning and had to wait. It now offers short audio stories that people can start beside selected objects. Visitors can still join a guide on Saturday afternoons. A museum educator says the new system helps families spend longer at objects that interest them. The team is also collecting suggestions from visitors who prefer written information, since only half of the stories currently have transcripts.",
+      "questions": [
+        ["Why did some visitors used to wait?", ["The museum opened late", "They missed the start of a tour", "They needed headphones", "They could not find a ticket"], 1, "Visitors who missed the start had to wait."],
+        ["When is an in-person guide still available?", ["Every morning", "On Sunday afternoons", "On Saturday afternoons", "Only on public holidays"], 2, "Guided visits are still offered on Saturday afternoons."],
+        ["What would especially help people who prefer reading?", ["More written transcripts", "Longer opening hours", "Fewer exhibits", "Additional headphones"], 0, "Only half of the audio stories currently have transcripts."]
+      ]
+    }
+  ]
+}

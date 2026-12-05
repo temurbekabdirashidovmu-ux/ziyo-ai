@@ -1,10 +1,22 @@
-import {call,showResults,bindEvaluation} from './features.js';
-import {banks,languages} from './banks.js';
+import {call,showResults} from './features.js';
+let catalog={languages:[],total:0,bankCount:0},account=null,banks,pageVersion=0,currentPage='home';
+const catalogRequest=call('/api/catalog').then(data=>{catalog=data;return data});
+const accountRequest=call('/auth/status').then(data=>{
+ account=data;
+ document.querySelector('#admin-entry').hidden=data.role!=='superadmin';
+ if(data.trialEnds){
+  const date=new Date(data.trialEnds).toLocaleDateString('uz-UZ',{timeZone:'Asia/Tashkent'});
+  const status=document.querySelector('#access-status');
+  const premium=Date.parse(data.premiumUntil)>Date.now();
+  status.textContent=premium?'Faol obuna · '+new Date(data.premiumUntil).toLocaleDateString('uz-UZ',{timeZone:'Asia/Tashkent'})+' gacha':data.allowed?'7 kunlik sinov · '+date+' gacha':'7 kunlik sinov muddati tugagan.';
+ }
+ return data;
+}).catch(()=>null);
 const app=document.querySelector('#app');let quiz=null,timer=null,closeEvaluation;
 const $=s=>document.querySelector(s);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=()=>{try{return JSON.parse(localStorage.getItem('cefr-local-results')||'[]')}catch{return[]}};
-const total=Object.values(banks).flat().length;
+
 const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const pctOf=r=>r.total?Math.round(r.score/r.total*100):0;
 function stats(){const r=read(),pct=r.map(pctOf),days=new Set(r.map(x=>x.day).filter(Boolean));let streak=0;const d=new Date();
@@ -12,51 +24,300 @@ function stats(){const r=read(),pct=r.map(pctOf),days=new Set(r.map(x=>x.day).fi
  return {r,n:r.length,avg:pct.length?Math.round(pct.reduce((a,b)=>a+b,0)/pct.length):0,best:pct.length?Math.max(...pct):0,xp:r.reduce((a,x)=>a+x.score*10,0),streak}}
 const chart=r=>r.length?'<div class="bars" role="img" aria-label="Oxirgi natijalar grafigi">'+r.slice(0,8).reverse().map((x,i)=>'<div style="height:'+Math.max(pctOf(x),4)+'%;animation-delay:'+i*60+'ms"><em>'+pctOf(x)+'%</em></div>').join('')+'</div>':'<p class="empty">Hali natijalar yo‘q. Birinchi testni ishlang.</p>';
 const enter=()=>{app.classList.remove('in');void app.offsetWidth;app.classList.add('in')};
-function page(p){closeEvaluation?.();closeEvaluation=undefined;clearInterval(timer);quiz=null;
+async function page(p){const version=++pageVersion;currentPage=p;closeEvaluation?.();closeEvaluation=undefined;clearInterval(timer);quiz=null;
 document.querySelectorAll('nav [data-page]').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
-if(p==='home'){const s=stats();app.innerHTML='<section class="hero"><div><small>'+languages.length+' til · A1–C2</small><h1>Imtihonga ishonch bilan tayyorlaning.</h1><p>Mustaqil amaliy mashqlar, testlar va shaxsiy natijalar.</p><button data-page="quiz">Mashqni boshlash</button></div><div class="m" aria-hidden="true">🎓</div></section>'
+if(['quiz','skills','admin'].includes(p)){
+ app.innerHTML='<section><p role="status">Yuklanmoqda…</p></section>';
+ try{
+  const user=await accountRequest;
+  if(version!==pageVersion)return;
+  if(p==='admin'){
+   if(user?.role!=='superadmin'){void page('home');return;}
+   await adminPage(version);
+   return;
+  }
+  if(!user?.name)throw Error(user?'Sinovni boshlash uchun Google hisobiga kiring.':'Hisobga ulanish vaqtincha mavjud emas.');
+  if(!user.allowed||(!user.unlimited&&Math.max(Date.parse(user.trialEnds)||0,Date.parse(user.premiumUntil)||0)<=Date.now())){
+   app.innerHTML='<section><h2>Sinov muddati tugagan</h2><p>Mashqlarni davom ettirish uchun hisobingizga obuna faollashtirilishi kerak.</p><button data-page="plans">Obunalar</button></section>';enter();return;
+  }
+  if(p==='quiz')banks=await call('/api/banks');
+  if(p==='skills')await catalogRequest;
+  if(version!==pageVersion)return;
+ }catch(error){
+  if(version===pageVersion)app.innerHTML='<section><h2>Mashqlar</h2><p role="status">'+esc(error.message)+'</p><button data-page="'+p+'">Qayta urinish</button></section>';
+  return;
+ }
+}
+const {languages,total,bankCount}=catalog;
+if(p==='home'){const s=stats();app.innerHTML='<section class="hero"><div>'+(languages.length?'<small>'+languages.length+' til · A1–C2</small>':'')+'<h1>Imtihonga ishonch bilan tayyorlaning.</h1><p>Mustaqil amaliy mashqlar, testlar va shaxsiy natijalar.</p><button data-page="quiz">Mashqni boshlash</button></div><div class="m" aria-hidden="true">🎓</div></section>'
 +'<div class="stats"><div class="stat"><b>🔥 '+s.streak+'</b><span>kun ketma-ket</span></div><div class="stat"><b>⚡ '+s.xp+'</b><span>XP</span></div><div class="stat"><b>'+s.avg+'%</b><span>o‘rtacha natija</span></div><div class="stat"><b>'+s.best+'%</b><span>eng yaxshi natija</span></div></div>'
 +'<section><h2>Oxirgi natijalar</h2>'+chart(s.r)+'</section>'
-+'<div class="grid"><article><h2>'+total+'</h2> Original mashq savoli</article><article><h2>'+Object.keys(banks).length+'</h2> Yo‘nalish</article><article><h2>'+languages.length+'</h2> Til</article></div>'
++(total?'<div class="grid"><article><h2>'+total+'</h2> Original mashq savoli</article><article><h2>'+bankCount+'</h2> Yo‘nalish</article><article><h2>'+languages.length+'</h2> Til</article></div>':'')
 }
-if(p==='quiz'){app.innerHTML='<section><h2>Testlarni tanlang</h2><label>Yo‘nalish<select id="bank">'+Object.entries(banks).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.length+')</option>').join('')+'</select></label><label>Paket<select id="batch"></select></label><p><small>Har paketda 20 savol, vaqt: savol boshiga 1 daqiqa. Klaviaturada 1–4 raqamlari va ← → tugmalari ishlaydi.</small></p><button id="start">Boshlash</button></section>';const update=()=>{$('#batch').innerHTML=Array.from({length:Math.ceil(banks[$('#bank').value].length/20)},(_,i)=>'<option value="'+i+'">'+(i+1)+'-paket</option>').join('')};$('#bank').onchange=update;update();$('#start').onclick=()=>{const bank=$('#bank').value,batch=+$('#batch').value,qs=banks[bank].slice(batch*20,batch*20+20);quiz={bank,batch,id:crypto.randomUUID(),qs,i:0,answers:{},end:Date.now()+qs.length*60000};render();timer=setInterval(tick,500)}}
-if(p==='skills'){app.innerHTML='<section><h2>Speaking / Writing</h2><label>Til<select id="lang">'+languages.map(l=>'<option>'+esc(l[1])+'</option>').join('')+'</select></label><label>Rejim<select id="skill-regime"><option value="AUTO">Imtihon — avtomatik CEFR</option><option value="practice">Mashq — darajani tanlash</option></select></label><label id="target-level" hidden>Daraja<select id="level">'+['A1','A2','B1','B2','C1','C2'].map(l=>'<option>'+l+'</option>').join('')+'</select></label><label>Format<select id="exam-format"><option>Multilevel</option><option>IELTS</option><option>Goethe</option><option>TELC</option></select></label><label>Ko‘nikma<select id="mode"><option>Speaking</option><option>Writing</option></select></label><label>Qism<select id="skill-part"></select></label><div class="actions"><button id="new-variant" class="secondary">Yangi variant</button><button id="start-skill" class="secondary">Taymerni boshlash</button><span id="skill-clock"></span></div><h3 id="topic"></h3><div id="skill-pictures" style="display:flex;gap:12px;flex-wrap:wrap"></div><p id="skill-limit"></p><textarea id="answer" rows="7" maxlength="6000" placeholder="Javobingizni yozing"></textarea><small id="wc"></small><div id="evaluate-controls"><div id="voice"><div class="actions"><button type="button" id="mic-start">Mikrofonni boshlash</button><button type="button" id="mic-stop" disabled>To‘xtatish</button></div><audio id="mic-preview" controls hidden></audio><p id="mic-status"></p><label>Ovozli javob<input type="file" accept="audio/webm,audio/mp4,audio/ogg" capture></label><label><input type="checkbox"> Ovozimni baholash uchun AI xizmatiga yuborishga roziman</label></div><p>Norasmiy baholash. Javobni yuborishda shaxsiy ma’lumotlarni yozma.</p><button>AI bilan baholash</button><output role="status" style="display:block;white-space:pre-wrap"></output></div><div id="score-box"></div></section>';
-const formats={Multilevel:{Speaking:[['Part 1.1',30],['Part 1.2',105],['Part 2',120],['Part 3',120]],Writing:[['Task 1.1',600,50],['Task 1.2',900,150],['Task 2',2100,200]]},IELTS:{Speaking:[['Part 1',300],['Part 2',120],['Part 3',300]],Writing:[['Task 1',1200,150],['Task 2',2400,250]]},Goethe:{Speaking:[['Teil 1',240],['Teil 2',300]],Writing:[['Teil 1',3000,150],['Teil 2',1500,100]]},TELC:{Speaking:[['Teil 1',180],['Teil 2',360],['Teil 3',360]],Writing:[['Schreiben',1800,150]]}};
+if(p==='quiz'){
+ app.innerHTML='<section><h2>Testlarni tanlang</h2><label>Yo‘nalish<select id="bank">'+Object.entries(banks).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.reduce((sum,x)=>sum+(x.questions?.length||1),0)+')</option>').join('')+'</select></label><label>Variant<select id="batch"></select></label><p id="batch-info"></p><button id="start">Boshlash</button></section>';
+ const update=()=>{
+  const items=banks[$('#bank').value];
+  const variants=items[0]?.questions?items.map(item=>item.title):Array.from({length:Math.ceil(items.length/20)},(_,i)=>(i+1)+'-paket');
+  $('#batch').innerHTML=variants.map((name,i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('');
+  $('#batch-info').textContent=items[0]?.audio?'Har variant uchun alohida MP3. Ovoz sun’iy diktor yordamida yozilgan.':'Klaviaturada 1–4 raqamlari va ← → tugmalari ishlaydi.';
+ };
+ $('#bank').onchange=update;update();
+ $('#start').onclick=()=>{
+  const bank=$('#bank').value,batch=+$('#batch').value,items=banks[bank];
+  const variant=items[batch]?.questions?items[batch]:null,qs=variant?.questions||items.slice(batch*20,batch*20+20);
+  quiz={bank,batch,id:crypto.randomUUID(),qs,variant,i:0,answers:{},end:Date.now()+(variant?.audio?5:qs.length)*60000};
+  render();timer=setInterval(tick,500);
+ };
+}
+if(p==='skills'){app.innerHTML='<section><h2>Speaking / Writing</h2><label>Til<select id="lang">'+languages.map(l=>'<option>'+esc(l[1])+'</option>').join('')+'</select></label><label>Rejim<select id="skill-regime"><option value="AUTO">Imtihon — avtomatik CEFR</option><option value="practice">Mashq — darajani tanlash</option></select></label><label id="target-level" hidden>Daraja<select id="level">'+['A1','A2','B1','B2','C1','C2'].map(l=>'<option>'+l+'</option>').join('')+'</select></label><label>Format<select id="exam-format"><option>Multilevel</option><option>IELTS</option><option>Goethe</option><option>TELC</option><option>Umumiy mashq</option></select></label><label>Ko‘nikma<select id="mode"><option>Speaking</option><option>Writing</option></select></label><label>Qism<select id="skill-part"></select></label><div class="actions"><button id="new-variant" class="secondary">Yangi variant</button><button id="start-skill" class="secondary">Taymerni boshlash</button><span id="skill-clock"></span><button id="skill-prev" class="secondary">Oldingi savol</button><button id="skill-next" class="secondary">Keyingi savol</button></div><h3 id="topic"></h3><div id="skill-pictures" style="display:flex;gap:12px;flex-wrap:wrap"></div><p id="skill-limit"></p><textarea id="answer" rows="7" maxlength="6000" placeholder="Javobingizni yozing"></textarea><small id="wc"></small><div id="evaluate-controls"><div id="voice"><div class="actions"><button type="button" id="mic-start">Mikrofonni boshlash</button><button type="button" id="mic-stop" disabled>To‘xtatish</button></div><audio id="mic-preview" controls hidden></audio><p id="mic-status"></p><label>Ovozli javob<input type="file" accept="audio/webm,audio/mp4,audio/ogg" ></label><label><input type="checkbox"> Ovozimni baholash uchun AI xizmatiga yuborishga roziman</label></div><p>Norasmiy baholash. Javobni yuborishda shaxsiy ma’lumotlarni yozma.</p><button>AI bilan baholash</button><output role="status" style="display:block;white-space:pre-wrap"></output></div><div id="score-box"></div></section>';
+const formats={Multilevel:{Speaking:[['Part 1.1',30],['Part 1.2',45],['Part 2',120],['Part 3',120]],Writing:[['Task 1.1',600,50],['Task 1.2',900,150],['Task 2',2100,200]]},IELTS:{Speaking:[['Part 1',300],['Part 2',120],['Part 3',300]],Writing:[['Task 1',1200,150],['Task 2',2400,250]]},Goethe:{Speaking:[['Teil 1',240],['Teil 2',300]],Writing:[['Teil 1',3000,150],['Teil 2',1500,100]]},TELC:{Speaking:[['Teil 1',180],['Teil 2',360],['Teil 3',360]],Writing:[['Schreiben',1800,150]]}};
+formats['Umumiy mashq']={Speaking:[['Og‘zaki javob',120]],Writing:[['Yozma javob',1200,150]]};
 const themes={en:['public transport','online learning','sustainable consumption','community events','healthy habits','travel'],de:['öffentliche Verkehrsmittel','Online-Lernen','nachhaltiger Konsum','Veranstaltungen','Gesundheit','Reisen']};
-let variant=0,skillTimer;const parts=()=>formats[$('#exam-format').value][$('#mode').value];
-const topic=()=>{clearInterval(skillTimer);$('#skill-clock').textContent='';const practice=$('#skill-regime').value==='practice';$('#target-level').style.display=practice?'':'none';const part=parts()[$('#skill-part').selectedIndex]||parts()[0];const lang=languages[$('#lang').selectedIndex][0];const german=/^(de|deu|german)$/i.test(lang);const theme=(german?themes.de:themes.en)[variant%6];const i=$('#skill-part').selectedIndex;const writing=$('#mode').value==='Writing';const f=$('#exam-format').value;let q;
-if(writing){if(f==='Multilevel'&&i<2)q=german?(i===0?'Schreiben Sie einem Freund eine informelle Nachricht über ':'Schreiben Sie eine formelle E-Mail an die Organisation über ')+theme:(i===0?'Write an informal message to a friend about ':'Write a formal email to the organisation about ')+theme;else q=german?'Schreiben Sie einen Forumsbeitrag über '+theme+'. Begründen Sie Ihre Meinung und nennen Sie Alternativen.':'Write a response about '+theme+'. Explain your opinion, give reasons and examples.';}else{q=german?['Was denken Sie über '+theme+'? Welche Erfahrungen haben Sie? Was bevorzugen Sie?','Vergleichen Sie zwei Situationen zum Thema '+theme+'. Nennen Sie Unterschiede und Vorteile.','Sprechen Sie über '+theme+'. Beschreiben Sie Erfahrungen, Vorteile und Nachteile.','Diskutieren Sie Argumente für und gegen '+theme+'.'][Math.min(i,3)]:['What do you think about '+theme+'? What experience do you have? What do you prefer?','Compare two situations involving '+theme+'. Explain differences and advantages.','Speak about '+theme+'. Describe experiences, advantages and disadvantages.','Discuss arguments for and against '+theme+'.'][Math.min(i,3)];}
-const pictures=$('#skill-pictures');pictures.replaceChildren();if(!writing&&f==='Multilevel'&&(i===1||i===2)){const pairs=[['🚲','🚌'],['📚','💻'],['🛍️','♻️'],['🎭','🏞️'],['🥗','🍔'],['🚆','✈️']];for(const symbol of pairs[variant%6]){const panel=document.createElement('div');panel.style.cssText='flex:1;min-width:120px;padding:24px;text-align:center;font-size:72px;border:1px solid #aaa;border-radius:12px';panel.textContent=symbol;pictures.append(panel)}q+=(german?' Vergleichen Sie die beiden Symbole.':' Compare the two illustrated situations.');}$('#topic').textContent=q;$('#skill-limit').textContent=part[0]+' · '+Math.round(part[1]/60*10)/10+' daqiqa'+(part[2]?' · '+part[2]+' so‘z (mashq maqsadi)':'')+' · '+(variant+1)+'-variant';};
-const resetParts=()=>{$('#skill-part').innerHTML=parts().map(p=>'<option>'+esc(p[0])+'</option>').join('');topic()};$('#exam-format').onchange=resetParts;$('#mode').onchange=resetParts;$('#skill-part').onchange=topic;$('#lang').onchange=topic;$('#skill-regime').onchange=topic;$('#level').onchange=topic;$('#new-variant').onclick=()=>{variant=(variant+1)%6;topic()};$('#start-skill').onclick=()=>{clearInterval(skillTimer);const part=parts()[$('#skill-part').selectedIndex];let prep=$('#mode').value==='Speaking'&&($('#exam-format').value==='Multilevel'&&['Part 2','Part 3'].includes(part[0])||$('#exam-format').value==='IELTS'&&part[0]==='Part 2');let end=Date.now()+(prep?60:part[1])*1000;const update=()=>{let n=Math.max(0,Math.ceil((end-Date.now())/1000));if(!n&&prep){prep=false;end=Date.now()+part[1]*1000;n=part[1]}$('#skill-clock').textContent=(prep?'Tayyorgarlik: ':'Javob: ')+Math.floor(n/60)+':'+String(n%60).padStart(2,'0');if(!n){clearInterval(skillTimer);if(typeof stopMic==='function')stopMic()}};update();skillTimer=setInterval(update,1000)};resetParts();
+const photos=[
+ [[13160583,'Shahar ko‘chasida velosiped haydayotgan kishi'],[17994718,'Shahar ko‘chasidagi avtobus']],
+ [[9158359,'Kitob o‘qiyotgan kishi'],[8199257,'Noutbukda o‘qiyotgan talaba']],
+ [[32162465,'Bozorda sotilayotgan sabzavotlar'],[7512867,'Plastik chiqindilarni saralayotgan kishi']],
+ [[31874011,'Bog‘dagi jamoat tadbiri'],[24864210,'Bog‘da piknik qilayotgan odamlar']],
+ [[6740528,'Tarkibida sabzavot bor taom'],[6896009,'Burger va kartoshka fri']],
+ [[16090223,'Vokzalda poyezd kutayotgan yo‘lovchilar'],[36863381,'Aeroportdagi yo‘lovchi samolyoti']]
+];
+const interview=[
+ ['How do you usually get around your town?','Where do you like to go at weekends?','Tell me about a journey you enjoyed.'],
+ ['What do you like learning about?','Where do you usually study?','Who helps you when a subject is difficult?'],
+ ['What do you usually buy for yourself?','Where do you like to shop?','What is something you like to reuse?'],
+ ['What do you like to do with friends?','Do you often go to events near your home?','Tell me about a special day in your town.'],
+ ['What do you usually eat for breakfast?','What do you do to relax?','Tell me about an activity that helps you stay healthy.'],
+ ['What places do you like to visit?','Who do you usually travel with?','Tell me about a place you would like to visit.']
+];
+const statements=[
+ 'Cities should make public transport free.',
+ 'Schools should allow students to choose between online and classroom lessons.',
+ 'Shops should charge extra for disposable packaging.',
+ 'Local councils should spend more on free community events.',
+ 'Schools should limit the sale of fast food on campus.',
+ 'Short flights should be replaced by train journeys whenever possible.'
+];
+const partTwo=[
+ ['Why do some cities struggle to reduce traffic?','What are the benefits and drawbacks of limiting car use?','Which change would work best in your area?'],
+ ['Why do learners choose online courses?','What advantages and disadvantages come with remote study?','How could schools support learners who study online?'],
+ ['Why do people sometimes buy more than they need?','What are the benefits and drawbacks of buying second-hand goods?','How could local businesses encourage people to shop more sustainably?'],
+ ['What makes a community event successful?','What are the benefits and drawbacks of holding events outdoors?','How could organisers make events accessible to more people?'],
+ ['What makes it hard for people to keep healthy habits?','What are the benefits and drawbacks of public health campaigns?','What support would help people make healthier choices?'],
+ ['Why do people choose different ways to travel?','What are the benefits and drawbacks of air travel?','How could cities encourage visitors to travel more sustainably?']
+];
+let variant=0,questionIndex=0,skillTimer,clearDraft=()=>{},stopMic=()=>{},currentQuestions=[],currentSeconds=[],currentPrep=0;
+const parts=()=>formats[$('#exam-format').value][$('#mode').value];
+const topic=()=>{
+ clearInterval(skillTimer);$('#skill-clock').textContent='';clearDraft();
+ $('#target-level').hidden=$('#skill-regime').value!=='practice';
+ const part=parts()[$('#skill-part').selectedIndex]||parts()[0];
+ const language=languages[$('#lang').selectedIndex], german=language[0]==='German',english=language[0]==='English';
+ const theme=(german?themes.de:themes.en)[variant],i=$('#skill-part').selectedIndex;
+ const writing=$('#mode').value==='Writing',format=$('#exam-format').value, multilevel=format==='Multilevel'&&!writing;
+ const pictures=$('#skill-pictures');pictures.replaceChildren();
+ for(const photo of multilevel&&(i===1||i===2)?photos[variant].slice(0,i===2?1:2):[]){
+  const [id,label]=photo;
+  const img=document.createElement('img');
+  img.src='/photos/'+id+'.webp';
+  img.alt=label;img.width=640;img.height=400;
+  pictures.append(img);
+ }
+ currentQuestions=[];currentSeconds=[part[1]];currentPrep=0;
+ if(writing&&english){
+  const tasks=format==='Multilevel'?[
+   'Your local youth centre has invited members to suggest an event about '+theme+'. Write a short informal message to a friend. Say what you think and suggest one idea.',
+   'Your local youth centre has invited members to suggest an event about '+theme+'. Write a formal email to the organiser. Explain your idea and what the centre would need to provide.',
+   'Write a forum post about '+theme+'. Explain your opinion and support it with reasons and examples.'
+  ]:format==='IELTS'?[
+   'Academic Task 1 practice: a survey found that participation in an activity linked to '+theme+' rose from 20% in 2010 to 45% in 2020 and fell to 35% in 2025. Summarise the main changes and compare the figures.',
+   'Some people think schools should teach more about '+theme+'. To what extent do you agree or disagree? Give reasons and examples.'
+  ]:[language[3]];
+  currentQuestions=[tasks[i]||tasks[0]];
+ }else if(writing){
+  currentQuestions=[german?'Schreiben Sie einen Beitrag über '+theme+'. Begründen Sie Ihre Meinung und nennen Sie Beispiele.':language[3]];
+ }else if(multilevel&&english){
+  if(i===0){currentQuestions=interview[variant];currentSeconds=[30,30,30];}
+  if(i===1){
+   currentQuestions=['What can you see in these two photographs?','Which of the two situations would you prefer, and why?','What are the advantages of the two options shown?'];
+   currentSeconds=[45,30,30];
+  }
+  if(i===2){currentQuestions=[partTwo[variant].join('\n')];currentPrep=60;}
+  if(i===3){currentQuestions=[statements[variant]+' Discuss arguments for and against this statement.'];currentPrep=60;}
+ }else if(english&&format==='IELTS'){
+  currentQuestions=i===0?interview[variant]:i===1?['Describe an experience connected with '+theme+'. Say where and when it happened, who was there, and explain what you learned.']:[partTwo[variant].join('\n')];
+  if(i===1)currentPrep=60;
+ }else if(german){
+  currentQuestions=[i===0?'Sprechen Sie über '+theme+'. Berichten Sie von einer persönlichen Erfahrung.':i===1?'Beschreiben Sie verschiedene Möglichkeiten zum Thema '+theme+'. Nennen Sie Vor- und Nachteile.':'Diskutieren Sie das Thema '+theme+'. Begründen Sie Ihre Position.'];
+ }else currentQuestions=[language[2]];
+ if(multilevel&&i>=2)currentPrep=60;
+ questionIndex=Math.min(questionIndex,currentQuestions.length-1);
+ const qnum=multilevel&&i===1?questionIndex+4:questionIndex+1;
+ $('#topic').textContent=currentQuestions[questionIndex];
+ const step=currentQuestions.length>1?' · '+qnum+'-savol':'';
+ $('#skill-limit').textContent=part[0]+step+' · '+(currentPrep?currentPrep+' soniya tayyorgarlik + ':'')+(currentSeconds[questionIndex]||currentSeconds[0])+' soniya'+(part[2]?' · '+part[2]+' so‘z (mashq maqsadi)':'')+' · '+(variant+1)+'-variant';
+ $('#skill-prev').hidden=currentQuestions.length===1;$('#skill-next').hidden=currentQuestions.length===1;
+ $('#skill-prev').disabled=questionIndex===0;$('#skill-next').disabled=questionIndex===currentQuestions.length-1;
+};
+const resetQuestion=()=>{questionIndex=0;topic()};
+const resetParts=()=>{$('#skill-part').innerHTML=parts().map(p=>'<option>'+esc(p[0])+'</option>').join('');resetQuestion()};
+function syncLanguage(){
+ const isGerman=$('#lang').value==='Nemis',isEnglish=$('#lang').value==='Ingliz';
+ const allowed=isGerman?['Goethe','TELC']:isEnglish?['Multilevel','IELTS']:['Umumiy mashq'];
+ const format=$('#exam-format');
+ for(const option of format.options)option.disabled=!allowed.includes(option.value);
+ if(!allowed.includes(format.value))format.value=allowed[0];
+ resetParts();
+}
+$('#exam-format').onchange=resetParts;$('#mode').onchange=resetParts;$('#skill-part').onchange=resetQuestion;
+$('#lang').onchange=syncLanguage;$('#skill-regime').onchange=resetQuestion;$('#level').onchange=resetQuestion;
+$('#new-variant').onclick=()=>{variant=(variant+1)%6;resetQuestion()};
+$('#skill-prev').onclick=()=>{questionIndex--;topic()};$('#skill-next').onclick=()=>{questionIndex++;topic()};
+$('#start-skill').onclick=()=>{
+ clearInterval(skillTimer);
+ const seconds=currentSeconds[questionIndex]||currentSeconds[0];
+ const prepEnd=Date.now()+currentPrep*1000,end=prepEnd+seconds*1000;
+ const update=()=>{
+  const now=Date.now(),prep=now<prepEnd,n=Math.max(0,Math.ceil(((prep?prepEnd:end)-now)/1000));
+  $('#skill-clock').textContent=(prep?'Tayyorgarlik · ':'Javob · ')+Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+  if(!n){clearInterval(skillTimer);stopMic();}
+ };
+ update();skillTimer=setInterval(update,250);
+};
+syncLanguage();
 const wc=()=>{const t=$('#answer').value.trim();$('#wc').textContent=(t?t.split(/\s+/).length:0)+' ta so‘z · '+$('#answer').value.length+'/6000 belgi'};$('#answer').addEventListener('input',wc);wc();
 const evalButton=$('#evaluate-controls > button'), evalOutput=$('#evaluate-controls output');
 const voice=$('#voice');const syncVoice=()=>{voice.hidden=$('#mode').value!=='Speaking'};$('#mode').addEventListener('change',syncVoice);syncVoice();
-let evaluationController,recorder,stream,recorded,previewUrl,recordTimeout;
-const stopMic=()=>{clearTimeout(recordTimeout);if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop())};
-$('#mic-start').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=['audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t));if(!mime)throw Error('Audio formati mavjud emas');recorder=new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:64000});const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{recorded=new Blob(chunks,{type:mime});if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(recorded);$('#mic-preview').src=previewUrl;$('#mic-preview').hidden=false;$('#mic-status').textContent='Ovoz yozildi. Yuborishdan oldin eshiting.';$('#mic-start').disabled=false;$('#mic-stop').disabled=true;stream?.getTracks().forEach(t=>t.stop())};recorder.start();$('#mic-start').disabled=true;$('#mic-stop').disabled=false;$('#mic-status').textContent='Ovoz yozilmoqda…';recordTimeout=setTimeout(stopMic,120000)}catch(e){stopMic();$('#mic-status').textContent='Mikrofonni ochib bo‘lmadi.'}};$('#mic-stop').onclick=stopMic;
-closeEvaluation=()=>{evaluationController?.abort();if(recorder)recorder.onstop=null;stopMic();if(previewUrl)URL.revokeObjectURL(previewUrl);clearInterval(skillTimer)};
-evalButton.onclick=async()=>{evalButton.disabled=true;evalOutput.textContent='AI javobingizni tahlil qilmoqda…';evaluationController=new AbortController();
-try{const payload={language:languages[$('#lang').selectedIndex][0],level:$('#skill-regime').value==='AUTO'?'AUTO':$('#level').value,mode:$('#mode').value,answer:$('#answer').value,topic:$('#topic').textContent,format:$('#exam-format').value,part:$('#skill-part').value};
-const file=recorded||voice.querySelector('input[type=file]').files[0];if(payload.mode==='Speaking'&&file){if(!voice.querySelector('input[type=checkbox]').checked)throw Error('Ovoz yuborishga rozilik bering.');if(file.size>2000000)throw Error('Audio 2 MB dan oshmasin.');payload.audio=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)});payload.mime=file.type.split(';')[0];payload.consent=true;}
-const response=await fetch('/api/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:evaluationController.signal});const data=await response.json();if(!response.ok)throw Error(data.error||'AI xizmati mavjud emas.');evalOutput.textContent=data.feedback||'Natija olinmadi.';
-}catch(error){if(error.name!=='AbortError')evalOutput.textContent=error.message;}finally{evalButton.disabled=false;}};
+let evaluationController,recorder,stream,recorded,previewUrl,recordTimeout,micGeneration=0;
+const micStart=$('#mic-start'),micStop=$('#mic-stop'),micStatus=$('#mic-status'),preview=$('#mic-preview'),answer=$('#answer');
+const upload=voice.querySelector('input[type=file]'),consent=voice.querySelector('input[type=checkbox]');
+const release=source=>source?.getTracks().forEach(track=>track.stop());
+stopMic=()=>{
+ clearTimeout(recordTimeout);
+ if(recorder?.state==='recording')recorder.stop();
+ else if(!recorder){micGeneration++;micStart.disabled=false;micStop.disabled=true;micStatus.textContent='';}
+ release(stream);stream=null;
+};
+function clearRecording(){
+ micGeneration++;if(recorder){recorder.onstop=null;recorder.onerror=null;}
+ stopMic();recorder=null;recorded=null;
+ if(previewUrl)URL.revokeObjectURL(previewUrl);
+ previewUrl=null;preview.removeAttribute('src');preview.hidden=true;micStatus.textContent='';micStart.disabled=false;micStop.disabled=true;
+}
+clearDraft=()=>{
+ evaluationController?.abort();evaluationController=null;evalButton.disabled=false;evalOutput.textContent='';
+ clearRecording();answer.value='';upload.value='';consent.checked=false;wc();
+};
+upload.onchange=()=>{clearRecording();if(upload.files.length)micStatus.textContent='Audio fayl tanlandi.';};
+micStart.onclick=async()=>{
+ clearRecording();upload.value='';
+ const generation=++micGeneration;micStart.disabled=true;micStop.disabled=false;
+ micStatus.textContent='Mikrofonga ruxsat kutilmoqda…';
+ try{
+  const source=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(generation!==micGeneration){release(source);return;}
+  stream=source;
+  const mime=['audio/webm','audio/mp4','audio/ogg'].find(type=>MediaRecorder.isTypeSupported(type));
+  if(!mime)throw Error('Audio formati mavjud emas.');
+  recorder=new MediaRecorder(source,{mimeType:mime,audioBitsPerSecond:64000});
+  const chunks=[];
+  recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
+  recorder.onerror=()=>{clearRecording();micStatus.textContent='Ovozni yozib bo‘lmadi.';};
+  recorder.onstop=()=>{
+   clearTimeout(recordTimeout);release(source);
+   if(generation!==micGeneration)return;
+   recorder=null;stream=null;
+   recorded=new Blob(chunks,{type:mime});
+   if(recorded.size){
+    previewUrl=URL.createObjectURL(recorded);preview.src=previewUrl;preview.hidden=false;
+    micStatus.textContent='Ovoz yozildi. Yuborishdan oldin eshiting.';
+   }else micStatus.textContent='Ovoz yozilmadi. Qayta urinib ko‘ring.';
+   micStart.disabled=false;micStop.disabled=true;
+  };
+  recorder.start();micStatus.textContent='Ovoz yozilmoqda…';recordTimeout=setTimeout(stopMic,120000);
+ }catch{
+  if(generation===micGeneration){clearRecording();micStatus.textContent='Mikrofon ochilmadi. Brauzer ruxsatini tekshiring yoki audio fayl tanlang.';}
+ }
+};
+micStop.onclick=stopMic;
+closeEvaluation=()=>{evaluationController?.abort();clearRecording();clearInterval(skillTimer);};
+evalButton.onclick=async()=>{
+ const controller=new AbortController();evaluationController=controller;
+ evalButton.disabled=true;evalOutput.textContent='AI javobingizni tahlil qilmoqda…';
+ try{
+  const payload={language:languages[$('#lang').selectedIndex][0],level:$('#skill-regime').value==='AUTO'?'AUTO':$('#level').value,mode:$('#mode').value,answer:answer.value,topic:$('#topic').textContent,format:$('#exam-format').value,part:$('#skill-part').value};
+  const file=recorded||upload.files[0];
+  if(payload.mode==='Speaking'&&recorder?.state==='recording')throw Error('Avval ovoz yozishni to‘xtating.');
+  if(payload.mode==='Speaking'&&file){
+   if(!consent.checked)throw Error('Ovoz yuborishga rozilik bering.');
+   if(file.size>2000000)throw Error('Audio 2 MB dan oshmasin.');
+   payload.audio=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);});
+   payload.mime=file.type.split(';')[0];payload.consent=true;
+  }
+  const response=await fetch('/api/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+  const data=await response.json();if(!response.ok)throw Error(data.error||'AI xizmati mavjud emas.');
+  if(!controller.signal.aborted)evalOutput.textContent=data.feedback||'Natija olinmadi.';
+ }catch(error){if(!controller.signal.aborted)evalOutput.textContent=error.message;}
+ finally{if(evaluationController===controller)evalButton.disabled=false;}
+};
 const out=$('#evaluate-controls output'),box=$('#score-box');
 new MutationObserver(()=>{const rows=out.textContent.split('\n').map(l=>{const m=l.match(/(\d{1,2})\s*\/\s*25/);return m&&{v:Math.min(25,+m[1]),n:l.slice(0,m.index).replace(/[\s*#:\-–—\d.]+$/,'').replace(/^[\s*#\-\d.]+/,'').slice(0,28)||'Mezon'}}).filter(Boolean).slice(0,4);
  box.innerHTML=rows.length?'<h3>AI bahosi</h3>'+rows.map(r=>'<div class="crit"><span>'+esc(r.n)+'</span><div class="bar"><i style="width:'+r.v*4+'%"></i></div><b>'+r.v+'/25</b></div>').join('')+'<p><b>Jami: '+rows.reduce((a,r)=>a+r.v,0)+'/'+rows.length*25+'</b></p>':''}).observe(out,{childList:true,characterData:true,subtree:true})}
 if(p==='history'){const s=stats();app.innerHTML='<section><h2>Hisobdagi natijalar</h2><div id="account-results">Yuklanmoqda…</div></section><section><h2>Qurilmadagi natijalar</h2><p>Natijalar faqat shu brauzerda saqlanadi.</p>'+chart(s.r)+'<div style="margin-top:14px">'+(s.r.map(r=>'<article><b>'+esc(r.bank)+'</b><div class="bar" style="margin:8px 0"><i style="width:'+pctOf(r)+'%"></i></div><p>'+r.score+'/'+r.total+' · '+esc(r.date)+'</p></article>').join('')||'<p>Hali natijalar yo‘q.</p>')+'</div></section>';void showResults($('#account-results'))}
-if(p==='plans')app.innerHTML='<section><h2>Obuna tariflari</h2><p class="notice">Taklif qilinayotgan narxlar va tarkib. Hozir to‘lov qabul qilinmaydi.</p></section><div class="grid">'+[['Bepul','0','',['Kunlik mashq testlari','Natijalar shu qurilmada'],''],['Plus','19 000','hot',['Cheksiz testlar','Natijalar Google hisobida','Sertifikat'],'Mashhur'],['Premium','49 000','vip',['Plus’dagi hamma narsa','Speaking va Writing AI baholash','Batafsil tahlil'],'Eng to‘liq']].map(x=>'<article class="plan '+x[2]+'">'+(x[4]?'<span class="tag">'+x[4]+'</span>':'')+'<h2>'+x[0]+'</h2><div class="price">'+x[1]+' <small>so‘m / oy</small></div><ul>'+x[3].map(f=>'<li>'+f+'</li>').join('')+'</ul><button disabled>Hali faol emas</button></article>').join('')+'</div>';
+if(p==='plans')app.innerHTML='<section><h2>Obunalar</h2><p>Google orqali birinchi marta kirgan kundan boshlab mashqlar 7 kun bepul. Bu muddatda testlar, Listening, Reading va AI baholash ochiq.</p><p>Obunani loyiha egasi faollashtirishi mumkin. Onlayn to‘lov hozir yopiq.</p></section>';
+
 enter()}
+async function adminPage(version){
+ const accounts=await call('/api/admin/accounts');
+ if(version!==pageVersion)return;
+ app.innerHTML='<section><h2>Hisoblarni boshqarish</h2><p>Rolni o‘zgartiring yoki obuna muddatini belgilang.</p><div id="account-list"></div></section>';
+ const list=$('#account-list');
+ if(!accounts.length)list.textContent='Hali boshqariladigan hisoblar yo‘q.';
+ for(const item of accounts){
+  const row=document.createElement('article');
+  row.innerHTML='<h3>'+esc(item.email)+'</h3><p>'+esc(item.role)+(item.premium_until?' · Obuna '+esc(new Date(item.premium_until).toLocaleDateString('uz-UZ'))+' gacha':'')+'</p><div class="actions"><button class="secondary" data-action="role">'+(item.role==='admin'?'Admin rolini olish':'Admin qilish')+'</button><button data-action="premium">30 kun obuna berish</button>'+(item.premium_until?'<button class="secondary" data-action="remove">Obunani bekor qilish</button>':'')+'</div><p role="status"></p>';
+  for(const button of row.querySelectorAll('button'))button.onclick=async()=>{
+   const msg=row.querySelector('[role="status"]'),buttons=[...row.querySelectorAll('button')];
+   buttons.forEach(b=>b.disabled=true);
+   const action=button.dataset.action;
+   const change=action==='role'?{role:item.role==='admin'?'user':'admin'}:{premiumDays:action==='premium'?30:0};
+   try{await call('/api/admin/accounts',{sub:item.user_sub,...change});if(version===pageVersion)await adminPage(version);}
+   catch(error){msg.textContent=error.message;buttons.forEach(b=>b.disabled=false);}
+  };
+  list.append(row);
+ }
+ enter();
+}
 function tick(){if(!quiz)return;const s=Math.max(0,Math.ceil((quiz.end-Date.now())/1000)),c=$('#clock');if(c){c.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');c.parentElement.classList.toggle('warn',s<60)}if(!s)finish()}
-function render(){const {qs,i,answers}=quiz,q=qs[i],done=Object.keys(answers).length;app.innerHTML='<section><div class="qtop"><div class="bar" role="progressbar" aria-valuenow="'+done+'" aria-valuemax="'+qs.length+'"><i style="width:'+done/qs.length*100+'%"></i></div><span class="pill">⏱ <span id="clock"></span></span></div><small>'+esc(quiz.bank)+' · '+(i+1)+'/'+qs.length+'</small>'+(q.passage?'<div class="passage">'+esc(q.passage)+'</div>':'')+(q.audio?'<audio controls src="'+esc(q.audio)+'"></audio>':'')+'<h2 class="q">'+esc(q.q)+'</h2><div class="opts">'+q.o.map((x,j)=>'<button class="secondary choice '+(answers[i]===j?'active':'')+'" data-answer="'+j+'"><span class="k">'+(j+1)+'</span>'+esc(x)+'</button>').join('')+'</div><div class="actions"><button id="prev" class="secondary" '+(!i?'disabled':'')+'>Oldingi</button><button id="next" '+(i===qs.length-1?'disabled':'')+'>Keyingi</button><button id="finish" class="gold">Yakunlash</button></div></section>';
-app.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{quiz.answers[i]=+b.dataset.answer;render()});$('#prev').onclick=()=>{quiz.i--;render()};$('#next').onclick=()=>{quiz.i++;render()};$('#finish').onclick=finish;tick()}
+function render(){const {qs,i,answers,variant}=quiz,q=qs[i],done=Object.keys(answers).length;
+const previousAudio=app.querySelector('#listening-player');
+app.innerHTML='<section><div class="qtop"><div class="bar" role="progressbar" aria-valuenow="'+done+'" aria-valuemax="'+qs.length+'"><i style="width:'+done/qs.length*100+'%"></i></div><span class="pill">⏱ <span id="clock"></span></span></div><small>'+esc(quiz.bank)+' · '+(i+1)+'/'+qs.length+'</small>'+(variant?'<h3>'+esc(variant.title)+'</h3>':'')+(variant?.passage||q.passage?'<div class="passage">'+esc(variant?.passage||q.passage)+'</div>':'')+(variant?.audio?'<div id="listening-slot"></div>':'')+(q.audio?'<audio controls src="'+esc(q.audio)+'"></audio>':'')+'<h2 class="q">'+esc(q.q)+'</h2><div class="opts">'+q.o.map((x,j)=>'<button class="secondary choice '+(answers[i]===j?'active':'')+'" data-answer="'+j+'"><span class="k">'+(j+1)+'</span>'+esc(x)+'</button>').join('')+'</div><div class="actions"><button id="prev" class="secondary" '+(!i?'disabled':'')+'>Oldingi</button><button id="next" '+(i===qs.length-1?'disabled':'')+'>Keyingi</button><button id="finish" class="gold">Yakunlash</button></div></section>';
+if(variant?.audio){
+ const player=previousAudio||document.createElement('audio');
+ if(!previousAudio){player.id='listening-player';player.controls=true;player.preload='metadata';player.src=variant.audio;player.setAttribute('aria-label',variant.title);}
+ $('#listening-slot').append(player);
+}
+app.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>choose(+b.dataset.answer));$('#prev').onclick=()=>{quiz.i--;render()};$('#next').onclick=()=>{quiz.i++;render()};$('#finish').onclick=finish;tick()}
+function choose(answer){
+ quiz.answers[quiz.i]=answer;
+ for(const button of app.querySelectorAll('[data-answer]')){
+  const active=Number(button.dataset.answer)===answer;
+  button.classList.toggle('active',active);button.setAttribute('aria-pressed',active);
+ }
+ const done=Object.keys(quiz.answers).length;
+ const progress=app.querySelector('[role="progressbar"]');
+ progress.setAttribute('aria-valuenow',done);
+ progress.querySelector('i').style.width=done/quiz.qs.length*100+'%';
+}
 function finish(){clearInterval(timer);const q=quiz;if(!q)return;quiz=null;const score=q.qs.filter((x,i)=>q.answers[i]===x.a).length,pct=Math.round(score/q.qs.length*100),C=2*Math.PI*54;
 try{localStorage.setItem('cefr-local-results',JSON.stringify([{bank:q.bank,score,total:q.qs.length,date:new Date().toLocaleDateString(),day:dayKey(new Date())},...read()].slice(0,100)))}catch{}
-app.innerHTML='<section class="result"><div class="ring" style="--c:'+C+';--o:'+C*(1-pct/100)+'"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="v" cx="60" cy="60" r="54"/></svg><b>'+pct+'%</b></div><h1>Natija: '+score+'/'+q.qs.length+'</h1><p>Norasmiy mashq bahosi · +'+score*10+' XP</p><p id="save-status" role="status">Natija qurilmadagi tarixga qo‘shildi.</p><button data-page="quiz">Yangi mashq</button></section>'+q.qs.map((x,i)=>{const a=q.answers[i],ok=a===x.a;return '<article class="rev '+(ok?'ok':'bad')+'"><b>'+(ok?'✓ ':'✗ ')+esc(x.q)+'</b>'+(ok?'':'<p>Sizning javobingiz: '+(a===undefined?'javob berilmagan':esc(x.o[a]))+'</p>')+'<p>To‘g‘ri: '+esc(x.o[x.a])+'</p><p>'+esc(x.why)+'</p></article>'}).join('')+'<button data-page="quiz">Yangi mashq</button>';enter();
+app.innerHTML='<section class="result"><div class="ring" style="--c:'+C+';--o:'+C*(1-pct/100)+'"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="v" cx="60" cy="60" r="54"/></svg><b>'+pct+'%</b></div><h1>Natija: '+score+'/'+q.qs.length+'</h1><p>Norasmiy mashq bahosi · +'+score*10+' XP</p><p id="save-status" role="status">Natija qurilmadagi tarixga qo‘shildi.</p><button data-page="quiz">Yangi mashq</button></section>'+(q.variant?.script?'<details><summary>Audio matnini ochish</summary><p>'+esc(q.variant.script)+'</p></details>':'')+q.qs.map((x,i)=>{const a=q.answers[i],ok=a===x.a;return '<article class="rev '+(ok?'ok':'bad')+'"><b>'+(ok?'✓ ':'✗ ')+esc(x.q)+'</b>'+(ok?'':'<p>Sizning javobingiz: '+(a===undefined?'javob berilmagan':esc(x.o[a]))+'</p>')+'<p>To‘g‘ri: '+esc(x.o[x.a])+'</p><p>'+esc(x.why)+'</p></article>'}).join('')+'<button data-page="quiz">Yangi mashq</button>';enter();
 const status=$('#save-status');
 void call('/api/results',{id:q.id,bank:q.bank,batch:q.batch,answers:q.answers})
 .then(()=>{status.textContent='Natija Google hisobingga saqlandi. ';const certificate=document.createElement('a');certificate.href='/certificate?attempt='+encodeURIComponent(q.id);certificate.textContent='Sertifikatni ochish';status.append(certificate)})
 .catch(error=>{status.textContent='Hisobga saqlanmadi. '+error.message})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)page(b.dataset.page)});
-document.addEventListener('keydown',e=>{if(!quiz||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const n=+e.key,q=quiz.qs[quiz.i];if(n>=1&&n<=q.o.length){quiz.answers[quiz.i]=n-1;render()}else if(e.key==='ArrowRight'&&quiz.i<quiz.qs.length-1){quiz.i++;render()}else if(e.key==='ArrowLeft'&&quiz.i>0){quiz.i--;render()}});
+document.addEventListener('keydown',e=>{if(!quiz||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const n=+e.key,q=quiz.qs[quiz.i];if(n>=1&&n<=q.o.length){choose(n-1)}else if(e.key==='ArrowRight'&&quiz.i<quiz.qs.length-1){quiz.i++;render()}else if(e.key==='ArrowLeft'&&quiz.i>0){quiz.i--;render()}});
 $('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches,t=dark?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('exam-theme',t)}catch{}};
-page('home');
+void page('home');
+void catalogRequest.then(()=>{if(currentPage==='home')void page('home')}).catch(()=>{});
