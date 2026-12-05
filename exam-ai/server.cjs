@@ -4,10 +4,11 @@ const files = require('./assets.json');
 const uiFs = require('node:fs');
 const uiPath = require('node:path');
 const uiZlib = require('node:zlib');
-for (const [route, name, type] of [['/','claude-index.html','text/html; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8']]) {
+for (const [route, name, type] of [['/','claude-index.html','text/html; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
   files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name))).toString('base64')};
 }
 const feature = require('./features.cjs');
+const {database,rpc} = require('./database.cjs');
 const {banks, summary} = require('./practice-data.cjs');
 const protectedBanks = JSON.stringify(banks);
 const photos = new Map(uiFs.readdirSync(uiPath.join(__dirname,'photos')).filter(name=>/^\d+\.webp$/.test(name)).map(name=>[
@@ -17,6 +18,11 @@ const audioFiles = new Map([1, 2, 3].map(index => [
   '/audio/listening-' + index + '.mp3',
   uiFs.readFileSync(uiPath.join(__dirname, 'audio', 'listening-' + index + '.mp3'))
 ]));
+const androidCertificate=(process.env.EXAM_ANDROID_CERT_SHA256||'').trim().toUpperCase();
+const androidAssociation=/^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(androidCertificate)?[{
+  relation:['delegate_permission/common.handle_all_urls'],
+  target:{namespace:'android_app',package_name:'uz.examaitemur.app',sha256_cert_fingerprints:[androidCertificate]}
+}]:null;
 const clientId = process.env.GOOGLE_CLIENT_ID;
 const origin = process.env.RENDER_EXTERNAL_URL || process.env.APP_ORIGIN;
 const secret = process.env.EXAM_SESSION_KEY ? crypto.createHash('sha256').update(process.env.EXAM_SESSION_KEY).digest() : crypto.randomBytes(32);
@@ -35,20 +41,20 @@ function unpack(value) {
 }
 const ownerEmail = 'temurbekabdirashidovmu@gmail.com';
 const accountInfo = account => ({name:account.name,role:account.email===ownerEmail?'superadmin':'user',unlimited:account.email===ownerEmail});
-async function dbAccounts(path='',options={}) {
- const key=process.env.EXAM_SUPABASE_KEY;
- if(!key||!process.env.EXAM_SUPABASE_URL) throw Error('database unavailable');
- const response=await fetch(new URL('/rest/v1/exam_accounts'+path,process.env.EXAM_SUPABASE_URL),{...options,headers:{apikey:key,...(key.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+key}),'Content-Type':'application/json',...options.headers}});
- if(!response.ok) throw Error('database unavailable');
- const body = await response.text();
- return body ? JSON.parse(body) : null;
+const dbAccounts=(path='',options)=>database('exam_accounts'+path,options);
+async function findAccount(sub) {
+ const filter=new URLSearchParams({user_sub:'eq.'+sub,select:'role,first_seen,premium_until,session_generation',limit:'1'});
+ const [row]=await dbAccounts('?'+filter);
+ return row;
 }
-async function access(account, register = false) {
- if(!account?.email) return null;
- if(account.email===ownerEmail) return {...accountInfo(account),allowed:true};
- if (register) await dbAccounts('?on_conflict=user_sub',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({user_sub:account.sub,email:account.email})});
- const [row]=await dbAccounts('?user_sub=eq.'+encodeURIComponent(account.sub));
- if(!row) throw Error('account unavailable');
+async function registerAccount(account) {
+ await dbAccounts('?on_conflict=user_sub',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({user_sub:account.sub,email:account.email})});
+ const row=await findAccount(account.sub);
+ if(!row)throw Error('Account unavailable');
+ return row;
+}
+function permissionsFor(account,row) {
+ if(account.email===ownerEmail)return {...accountInfo(account),allowed:true};
  const trialEnds=new Date(Date.parse(row.first_seen)+7*86400000).toISOString();
  return {...accountInfo(account),role:row.role,trialEnds,premiumUntil:row.premium_until,allowed:Date.parse(trialEnds)>Date.now()||Date.parse(row.premium_until)>Date.now()};
 }
@@ -77,10 +83,18 @@ http.createServer(async (req,res)=>{
   const cookies=Object.fromEntries((req.headers.cookie||'').split(';').map(x=>x.trim().split('=')));
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
-  const session=unpack(cookies['__Host-session']||'');
+  let session=unpack(cookies['__Host-session']||'');
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+  if(req.method==='GET'&&path==='/.well-known/assetlinks.json'){
+    return androidAssociation?send(200,androidAssociation):send(404,{});
+  }
   if(req.method==='GET'&&path==='/auth/status'){
-    if(session) {try{return send(200,await access(session)||accountInfo(session));}catch{return send(503,{error:'Account database unavailable'});}}
+    if(session?.generation){
+      try{
+        const row=await findAccount(session.sub);
+        if(row?.session_generation===session.generation)return send(200,permissionsFor(session,row));
+      }catch{return send(503,{error:'Hisob bazasi vaqtincha mavjud emas.'});}
+    }
     if(!clientId||!origin) return send(503,{});
     const nonce=crypto.randomBytes(24).toString('base64url');
     res.setHeader('Set-Cookie',cookie('nonce',envelope({nonce,exp:Date.now()+600000}),600));
@@ -101,20 +115,39 @@ http.createServer(async (req,res)=>{
       if(typeof credential!=='string')return send(400,{});
       const account=await validate(credential,nonce);
       if (!account.email) return send(401,{});
-      let permissions;
-      try { permissions = await access(account, true); } catch { return send(503,{error:'Hisob bazasi vaqtincha mavjud emas.'}); }
-      res.setHeader('Set-Cookie',[cookie('session',envelope({...account,exp:Date.now()+3600000}),3600),cookie('nonce','',0)]);
-      return send(200,permissions);
+      let row;
+      try { row = await registerAccount(account); } catch { return send(503,{error:'Hisob bazasi vaqtincha mavjud emas.'}); }
+      res.setHeader('Set-Cookie',[cookie('session',envelope({...account,generation:row.session_generation,exp:Date.now()+3600000}),3600),cookie('nonce','',0)]);
+      return send(200,permissionsFor(account,row));
     } catch {return send(401,{});}
+  }
+  if(path==='/auth/delete-account'&&req.method==='POST'){
+    if(!origin||req.headers.origin!==origin)return send(403,{});
+    if(!session?.generation)return send(401,{error:'Avval Google hisobingizga kiring.'});
+    try{
+      const deleted=await rpc('exam_delete_account',{p_sub:session.sub,p_generation:session.generation});
+      if(!deleted)return send(401,{error:'Sessiya tugagan. Qayta kiring.'});
+      res.setHeader('Set-Cookie',[cookie('session','',0),cookie('nonce','',0)]);
+      return send(200,{deleted:true});
+    }catch{return send(503,{error:'Hisobni o‘chirish xizmati vaqtincha mavjud emas.'});}
+  }
+  const accountApi=['/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks'].includes(path)||audioFiles.has(path);
+  let accountRow;
+  if(accountApi&&session){
+    if(session.generation){
+      try{accountRow=await findAccount(session.sub);}
+      catch{return send(503,{error:'Hisob bazasi vaqtincha mavjud emas.'});}
+    }
+    if(!accountRow||accountRow.session_generation!==session.generation)session=null;
   }
   if(path==='/api/admin/accounts' && ['GET','POST'].includes(req.method)){
     if(session?.email!==ownerEmail)return send(403,{});
     try{
-      if(req.method==='GET')return send(200,await dbAccounts('?select=user_sub,email,role,first_seen,premium_until&limit=100'));
+      if(req.method==='GET')return send(200,await dbAccounts('?select=user_sub,email,role,first_seen,premium_until&user_sub=neq.'+encodeURIComponent(session.sub)+'&limit=100'));
       if(!origin||req.headers.origin!==origin)return send(403,{});
       let body='';for await(const chunk of req){body+=chunk;if(body.length>4096)return send(413,{});}
       const {sub,role,premiumDays}=JSON.parse(body);
-      if(typeof sub!=='string'||!/^\d{1,40}$/.test(sub))return send(400,{error:'Hisob noto‘g‘ri.'});
+      if(typeof sub!=='string'||!/^\d{1,40}$/.test(sub)||sub===session.sub)return send(400,{error:'Hisob noto‘g‘ri.'});
       const changes = {};
       if (role !== undefined) {
         if (!['user','admin'].includes(role)) return send(400,{error:'Rol noto‘g‘ri.'});
@@ -136,9 +169,7 @@ http.createServer(async (req,res)=>{
   if (practiceRead || practiceWrite) {
     if (practiceWrite && (!origin || req.headers.origin !== origin)) return send(403,{});
     if (!session?.email) return send(401,{error:'Mashqlarni ochish uchun Google hisobiga kiring.'});
-    let permissions;
-    try { permissions = await access(session); }
-    catch { return send(503,{error:'Hisob bazasi vaqtincha mavjud emas.'}); }
+    const permissions=permissionsFor(session,accountRow);
     if (!permissions?.allowed) return send(403,{error:'7 kunlik sinov muddati tugagan. Kirish uchun obunani faollashtiring.'});
     if (path === '/api/banks') {
       res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
@@ -175,6 +206,6 @@ http.createServer(async (req,res)=>{
   }
   const file=Object.hasOwn(files,path)?files[path]:null;
   if(!file||req.method!=='GET')return send(404,{});
-  res.writeHead(200,{'Content-Type':file.type,'Content-Encoding':'br'});
+  res.writeHead(200,{'Content-Type':file.type,'Content-Encoding':'br',...(path==='/sw.js'?{'Cache-Control':'no-cache'}:{})});
   res.end(Buffer.from(file.body,'base64'));
 }).listen(Number(process.env.PORT||3000),'0.0.0.0');

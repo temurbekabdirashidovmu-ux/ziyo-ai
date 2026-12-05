@@ -1,8 +1,9 @@
+import {authStatus} from './auth-client.js';
+import {examTask} from './exam-tasks.js';
 import {call,showResults} from './features.js';
-let catalog={languages:[],total:0,bankCount:0},account=null,banks,pageVersion=0,currentPage='home';
+let catalog={languages:[],total:0,bankCount:0},banks,pageVersion=0,currentPage='home';
 const catalogRequest=call('/api/catalog').then(data=>{catalog=data;return data});
-const accountRequest=call('/auth/status').then(data=>{
- account=data;
+const accountRequest=authStatus().then(data=>{
  document.querySelector('#admin-entry').hidden=data.role!=='superadmin';
  if(data.trialEnds){
   const date=new Date(data.trialEnds).toLocaleDateString('uz-UZ',{timeZone:'Asia/Tashkent'});
@@ -70,10 +71,10 @@ if(p==='quiz'){
   render();timer=setInterval(tick,500);
  };
 }
-if(p==='skills'){app.innerHTML='<section><h2>Speaking / Writing</h2><label>Til<select id="lang">'+languages.map(l=>'<option>'+esc(l[1])+'</option>').join('')+'</select></label><label>Rejim<select id="skill-regime"><option value="AUTO">Imtihon — avtomatik CEFR</option><option value="practice">Mashq — darajani tanlash</option></select></label><label id="target-level" hidden>Daraja<select id="level">'+['A1','A2','B1','B2','C1','C2'].map(l=>'<option>'+l+'</option>').join('')+'</select></label><label>Format<select id="exam-format"><option>Multilevel</option><option>IELTS</option><option>Goethe</option><option>TELC</option><option>Umumiy mashq</option></select></label><label>Ko‘nikma<select id="mode"><option>Speaking</option><option>Writing</option></select></label><label>Qism<select id="skill-part"></select></label><div class="actions"><button id="new-variant" class="secondary">Yangi variant</button><button id="start-skill" class="secondary">Taymerni boshlash</button><span id="skill-clock"></span><button id="skill-prev" class="secondary">Oldingi savol</button><button id="skill-next" class="secondary">Keyingi savol</button></div><h3 id="topic"></h3><div id="skill-pictures" style="display:flex;gap:12px;flex-wrap:wrap"></div><p id="skill-limit"></p><textarea id="answer" rows="7" maxlength="6000" placeholder="Javobingizni yozing"></textarea><small id="wc"></small><div id="evaluate-controls"><div id="voice"><div class="actions"><button type="button" id="mic-start">Mikrofonni boshlash</button><button type="button" id="mic-stop" disabled>To‘xtatish</button></div><audio id="mic-preview" controls hidden></audio><p id="mic-status"></p><label>Ovozli javob<input type="file" accept="audio/webm,audio/mp4,audio/ogg" ></label><label><input type="checkbox"> Ovozimni baholash uchun AI xizmatiga yuborishga roziman</label></div><p>Norasmiy baholash. Javobni yuborishda shaxsiy ma’lumotlarni yozma.</p><button>AI bilan baholash</button><output role="status" style="display:block;white-space:pre-wrap"></output></div><div id="score-box"></div></section>';
-const formats={Multilevel:{Speaking:[['Part 1.1',30],['Part 1.2',45],['Part 2',120],['Part 3',120]],Writing:[['Task 1.1',600,50],['Task 1.2',900,150],['Task 2',2100,200]]},IELTS:{Speaking:[['Part 1',300],['Part 2',120],['Part 3',300]],Writing:[['Task 1',1200,150],['Task 2',2400,250]]},Goethe:{Speaking:[['Teil 1',240],['Teil 2',300]],Writing:[['Teil 1',3000,150],['Teil 2',1500,100]]},TELC:{Speaking:[['Teil 1',180],['Teil 2',360],['Teil 3',360]],Writing:[['Schreiben',1800,150]]}};
+if(p==='skills'){app.innerHTML='<section><h2>Speaking / Writing</h2><label>Til<select id="lang">'+languages.map(l=>'<option>'+esc(l[1])+'</option>').join('')+'</select></label><label>Rejim<select id="skill-regime"><option value="AUTO">Imtihon — avtomatik CEFR</option><option value="practice">Mashq — darajani tanlash</option></select></label><label id="target-level" hidden>Daraja<select id="level">'+['A1','A2','B1','B2','C1','C2'].map(l=>'<option>'+l+'</option>').join('')+'</select></label><label>Format<select id="exam-format"><option>Multilevel</option><option value="IELTS">IELTS Academic</option><option value="Goethe">Goethe-Zertifikat B2</option><option value="TELC">telc Deutsch B2</option><option>Umumiy mashq</option></select></label><label>Ko‘nikma<select id="mode"><option>Speaking</option><option>Writing</option></select></label><label>Qism<select id="skill-part"></select></label><div class="actions"><button id="new-variant" class="secondary">Yangi variant</button><button id="start-skill" class="secondary">Taymerni boshlash</button><span id="skill-clock"></span><button id="skill-prev" class="secondary">Oldingi savol</button><button id="skill-next" class="secondary">Keyingi savol</button></div><h3 id="topic"></h3><div id="skill-material"></div><p id="skill-note" hidden></p><div id="skill-pictures" style="display:flex;gap:12px;flex-wrap:wrap"></div><p id="skill-limit"></p><textarea id="answer" rows="7" maxlength="6000" placeholder="Javobingizni yozing"></textarea><small id="wc"></small><div id="evaluate-controls"><div id="voice"><div class="actions"><button type="button" id="mic-start">Mikrofonni boshlash</button><button type="button" id="mic-stop" disabled>To‘xtatish</button></div><audio id="mic-preview" controls hidden></audio><p id="mic-status"></p><label>Ovozli javob<input type="file" accept="audio/webm,audio/mp4,audio/ogg,audio/mpeg,audio/wav,.m4a" ></label><label><input type="checkbox"> Ovozimni baholash uchun AI xizmatiga yuborishga roziman</label></div><p>Norasmiy baholash. Javobni yuborishda shaxsiy ma’lumotlarni yozma.</p><button>AI bilan baholash</button><output role="status" style="display:block;white-space:pre-wrap"></output></div><div id="score-box"></div></section>';
+const formats={Multilevel:{Speaking:[['Part 1.1',30],['Part 1.2',45],['Part 2',120],['Part 3',120]],Writing:[['Task 1.1',600,50],['Task 1.2',900,150],['Task 2',2100,200]]},IELTS:{Speaking:[['Part 1',300],['Part 2',120],['Part 3',300]],Writing:[['Task 1',1200,150],['Task 2',2400,250]]},Goethe:{Speaking:[['Teil 1',240],['Teil 2',300]],Writing:[['Teil 1',3000,150],['Teil 2',1500,100]]},TELC:{Speaking:[['Teil 1',90],['Teil 2',300],['Teil 3',300]],Writing:[['Schreiben',1800,150]]}};
 formats['Umumiy mashq']={Speaking:[['Og‘zaki javob',120]],Writing:[['Yozma javob',1200,150]]};
-const themes={en:['public transport','online learning','sustainable consumption','community events','healthy habits','travel'],de:['öffentliche Verkehrsmittel','Online-Lernen','nachhaltiger Konsum','Veranstaltungen','Gesundheit','Reisen']};
+const themes=['public transport','online learning','sustainable consumption','community events','healthy habits','travel'];
 const photos=[
  [[13160583,'Shahar ko‘chasida velosiped haydayotgan kishi'],[17994718,'Shahar ko‘chasidagi avtobus']],
  [[9158359,'Kitob o‘qiyotgan kishi'],[8199257,'Noutbukda o‘qiyotgan talaba']],
@@ -113,7 +114,7 @@ const topic=()=>{
  $('#target-level').hidden=$('#skill-regime').value!=='practice';
  const part=parts()[$('#skill-part').selectedIndex]||parts()[0];
  const language=languages[$('#lang').selectedIndex], german=language[0]==='German',english=language[0]==='English';
- const theme=(german?themes.de:themes.en)[variant],i=$('#skill-part').selectedIndex;
+ const theme=themes[variant],i=$('#skill-part').selectedIndex;
  const writing=$('#mode').value==='Writing',format=$('#exam-format').value, multilevel=format==='Multilevel'&&!writing;
  const pictures=$('#skill-pictures');pictures.replaceChildren();
  for(const photo of multilevel&&(i===1||i===2)?photos[variant].slice(0,i===2?1:2):[]){
@@ -124,18 +125,23 @@ const topic=()=>{
   pictures.append(img);
  }
  currentQuestions=[];currentSeconds=[part[1]];currentPrep=0;
- if(writing&&english){
-  const tasks=format==='Multilevel'?[
-   'Your local youth centre has invited members to suggest an event about '+theme+'. Write a short informal message to a friend. Say what you think and suggest one idea.',
-   'Your local youth centre has invited members to suggest an event about '+theme+'. Write a formal email to the organiser. Explain your idea and what the centre would need to provide.',
-   'Write a forum post about '+theme+'. Explain your opinion and support it with reasons and examples.'
-  ]:format==='IELTS'?[
-   'Academic Task 1 practice: a survey found that participation in an activity linked to '+theme+' rose from 20% in 2010 to 45% in 2020 and fell to 35% in 2025. Summarise the main changes and compare the figures.',
-   'Some people think schools should teach more about '+theme+'. To what extent do you agree or disagree? Give reasons and examples.'
-  ]:[language[3]];
-  currentQuestions=[tasks[i]||tasks[0]];
- }else if(writing){
-  currentQuestions=[german?'Schreiben Sie einen Beitrag über '+theme+'. Begründen Sie Ihre Meinung und nennen Sie Beispiele.':language[3]];
+ const task=examTask(format,$('#mode').value,i,variant,german);
+  const material=$('#skill-material'),note=$('#skill-note');
+  material.replaceChildren();note.hidden=!task?.note;note.textContent=task?.note||'';
+  if(task){
+   currentQuestions=task.questions;currentSeconds=task.seconds||[part[1]];currentPrep=task.prep||0;
+   if(task.table){
+    const table=document.createElement('table');
+    table.innerHTML='<caption>Data for Writing Task 1</caption><thead><tr>'+task.table.headers.map(value=>'<th scope="col">'+esc(value)+'</th>').join('')+'</tr></thead><tbody>'+task.table.rows.map(([year,...values])=>'<tr><th scope="row">'+esc(year)+'</th>'+values.map(value=>'<td>'+esc(value)+'</td>').join('')+'</tr>').join('')+'</tbody>';
+    material.append(table);
+   }
+  }else if(writing&&english&&format==='Multilevel'){
+    currentQuestions=[[
+      'Your local youth centre has invited members to suggest an event about '+theme+'. Write a short informal message to a friend. Say what you think and suggest one idea.',
+      'Your local youth centre has invited members to suggest an event about '+theme+'. Write a formal email to the organiser. Explain your idea and what the centre would need to provide.',
+      'Write a forum post about '+theme+'. Explain your opinion and support it with reasons and examples.'
+    ][i]];
+  }else if(writing){currentQuestions=[language[3]];
  }else if(multilevel&&english){
   if(i===0){currentQuestions=interview[variant];currentSeconds=[30,30,30];}
   if(i===1){
@@ -145,16 +151,14 @@ const topic=()=>{
   if(i===2){currentQuestions=[partTwo[variant].join('\n')];currentPrep=60;}
   if(i===3){currentQuestions=[statements[variant]+' Discuss arguments for and against this statement.'];currentPrep=60;}
  }else if(english&&format==='IELTS'){
-  currentQuestions=i===0?interview[variant]:i===1?['Describe an experience connected with '+theme+'. Say where and when it happened, who was there, and explain what you learned.']:[partTwo[variant].join('\n')];
-  if(i===1)currentPrep=60;
- }else if(german){
-  currentQuestions=[i===0?'Sprechen Sie über '+theme+'. Berichten Sie von einer persönlichen Erfahrung.':i===1?'Beschreiben Sie verschiedene Möglichkeiten zum Thema '+theme+'. Nennen Sie Vor- und Nachteile.':'Diskutieren Sie das Thema '+theme+'. Begründen Sie Ihre Position.'];
+  currentQuestions=i===0?[interview[variant].join('\n')]:[partTwo[variant].join('\n')];
  }else currentQuestions=[language[2]];
  if(multilevel&&i>=2)currentPrep=60;
  questionIndex=Math.min(questionIndex,currentQuestions.length-1);
  const qnum=multilevel&&i===1?questionIndex+4:questionIndex+1;
  $('#topic').textContent=currentQuestions[questionIndex];
- const step=currentQuestions.length>1?' · '+qnum+'-savol':'';
+ const step=currentQuestions.length>1?' · '+(task?.alternatives?'Tanlov '+(questionIndex+1)+'/'+currentQuestions.length:qnum+'-savol'):'';
+ $('#skill-prev').textContent=task?.alternatives?'Oldingi tanlov':'Oldingi savol';$('#skill-next').textContent=task?.alternatives?'Keyingi tanlov':'Keyingi savol';
  $('#skill-limit').textContent=part[0]+step+' · '+(currentPrep?currentPrep+' soniya tayyorgarlik + ':'')+(currentSeconds[questionIndex]||currentSeconds[0])+' soniya'+(part[2]?' · '+part[2]+' so‘z (mashq maqsadi)':'')+' · '+(variant+1)+'-variant';
  $('#skill-prev').hidden=currentQuestions.length===1;$('#skill-next').hidden=currentQuestions.length===1;
  $('#skill-prev').disabled=questionIndex===0;$('#skill-next').disabled=questionIndex===currentQuestions.length-1;
@@ -163,7 +167,7 @@ const resetQuestion=()=>{questionIndex=0;topic()};
 const resetParts=()=>{$('#skill-part').innerHTML=parts().map(p=>'<option>'+esc(p[0])+'</option>').join('');resetQuestion()};
 function syncLanguage(){
  const isGerman=$('#lang').value==='Nemis',isEnglish=$('#lang').value==='Ingliz';
- const allowed=isGerman?['Goethe','TELC']:isEnglish?['Multilevel','IELTS']:['Umumiy mashq'];
+ const allowed=isGerman?['Multilevel','Goethe','TELC']:isEnglish?['Multilevel','IELTS']:['Umumiy mashq'];
  const format=$('#exam-format');
  for(const option of format.options)option.disabled=!allowed.includes(option.value);
  if(!allowed.includes(format.value))format.value=allowed[0];
@@ -219,7 +223,7 @@ micStart.onclick=async()=>{
   stream=source;
   const mime=['audio/webm','audio/mp4','audio/ogg'].find(type=>MediaRecorder.isTypeSupported(type));
   if(!mime)throw Error('Audio formati mavjud emas.');
-  recorder=new MediaRecorder(source,{mimeType:mime,audioBitsPerSecond:64000});
+  recorder=new MediaRecorder(source,{mimeType:mime,audioBitsPerSecond:40000});
   const chunks=[];
   recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
   recorder.onerror=()=>{clearRecording();micStatus.textContent='Ovozni yozib bo‘lmadi.';};
@@ -234,7 +238,7 @@ micStart.onclick=async()=>{
    }else micStatus.textContent='Ovoz yozilmadi. Qayta urinib ko‘ring.';
    micStart.disabled=false;micStop.disabled=true;
   };
-  recorder.start();micStatus.textContent='Ovoz yozilmoqda…';recordTimeout=setTimeout(stopMic,120000);
+  recorder.start();micStatus.textContent='Ovoz yozilmoqda…';recordTimeout=setTimeout(stopMic,Math.max(120,currentSeconds[questionIndex]||currentSeconds[0])*1000);
  }catch{
   if(generation===micGeneration){clearRecording();micStatus.textContent='Mikrofon ochilmadi. Brauzer ruxsatini tekshiring yoki audio fayl tanlang.';}
  }
@@ -245,14 +249,16 @@ evalButton.onclick=async()=>{
  const controller=new AbortController();evaluationController=controller;
  evalButton.disabled=true;evalOutput.textContent='AI javobingizni tahlil qilmoqda…';
  try{
-  const payload={language:languages[$('#lang').selectedIndex][0],level:$('#skill-regime').value==='AUTO'?'AUTO':$('#level').value,mode:$('#mode').value,answer:answer.value,topic:$('#topic').textContent,format:$('#exam-format').value,part:$('#skill-part').value};
+  const payload={language:languages[$('#lang').selectedIndex][0],level:$('#skill-regime').value==='AUTO'?'AUTO':$('#level').value,mode:$('#mode').value,answer:answer.value,topic:[$('#topic').textContent,...Array.from($('#skill-material').querySelectorAll('tr'),row=>Array.from(row.cells,cell=>cell.textContent).join(' | '))].join('\n'),format:$('#exam-format').value,part:$('#skill-part').value};
   const file=recorded||upload.files[0];
   if(payload.mode==='Speaking'&&recorder?.state==='recording')throw Error('Avval ovoz yozishni to‘xtating.');
   if(payload.mode==='Speaking'&&file){
    if(!consent.checked)throw Error('Ovoz yuborishga rozilik bering.');
    if(file.size>2000000)throw Error('Audio 2 MB dan oshmasin.');
    payload.audio=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);});
-   payload.mime=file.type.split(';')[0];payload.consent=true;
+   const type=file.type.split(';')[0];
+   const aliases={'audio/mpeg':'audio/mp3','audio/x-m4a':'audio/mp4','audio/m4a':'audio/mp4','audio/x-wav':'audio/wav'};
+   payload.mime=aliases[type]||type||(/\.m4a$/i.test(file.name||'')?'audio/mp4':'');payload.consent=true;
   }
   const response=await fetch('/api/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
   const data=await response.json();if(!response.ok)throw Error(data.error||'AI xizmati mavjud emas.');

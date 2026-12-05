@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Exam AI</string>
+    <color name="exam_green">#125B48</color>
+    <string name="asset_statements" translatable="false">[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "web", "site": "https://exam-ai-temur.onrender.com" } }]</string>
+</resources>
