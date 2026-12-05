@@ -21,7 +21,7 @@ async function database(path, options = {}) {
   const key = process.env.EXAM_SUPABASE_KEY;
   const response = await fetch(new URL('/rest/v1/exam_results'+path,process.env.EXAM_SUPABASE_URL),{
     ...options, signal:AbortSignal.timeout(8000),
-    headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',...options.headers}
+    headers:{apikey:key,...(key.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+key}),'Content-Type':'application/json',...options.headers}
   });
   if (!response.ok) throw Error('Database unavailable');
   return response.status===204 || options.method==='POST' ? null : response.json();
