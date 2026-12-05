@@ -1,6 +1,12 @@
 const http = require('node:http');
 const crypto = require('node:crypto');
 const files = require('./assets.json');
+const uiFs = require('node:fs');
+const uiPath = require('node:path');
+const uiZlib = require('node:zlib');
+for (const [route, name, type] of [['/','claude-index.html','text/html; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8']]) {
+  files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name))).toString('base64')};
+}
 const feature = require('./features.cjs');
 const clientId = process.env.GOOGLE_CLIENT_ID;
 const origin = process.env.RENDER_EXTERNAL_URL || process.env.APP_ORIGIN;
