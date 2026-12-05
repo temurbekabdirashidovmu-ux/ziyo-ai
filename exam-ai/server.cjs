@@ -24,6 +24,8 @@ function unpack(value) {
     if (data.exp > Date.now()) return data;
   } catch {}
 }
+const ownerEmail = 'temurbekabdirashidovmu@gmail.com';
+const accountInfo = account => ({name:account.name,role:account.email===ownerEmail?'superadmin':'user',unlimited:account.email===ownerEmail});
 const cookie = (name, value, age) => '__Host-'+name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+age;
 let keys, keyExpiry=0;
 async function validate(token, nonce) {
@@ -42,7 +44,7 @@ async function validate(token, nonce) {
   }
   const jwk=keys.find(k=>k.kid===kid && k.kty==='RSA');
   if(!jwk||!crypto.verify('RSA-SHA256',Buffer.from(header+'.'+payload),crypto.createPublicKey({key:jwk,format:'jwk'}),Buffer.from(signature,'base64url'))) throw Error();
-  return {sub:claims.sub,name:typeof claims.name==='string'?claims.name.slice(0,100):'Google foydalanuvchisi'};
+  return {sub:claims.sub,email:claims.email_verified===true&&typeof claims.email==='string'?claims.email.toLowerCase():null,name:typeof claims.name==='string'?claims.name.slice(0,100):'Google foydalanuvchisi'};
 }
 http.createServer(async (req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
@@ -52,7 +54,7 @@ http.createServer(async (req,res)=>{
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
   if(req.method==='GET'&&path==='/auth/status'){
     const session=unpack(cookies['__Host-session']||'');
-    if(session) return send(200,{name:session.name});
+    if(session) return send(200,accountInfo(session));
     if(!clientId||!origin) return send(503,{});
     const nonce=crypto.randomBytes(24).toString('base64url');
     res.setHeader('Set-Cookie',cookie('nonce',envelope({nonce,exp:Date.now()+600000}),600));
@@ -73,7 +75,7 @@ http.createServer(async (req,res)=>{
       if(typeof credential!=='string')return send(400,{});
       const account=await validate(credential,nonce);
       res.setHeader('Set-Cookie',[cookie('session',envelope({...account,exp:Date.now()+3600000}),3600),cookie('nonce','',0)]);
-      return send(200,{name:account.name});
+      return send(200,accountInfo(account));
     } catch {return send(401,{});}
   }
   if ((path==='/api/certificates' && req.method==='GET') || (path==='/api/certificates/verify' && req.method==='POST') || (path==='/api/results' && ['GET','POST'].includes(req.method)) || (path==='/api/evaluate' && req.method==='POST')) {
