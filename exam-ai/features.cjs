@@ -41,12 +41,12 @@ async function provider(path, body) {
       const res=await fetch(base+'models?pageSize=100',{headers,signal:AbortSignal.timeout(10000)});
       if(!res.ok)throw Object.assign(Error('Model discovery failed'),{providerStatus:res.status});
       const models=(await res.json()).models||[];
-      const available=models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')&&/gemini.*flash/i.test(m.name)&&!/image|audio|live|tts|embedding/i.test(m.name));
+      const available=models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')&&/gemini/i.test(m.name)&&!/image|audio|live|tts|embedding|robotics/i.test(m.name)).sort((a,b)=>Number(/flash/i.test(b.name))-Number(/flash/i.test(a.name)));
       selectedGemini=available.find(m=>m.name==='models/'+aiModel)?.name||available.find(m=>!/preview|experimental|exp-/i.test(m.name))?.name||available[0]?.name;
-      if(!selectedGemini)throw Object.assign(Error('No model'),{providerStatus:404});
+      if(!selectedGemini)throw Object.assign(Error('No model'),{providerStatus:404,stage:'discovery'});
     }
     const res=await fetch(base+selectedGemini+':generateContent',{method:'POST',headers,signal:AbortSignal.timeout(35000),body:JSON.stringify({contents:[{role:'user',parts:[{text:body.messages.map(m=>m.content).join('\n\n')}]}]})});
-    if(!res.ok){if(res.status===404)selectedGemini=null;throw Object.assign(Error('Gemini failed'),{providerStatus:res.status});}
+    if(!res.ok){if(res.status===404)selectedGemini=null;throw Object.assign(Error('Gemini failed'),{providerStatus:res.status,stage:'generation'});}
     const result=await res.json();
     return {choices:[{message:{content:result.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('')}}]};
   }
@@ -127,5 +127,5 @@ module.exports = async function feature(req,path,session,send) {
       if(typeof feedback!=='string'||!feedback.trim()) throw Error();
       return send(200,{feedback:feedback.slice(0,6000)});
     } finally { active.delete(session.sub); }
-  } catch (error) {const messages={400:'AI so‘rovi rad etildi.',401:'Gemini API kaliti qabul qilinmadi.',403:'Gemini API ruxsati mavjud emas.',404:'AI modeli mavjud emas.',429:'Gemini API kvotasi yoki tezlik chegarasi tugadi.'};return send(error.status||502,{error:messages[error.providerStatus]||(error.name==='TimeoutError'?'AI javob berish vaqti tugadi.':'So‘rovni bajarib bo‘lmadi. Keyinroq urin.')});}
+  } catch (error) {const messages={400:'AI so‘rovi rad etildi.',401:'Gemini API kaliti qabul qilinmadi.',403:'Gemini API ruxsati mavjud emas.',404:'AI modeli mavjud emas.',429:'Gemini API kvotasi yoki tezlik chegarasi tugadi.'};return send(error.status||502,{error:(error.providerStatus===404&&error.stage==='discovery'?'Gemini hisobida matn yaratadigan model topilmadi.':error.providerStatus===404&&error.stage==='generation'?'Gemini tanlangan modelda matn yaratishni rad etdi.':messages[error.providerStatus])||(error.name==='TimeoutError'?'AI javob berish vaqti tugadi.':'So‘rovni bajarib bo‘lmadi. Keyinroq urin.')});}
 };
