@@ -12,7 +12,7 @@ async function database(path,options={}) {
       ...options.headers
     }
   });
-  if(!response.ok)throw Error('Database unavailable');
+  if(!response.ok)throw Object.assign(Error('Database unavailable'),{status:response.status});
   const body=await response.text();
   return body?JSON.parse(body):null;
 }

@@ -4,10 +4,11 @@ const files = require('./assets.json');
 const uiFs = require('node:fs');
 const uiPath = require('node:path');
 const uiZlib = require('node:zlib');
-for (const [route, name, type] of [['/','claude-index.html','text/html; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
+for (const [route, name, type] of [['/','claude-index.html','text/html; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
   files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name))).toString('base64')};
 }
 const feature = require('./features.cjs');
+const manualOrders = require('./manual-orders.cjs');
 const {database,rpc} = require('./database.cjs');
 const {banksFor, canPlayAudio, summary} = require('./practice-data.cjs');
 const practiceBanks = Object.fromEntries(['go','premium'].map(plan=>[plan,JSON.stringify(banksFor(plan))]));
@@ -138,7 +139,8 @@ http.createServer(async (req,res)=>{
       return send(200,{deleted:true});
     }catch{return send(503,{error:'Hisobni o‘chirish xizmati vaqtincha mavjud emas.'});}
   }
-  const accountApi=['/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks'].includes(path)||audioFiles.has(path);
+  const orderRoute=['/api/orders','/api/admin/orders','/api/order-prices'].includes(path);
+  const accountApi=(orderRoute&&path!=='/api/order-prices')||['/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks'].includes(path)||audioFiles.has(path);
   let accountRow;
   if(accountApi&&session){
     if(session.generation){
@@ -147,6 +149,7 @@ http.createServer(async (req,res)=>{
     }
     if(!accountRow||accountRow.session_generation!==session.generation)session=null;
   }
+  if(orderRoute)return manualOrders(req,path,session,accountRow,session?.email===ownerEmail,origin,send);
   if(path==='/api/admin/accounts' && ['GET','POST'].includes(req.method)){
     if(session?.email!==ownerEmail)return send(403,{});
     try{

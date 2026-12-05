@@ -1,3 +1,4 @@
+import {showPlans,showOrders} from './manual-orders.js';
 import {authStatus} from './auth-client.js';
 import {examTask} from './exam-tasks.js';
 import {call,showResults} from './features.js';
@@ -271,7 +272,14 @@ const out=$('#evaluate-controls output'),box=$('#score-box');
 new MutationObserver(()=>{const rows=out.textContent.split('\n').map(l=>{const m=l.match(/(\d{1,2})\s*\/\s*25/);return m&&{v:Math.min(25,+m[1]),n:l.slice(0,m.index).replace(/[\s*#:\-–—\d.]+$/,'').replace(/^[\s*#\-\d.]+/,'').slice(0,28)||'Mezon'}}).filter(Boolean).slice(0,4);
  box.innerHTML=rows.length?'<h3>AI bahosi</h3>'+rows.map(r=>'<div class="crit"><span>'+esc(r.n)+'</span><div class="bar"><i style="width:'+r.v*4+'%"></i></div><b>'+r.v+'/25</b></div>').join('')+'<p><b>Jami: '+rows.reduce((a,r)=>a+r.v,0)+'/'+rows.length*25+'</b></p>':''}).observe(out,{childList:true,characterData:true,subtree:true})}
 if(p==='history'){const s=stats();app.innerHTML='<section><h2>Hisobdagi natijalar</h2><div id="account-results">Yuklanmoqda…</div></section><section><h2>Qurilmadagi natijalar</h2><p>Natijalar faqat shu brauzerda saqlanadi.</p>'+chart(s.r)+'<div style="margin-top:14px">'+(s.r.map(r=>'<article><b>'+esc(r.bank)+'</b><div class="bar" style="margin:8px 0"><i style="width:'+pctOf(r)+'%"></i></div><p>'+r.score+'/'+r.total+' · '+esc(r.date)+'</p></article>').join('')||'<p>Hali natijalar yo‘q.</p>')+'</div></section>';void showResults($('#account-results'))}
-if(p==='plans')app.innerHTML='<section><h2>Obunalar</h2><p>Onlayn to‘lov hozircha ulanmagan.</p></section><div class="grid"><article><h3>Go</h3><p><strong>$5</strong> / oy</p><p>Har yo‘nalishdagi paketlarning yarmi, butun paketlargacha pastga yaxlitlanadi.</p></article><article><h3>Premium</h3><p><strong>$10</strong> / oy</p><p>Barcha paketlar. To‘lov yoqilgach, karta tasdiqlangan kundan 7 kun bepul. Sinov tugagach, obuna bekor qilinmagan bo‘lsa, bir oylik to‘lov yechiladi.</p></article></div>';
+if(p==='plans'){
+ const panel=document.createElement('div');
+ panel.textContent='Yuklanmoqda…';
+ app.replaceChildren(panel);
+ try{await showPlans(panel,await accountRequest);}
+ catch(error){panel.textContent=error.message;}
+ if(version!==pageVersion)return;
+}
 if(p==='sources')app.innerHTML='<section><h2>Rasmiy test namunalari</h2><p>Imtihon tashkilotlari ochiq e’lon qilgan materiallarni manba sahifasidan oching.</p><ul><li><a href="https://www.uzbmb.uz/page/namuna_m">Ona tili va adabiyot milliy sertifikati · UZBMB</a></li><li><a href="https://uzbmb.uz/page/test_namunalari">Chet tillari va Multilevel · UZBMB</a></li><li><a href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test">IELTS Academic</a></li><li><a href="https://www.goethe.de/ins/de/de/prf/gzb2/ue9.html">Goethe-Zertifikat B2</a></li><li><a href="https://www.telc.net/sprachpruefungen/zertifikatspruefung/deutsch/telc-deutsch-b2/">telc Deutsch B2</a></li><li><a href="https://satsuite.collegeboard.org/practice/practice-tests">SAT · College Board</a></li><li><a href="https://controlcalidad.examenes.cervantes.es/es/dele/preparar-el-examen-dele">Ispan tili · DELE</a></li><li><a href="https://www.france-education-international.fr/en/diplome/delf-tout-public/niveau-b2">Fransuz tili · DELF B2</a></li><li><a href="https://www.chinesetest.cn/userfiles/file/HSK5.pdf">Xitoy tili · HSK 5 namunasi</a></li><li><a href="https://tys.yee.org.tr/">Turk tili · TYS</a></li></ul></section>';
 
 
@@ -279,7 +287,9 @@ enter()}
 async function adminPage(version){
  const accounts=await call('/api/admin/accounts');
  if(version!==pageVersion)return;
- app.innerHTML='<section><h2>Hisoblarni boshqarish</h2><p>Rolni o‘zgartiring yoki obuna muddatini belgilang.</p><div id="account-list"></div></section>';
+ app.innerHTML='<section><h2>Hisoblarni boshqarish</h2><p>Rolni o‘zgartiring yoki obuna muddatini belgilang.</p><div id="account-list"></div></section><section id="order-admin">Buyurtmalar yuklanmoqda…</section>';
+ const orderPanel=$('#order-admin');
+ void showOrders(orderPanel).catch(error=>{orderPanel.textContent=error.message;});
  const list=$('#account-list');
  if(!accounts.length)list.textContent='Hali boshqariladigan hisoblar yo‘q.';
  for(const item of accounts){
