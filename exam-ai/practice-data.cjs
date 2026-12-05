@@ -16,11 +16,37 @@ for (const [bank, variants] of Object.entries(content)) {
   }));
 }
 
-function questionsFor(bank, batch) {
+Object.assign(banks, require('./practice-expansion.cjs'));
+
+function packageCount(entries) {
+  return entries[0]?.questions ? entries.length : Math.ceil(entries.length/20);
+}
+
+function availableCount(entries, plan) {
+  const count=packageCount(entries);
+  return plan==='premium' ? count : plan==='go' ? Math.floor(count/2) : 0;
+}
+
+function questionsFor(bank, batch, plan) {
   if (!Object.hasOwn(banks, bank) || !Number.isInteger(batch) || batch < 0) return [];
-  if (Object.hasOwn(content, bank)) return banks[bank][batch]?.questions || [];
+  if (batch>=availableCount(banks[bank],plan)) return [];
+  if (banks[bank][0]?.questions) return banks[bank][batch].questions;
   return banks[bank].slice(batch * 20, batch * 20 + 20);
 }
 
+function banksFor(plan) {
+  return Object.fromEntries(Object.entries(banks).flatMap(([bank,entries])=>{
+    const count=availableCount(entries,plan);
+    return count ? [[bank,entries.slice(0,entries[0]?.questions?count:count*20)]] : [];
+  }));
+}
+
+const audioAccess=Object.values(banks).flatMap(entries=>entries.filter(entry=>entry.audio).map((entry,index)=>({
+  path:entry.audio,go:index<availableCount(entries,'go')
+})));
+function canPlayAudio(path,plan) {
+  return audioAccess.some(entry=>entry.path===path&&(plan==='premium'||(plan==='go'&&entry.go)));
+}
+
 const counts = Object.values(banks).map(entries => entries.reduce((sum, entry) => sum + (entry.questions?.length || 1), 0));
-module.exports = {banks, languages, questionsFor, summary: {languages, total: counts.reduce((a, b) => a + b, 0), bankCount: counts.length}};
+module.exports = {banks, languages, questionsFor, banksFor, canPlayAudio, summary: {languages, total: counts.reduce((a, b) => a + b, 0), bankCount: counts.length}};

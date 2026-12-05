@@ -1,0 +1,25 @@
+# English | German | Spanish | French | Mandarin | Arabic | Hindi | Russian | Turkish | Uzbek
+appointment|Termin|cita|rendez-vous|预约|موعد|मुलाक़ात का समय|назначенная встреча|randevu|uchrashuv vaqti
+receipt|Kassenbon|recibo|reçu|收据|إيصال|रसीद|чек|fiş|kvitansiya
+neighbour|Nachbar|vecino|voisin|邻居|جار|पड़ोसी|сосед|komşu|qo‘shni
+library|Bibliothek|biblioteca|bibliothèque|图书馆|مكتبة|पुस्तकालय|библиотека|kütüphane|kutubxona
+bridge|Brücke|puente|pont|桥|جسر|पुल|мост|köprü|ko‘prik
+key|Schlüssel|llave|clé|钥匙|مفتاح|चाबी|ключ|anahtar|kalit
+umbrella|Regenschirm|paraguas|parapluie|雨伞|مظلة|छाता|зонт|şemsiye|soyabon
+staircase|Treppe|escalera|escalier|楼梯|درج|सीढ़ी|лестница|merdiven|zina
+pillow|Kissen|almohada|oreiller|枕头|وسادة|तकिया|подушка|yastık|yostiq
+breakfast|Frühstück|desayuno|petit-déjeuner|早餐|فطور|नाश्ता|завтрак|kahvaltı|nonushta
+suitcase|Koffer|maleta|valise|行李箱|حقيبة سفر|सूटकेस|чемодан|bavul|jomadon
+schedule|Zeitplan|horario|emploi du temps|时间表|جدول زمني|समय-सारणी|расписание|zaman çizelgesi|jadval
+advice|Ratschlag|consejo|conseil|建议|نصيحة|सलाह|совет|tavsiye|maslahat
+discount|Rabatt|descuento|réduction|折扣|خصم|छूट|скидка|indirim|chegirma
+entrance|Eingang|entrada|entrée|入口|مدخل|प्रवेश द्वार|вход|giriş|kirish joyi
+waterfall|Wasserfall|cascada|cascade|瀑布|شلال|झरना|водопад|şelale|sharshara
+shadow|Schatten|sombra|ombre|影子|ظل|परछाई|тень|gölge|soya
+lock|Schloss|cerradura|serrure|锁|قفل|ताला|замок|kilit|qulf
+letter|Brief|carta|lettre|信|رسالة|पत्र|письмо|mektup|xat
+road|Straße|carretera|route|道路|طريق|सड़क|дорога|yol|yo‘l
+door|Tür|puerta|porte|门|باب|दरवाज़ा|дверь|kapı|eshik
+garden|Garten|jardín|jardin|花园|حديقة|बगीचा|сад|bahçe|bog‘
+cloud|Wolke|nube|nuage|云|سحابة|बादल|облако|bulut|bulut
+mirror|Spiegel|espejo|miroir|镜子|مرآة|आईना|зеркало|ayna|ko‘zgu

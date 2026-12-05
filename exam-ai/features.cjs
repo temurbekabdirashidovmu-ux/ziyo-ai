@@ -50,7 +50,7 @@ async function provider(path, body) {
 const active = new Set();
 const last = new Map();
 
-module.exports = async function feature(req,path,session,send) {
+module.exports = async function feature(req,path,session,send,plan) {
   if(path==='/api/certificates/verify'){
     const key=process.env.EXAM_CERTIFICATE_KEY;
     if(!key) return send(503,{error:'Tekshiruv xizmati hozir mavjud emas.'});
@@ -82,7 +82,7 @@ module.exports = async function feature(req,path,session,send) {
       const {id,bank,batch,answers}=await json(req,8192);
       if(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id)||
          typeof bank!=='string'||!answers||Array.isArray(answers)||typeof answers!=='object') return send(400,{error:'Test javoblari noto‘g‘ri.'});
-      const questions=questionsFor(bank,batch);
+      const questions=questionsFor(bank,batch,plan);
       if(!questions.length||Object.entries(answers).some(([i,v])=>!/^\d{1,2}$/.test(i)||!questions[Number(i)]||!Number.isInteger(v)||v<0||v>=questions[Number(i)].o.length)) return send(400,{error:'Test javoblari noto‘g‘ri.'});
       const score=questions.filter((q,i)=>answers[i]===q.a).length;
       const saved=await rpc('exam_save_result',{p_sub:session.sub,p_generation:session.generation,p_attempt:id,p_bank:bank,p_score:score,p_total:questions.length});

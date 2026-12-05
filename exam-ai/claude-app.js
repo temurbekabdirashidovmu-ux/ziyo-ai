@@ -5,11 +5,12 @@ let catalog={languages:[],total:0,bankCount:0},banks,pageVersion=0,currentPage='
 const catalogRequest=call('/api/catalog').then(data=>{catalog=data;return data});
 const accountRequest=authStatus().then(data=>{
  document.querySelector('#admin-entry').hidden=data.role!=='superadmin';
- if(data.trialEnds){
-  const date=new Date(data.trialEnds).toLocaleDateString('uz-UZ',{timeZone:'Asia/Tashkent'});
+ if(data.name&&!data.unlimited){
   const status=document.querySelector('#access-status');
-  const premium=Date.parse(data.premiumUntil)>Date.now();
-  status.textContent=premium?'Faol obuna · '+new Date(data.premiumUntil).toLocaleDateString('uz-UZ',{timeZone:'Asia/Tashkent'})+' gacha':data.allowed?'7 kunlik sinov · '+date+' gacha':'7 kunlik sinov muddati tugagan.';
+  const paid=Date.parse(data.premiumUntil)>Date.now();
+  const date=paid?data.premiumUntil:data.trialEnds;
+  const label=paid?(data.plan==='go'?'Go':'Premium'):'Sinov';
+  status.textContent=data.allowed&&date?label+' · '+new Date(date).toLocaleDateString('uz-UZ',{timeZone:'Asia/Tashkent'})+' gacha':'Faol obuna yo‘q.';
  }
  return data;
 }).catch(()=>null);
@@ -37,9 +38,9 @@ if(['quiz','skills','admin'].includes(p)){
    await adminPage(version);
    return;
   }
-  if(!user?.name)throw Error(user?'Sinovni boshlash uchun Google hisobiga kiring.':'Hisobga ulanish vaqtincha mavjud emas.');
+  if(!user?.name)throw Error(user?'Mashqlarni ochish uchun Google hisobiga kiring.':'Hisobga ulanish vaqtincha mavjud emas.');
   if(!user.allowed||(!user.unlimited&&Math.max(Date.parse(user.trialEnds)||0,Date.parse(user.premiumUntil)||0)<=Date.now())){
-   app.innerHTML='<section><h2>Sinov muddati tugagan</h2><p>Mashqlarni davom ettirish uchun hisobingizga obuna faollashtirilishi kerak.</p><button data-page="plans">Obunalar</button></section>';enter();return;
+   app.innerHTML='<section><h2>Mashqlarga kirish</h2><p>Mashqlarni ochish uchun faol Go yoki Premium obunasi kerak.</p><button data-page="plans">Obunalar</button> <button class="secondary" data-page="sources">Rasmiy namunalar</button></section>';enter();return;
   }
   if(p==='quiz')banks=await call('/api/banks');
   if(p==='skills')await catalogRequest;
@@ -56,12 +57,12 @@ if(p==='home'){const s=stats();app.innerHTML='<section class="hero"><div>'+(lang
 +(total?'<div class="grid"><article><h2>'+total+'</h2> Original mashq savoli</article><article><h2>'+bankCount+'</h2> Yo‘nalish</article><article><h2>'+languages.length+'</h2> Til</article></div>':'')
 }
 if(p==='quiz'){
- app.innerHTML='<section><h2>Testlarni tanlang</h2><label>Yo‘nalish<select id="bank">'+Object.entries(banks).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.reduce((sum,x)=>sum+(x.questions?.length||1),0)+')</option>').join('')+'</select></label><label>Variant<select id="batch"></select></label><p id="batch-info"></p><button id="start">Boshlash</button></section>';
+ app.innerHTML='<section><h2>Testlarni tanlang</h2><button class="secondary" data-page="sources">Rasmiy namunalar</button><label>Yo‘nalish<select id="bank">'+Object.entries(banks).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.reduce((sum,x)=>sum+(x.questions?.length||1),0)+')</option>').join('')+'</select></label><label>Variant<select id="batch"></select></label><p id="batch-info"></p><button id="start">Boshlash</button></section>';
  const update=()=>{
   const items=banks[$('#bank').value];
   const variants=items[0]?.questions?items.map(item=>item.title):Array.from({length:Math.ceil(items.length/20)},(_,i)=>(i+1)+'-paket');
   $('#batch').innerHTML=variants.map((name,i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('');
-  $('#batch-info').textContent=items[0]?.audio?'Har variant uchun alohida MP3. Ovoz sun’iy diktor yordamida yozilgan.':'Klaviaturada 1–4 raqamlari va ← → tugmalari ishlaydi.';
+  $('#batch-info').textContent=items[0]?.audio?'Exam AI mashqi · MP3 audio sun’iy diktor yordamida yozilgan.':'Exam AI mashqi · Klaviaturada 1–4 va ← → tugmalari ishlaydi.';
  };
  $('#bank').onchange=update;update();
  $('#start').onclick=()=>{
@@ -270,7 +271,9 @@ const out=$('#evaluate-controls output'),box=$('#score-box');
 new MutationObserver(()=>{const rows=out.textContent.split('\n').map(l=>{const m=l.match(/(\d{1,2})\s*\/\s*25/);return m&&{v:Math.min(25,+m[1]),n:l.slice(0,m.index).replace(/[\s*#:\-–—\d.]+$/,'').replace(/^[\s*#\-\d.]+/,'').slice(0,28)||'Mezon'}}).filter(Boolean).slice(0,4);
  box.innerHTML=rows.length?'<h3>AI bahosi</h3>'+rows.map(r=>'<div class="crit"><span>'+esc(r.n)+'</span><div class="bar"><i style="width:'+r.v*4+'%"></i></div><b>'+r.v+'/25</b></div>').join('')+'<p><b>Jami: '+rows.reduce((a,r)=>a+r.v,0)+'/'+rows.length*25+'</b></p>':''}).observe(out,{childList:true,characterData:true,subtree:true})}
 if(p==='history'){const s=stats();app.innerHTML='<section><h2>Hisobdagi natijalar</h2><div id="account-results">Yuklanmoqda…</div></section><section><h2>Qurilmadagi natijalar</h2><p>Natijalar faqat shu brauzerda saqlanadi.</p>'+chart(s.r)+'<div style="margin-top:14px">'+(s.r.map(r=>'<article><b>'+esc(r.bank)+'</b><div class="bar" style="margin:8px 0"><i style="width:'+pctOf(r)+'%"></i></div><p>'+r.score+'/'+r.total+' · '+esc(r.date)+'</p></article>').join('')||'<p>Hali natijalar yo‘q.</p>')+'</div></section>';void showResults($('#account-results'))}
-if(p==='plans')app.innerHTML='<section><h2>Obunalar</h2><p>Google orqali birinchi marta kirgan kundan boshlab mashqlar 7 kun bepul. Bu muddatda testlar, Listening, Reading va AI baholash ochiq.</p><p>Obunani loyiha egasi faollashtirishi mumkin. Onlayn to‘lov hozir yopiq.</p></section>';
+if(p==='plans')app.innerHTML='<section><h2>Obunalar</h2><p>Onlayn to‘lov hozircha ulanmagan.</p></section><div class="grid"><article><h3>Go</h3><p><strong>$5</strong> / oy</p><p>Har yo‘nalishdagi paketlarning yarmi, butun paketlargacha pastga yaxlitlanadi.</p></article><article><h3>Premium</h3><p><strong>$10</strong> / oy</p><p>Barcha paketlar. To‘lov yoqilgach, karta tasdiqlangan kundan 7 kun bepul. Sinov tugagach, obuna bekor qilinmagan bo‘lsa, bir oylik to‘lov yechiladi.</p></article></div>';
+if(p==='sources')app.innerHTML='<section><h2>Rasmiy test namunalari</h2><p>Imtihon tashkilotlari ochiq e’lon qilgan materiallarni manba sahifasidan oching.</p><ul><li><a href="https://www.uzbmb.uz/page/namuna_m">Ona tili va adabiyot milliy sertifikati · UZBMB</a></li><li><a href="https://uzbmb.uz/page/test_namunalari">Chet tillari va Multilevel · UZBMB</a></li><li><a href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test">IELTS Academic</a></li><li><a href="https://www.goethe.de/ins/de/de/prf/gzb2/ue9.html">Goethe-Zertifikat B2</a></li><li><a href="https://www.telc.net/sprachpruefungen/zertifikatspruefung/deutsch/telc-deutsch-b2/">telc Deutsch B2</a></li><li><a href="https://satsuite.collegeboard.org/practice/practice-tests">SAT · College Board</a></li><li><a href="https://controlcalidad.examenes.cervantes.es/es/dele/preparar-el-examen-dele">Ispan tili · DELE</a></li><li><a href="https://www.france-education-international.fr/en/diplome/delf-tout-public/niveau-b2">Fransuz tili · DELF B2</a></li><li><a href="https://www.chinesetest.cn/userfiles/file/HSK5.pdf">Xitoy tili · HSK 5 namunasi</a></li><li><a href="https://tys.yee.org.tr/">Turk tili · TYS</a></li></ul></section>';
+
 
 enter()}
 async function adminPage(version){
@@ -281,12 +284,12 @@ async function adminPage(version){
  if(!accounts.length)list.textContent='Hali boshqariladigan hisoblar yo‘q.';
  for(const item of accounts){
   const row=document.createElement('article');
-  row.innerHTML='<h3>'+esc(item.email)+'</h3><p>'+esc(item.role)+(item.premium_until?' · Obuna '+esc(new Date(item.premium_until).toLocaleDateString('uz-UZ'))+' gacha':'')+'</p><div class="actions"><button class="secondary" data-action="role">'+(item.role==='admin'?'Admin rolini olish':'Admin qilish')+'</button><button data-action="premium">30 kun obuna berish</button>'+(item.premium_until?'<button class="secondary" data-action="remove">Obunani bekor qilish</button>':'')+'</div><p role="status"></p>';
+  row.innerHTML='<h3>'+esc(item.email)+'</h3><p>'+esc(item.role)+(item.premium_until?' · '+(item.subscription_plan==='go'?'Go':'Premium')+' '+esc(new Date(item.premium_until).toLocaleDateString('uz-UZ'))+' gacha':'')+'</p><div class="actions"><button class="secondary" data-action="role">'+(item.role==='admin'?'Admin rolini olish':'Admin qilish')+'</button><button data-action="go">Go · 30 kun</button><button data-action="premium">Premium · 30 kun</button>'+(item.premium_until?'<button class="secondary" data-action="remove">Obunani bekor qilish</button>':'')+'</div><p role="status"></p>';
   for(const button of row.querySelectorAll('button'))button.onclick=async()=>{
    const msg=row.querySelector('[role="status"]'),buttons=[...row.querySelectorAll('button')];
    buttons.forEach(b=>b.disabled=true);
    const action=button.dataset.action;
-   const change=action==='role'?{role:item.role==='admin'?'user':'admin'}:{premiumDays:action==='premium'?30:0};
+   const change=action==='role'?{role:item.role==='admin'?'user':'admin'}:{premiumDays:action==='remove'?0:30,...(action==='remove'?{}:{plan:action})};
    try{await call('/api/admin/accounts',{sub:item.user_sub,...change});if(version===pageVersion)await adminPage(version);}
    catch(error){msg.textContent=error.message;buttons.forEach(b=>b.disabled=false);}
   };

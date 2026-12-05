@@ -9,8 +9,8 @@ for (const [route, name, type] of [['/','claude-index.html','text/html; charset=
 }
 const feature = require('./features.cjs');
 const {database,rpc} = require('./database.cjs');
-const {banks, summary} = require('./practice-data.cjs');
-const protectedBanks = JSON.stringify(banks);
+const {banksFor, canPlayAudio, summary} = require('./practice-data.cjs');
+const practiceBanks = Object.fromEntries(['go','premium'].map(plan=>[plan,JSON.stringify(banksFor(plan))]));
 const photos = new Map(uiFs.readdirSync(uiPath.join(__dirname,'photos')).filter(name=>/^\d+\.webp$/.test(name)).map(name=>[
   '/photos/'+name,uiFs.readFileSync(uiPath.join(__dirname,'photos',name))
 ]));
@@ -43,7 +43,7 @@ const ownerEmail = 'temurbekabdirashidovmu@gmail.com';
 const accountInfo = account => ({name:account.name,role:account.email===ownerEmail?'superadmin':'user',unlimited:account.email===ownerEmail});
 const dbAccounts=(path='',options)=>database('exam_accounts'+path,options);
 async function findAccount(sub) {
- const filter=new URLSearchParams({user_sub:'eq.'+sub,select:'role,first_seen,premium_until,session_generation',limit:'1'});
+ const filter=new URLSearchParams({user_sub:'eq.'+sub,select:'role,first_seen,premium_until,session_generation,subscription_plan',limit:'1'});
  const [row]=await dbAccounts('?'+filter);
  return row;
 }
@@ -54,9 +54,16 @@ async function registerAccount(account) {
  return row;
 }
 function permissionsFor(account,row) {
- if(account.email===ownerEmail)return {...accountInfo(account),allowed:true};
- const trialEnds=new Date(Date.parse(row.first_seen)+7*86400000).toISOString();
- return {...accountInfo(account),role:row.role,trialEnds,premiumUntil:row.premium_until,allowed:Date.parse(trialEnds)>Date.now()||Date.parse(row.premium_until)>Date.now()};
+ const info=accountInfo(account);
+ if(info.unlimited)return {...info,allowed:true,plan:'premium'};
+ const now=Date.now();
+ const paid=Date.parse(row.premium_until)>now;
+ const firstSeen=Date.parse(row.first_seen);
+ const legacyTrialDeadline=firstSeen+7*86400000;
+ const legacyTrial=firstSeen<=Date.parse('2026-12-05T16:10:29Z')&&legacyTrialDeadline>now;
+ const trialEnds=legacyTrial?new Date(legacyTrialDeadline).toISOString():null;
+ const plan=paid?(row.subscription_plan||'premium'):(legacyTrial?'premium':null);
+ return {...info,role:row.role,trialEnds,premiumUntil:row.premium_until,allowed:Boolean(plan),plan};
 }
 const cookie = (name, value, age) => '__Host-'+name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+age;
 let keys, keyExpiry=0;
@@ -143,10 +150,10 @@ http.createServer(async (req,res)=>{
   if(path==='/api/admin/accounts' && ['GET','POST'].includes(req.method)){
     if(session?.email!==ownerEmail)return send(403,{});
     try{
-      if(req.method==='GET')return send(200,await dbAccounts('?select=user_sub,email,role,first_seen,premium_until&user_sub=neq.'+encodeURIComponent(session.sub)+'&limit=100'));
+      if(req.method==='GET')return send(200,await dbAccounts('?select=user_sub,email,role,first_seen,premium_until,subscription_plan&user_sub=neq.'+encodeURIComponent(session.sub)+'&limit=100'));
       if(!origin||req.headers.origin!==origin)return send(403,{});
       let body='';for await(const chunk of req){body+=chunk;if(body.length>4096)return send(413,{});}
-      const {sub,role,premiumDays}=JSON.parse(body);
+      const {sub,role,premiumDays,plan}=JSON.parse(body);
       if(typeof sub!=='string'||!/^\d{1,40}$/.test(sub)||sub===session.sub)return send(400,{error:'Hisob noto‘g‘ri.'});
       const changes = {};
       if (role !== undefined) {
@@ -155,6 +162,8 @@ http.createServer(async (req,res)=>{
       }
       if (premiumDays !== undefined) {
         if (!Number.isInteger(premiumDays) || premiumDays < 0 || premiumDays > 365) return send(400,{error:'Kun soni 0–365 bo‘lishi kerak.'});
+        if(premiumDays&&!['go','premium'].includes(plan))return send(400,{error:'Go yoki Premium tarifini tanlang.'});
+        if(premiumDays)changes.subscription_plan=plan;
         changes.premium_until = premiumDays ? new Date(Date.now() + premiumDays * 86400000).toISOString() : null;
       }
       if (!Object.keys(changes).length) return send(400,{error:'Yangilanish kiritilmadi.'});
@@ -164,18 +173,21 @@ http.createServer(async (req,res)=>{
     }catch{return send(503,{error:'Account database unavailable'});}
   }
   if (req.method === 'GET' && path === '/api/catalog') return send(200, summary);
+  let plan;
   const practiceRead = ['GET','HEAD'].includes(req.method) && (path === '/api/banks' || audioFiles.has(path));
   const practiceWrite = req.method === 'POST' && ['/api/results','/api/evaluate'].includes(path);
   if (practiceRead || practiceWrite) {
     if (practiceWrite && (!origin || req.headers.origin !== origin)) return send(403,{});
     if (!session?.email) return send(401,{error:'Mashqlarni ochish uchun Google hisobiga kiring.'});
     const permissions=permissionsFor(session,accountRow);
-    if (!permissions?.allowed) return send(403,{error:'7 kunlik sinov muddati tugagan. Kirish uchun obunani faollashtiring.'});
+    if (!permissions.allowed) return send(403,{error:'Mashqlarni ochish uchun faol Go yoki Premium obunasi kerak.'});
+    plan=permissions.plan;
     if (path === '/api/banks') {
       res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
-      return res.end(req.method === 'HEAD' ? undefined : protectedBanks);
+      return res.end(req.method === 'HEAD' ? undefined : practiceBanks[plan]);
     }
     if (audioFiles.has(path)) {
+      if(!canPlayAudio(path,plan))return send(403,{error:'Bu audio Premium tarifida mavjud.'});
       const audio = audioFiles.get(path);
       const headers = {'Content-Type':'audio/mpeg','Cache-Control':'private, no-store','Accept-Ranges':'bytes'};
       const range = req.headers.range;
@@ -202,7 +214,7 @@ http.createServer(async (req,res)=>{
   if (path === '/banks.js') return send(404,{});
   if ((path==='/api/certificates' && req.method==='GET') || (path==='/api/certificates/verify' && req.method==='POST') || (path==='/api/results' && ['GET','POST'].includes(req.method)) || (path==='/api/evaluate' && req.method==='POST')) {
     if (req.method==='POST' && (!origin || req.headers.origin!==origin)) return send(403,{});
-    return feature(req,path,session,send);
+    return feature(req,path,session,send,plan);
   }
   const file=Object.hasOwn(files,path)?files[path]:null;
   if(!file||req.method!=='GET')return send(404,{});

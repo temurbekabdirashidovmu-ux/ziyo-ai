@@ -1,0 +1,44 @@
+# Imlo va leksikologiya
+Qaysi so‘z imlo qoidasiga muvofiq yozilgan?|taassurot|tasurot|ta’asurot|taasurot|So‘zda yonma-yon ikki a va ikki s yoziladi.
+To‘g‘ri yozilgan so‘zni belgilang.|mas’uliyat|ma’suliyat|masuliyyat|ma’sulyat|Tutuq belgisi s undoshidan keyin keladi.
+Qaysi juftlik ma’nodosh?|go‘zal — chiroyli|baland — past|tez — sekin|og‘ir — yengil|Go‘zal va chiroyli bir-biriga yaqin ma’noni anglatadi.
+Qaysi juftlik zid ma’noli?|saxiy — xasis|osmon — ko‘k|katta — ulkan|quvnoq — xushchaqchaq|Saxiylik va xasislik bir-biriga zid xususiyatlar.
+Qaysi gapda «oltin» ko‘chma ma’noda?|Uning oltin qo‘llari bor.|U oltin uzuk taqdi.|Konchilar oltin topishdi.|Do‘konda oltin sotiladi.|«Oltin qo‘llar» mohirlikni ifodalaydi.
+Qaysi juftlik shakldosh?|ot (hayvon) — ot (ism)|yugurmoq — chopmoq|issiq — sovuq|kitob — daftar|Ikkala birlik bir xil yoziladi va talaffuz qilinadi, ma’nolari boshqa.
+Qaysi yozuv to‘g‘ri?|har bir|harbir|har-bir|har’bir|Har bir ajratib yoziladi.
+Qaysi yozuv to‘g‘ri?|allaqachon|alla qachon|alla-qachon|alla’qachon|Allaqachon qo‘shib yoziladi.
+Qaysi gapda ibora ishlatilgan?|Xabarni eshitib, boshi osmonga yetdi.|Xabarni u telefonda eshitdi.|U boshiga qalpoq kiydi.|Osmonda oppoq bulutlar bor edi.|«Boshi osmonga yetdi» juda quvondi degan ma’noni beradi.
+Qaysi so‘z kasb yoki faoliyat egasini bildiradi?|bog‘bon|bog‘cha|bog‘lik|bog‘dagi|Bog‘bon bog‘ parvarishi bilan shug‘ullanuvchi shaxs.
+# Morfologiya
+«Kitoblarimizni» so‘zidagi egalik qo‘shimchasini toping.|-imiz|-lar|-ni|-larimizni|-imiz birinchi shaxs ko‘plik egaligini bildiradi.
+«Kitoblarimizni» so‘zidagi kelishikni aniqlang.|tushum|qaratqich|chiqish|jo‘nalish|-ni tushum kelishigi qo‘shimchasi.
+«U qishloqdan keldi» gapida «qishloqdan» qaysi kelishikda?|chiqish|o‘rin-payt|bosh|qaratqich|-dan chiqish kelishigi qo‘shimchasi.
+«Oppoq qog‘oz» birikmasidagi sifat qaysi darajada?|orttirma|qiyosiy|ozaytirma|oddiy|Oppoq so‘zi oq rangning kuchaytirilgan darajasini bildiradi.
+Qaysi birikmada qiyosiy darajadagi sifat bor?|kattaroq xona|juda katta xona|katta xona|keng zal|-roq orttirilgan yoki nisbiy belgini ko‘rsatadigan qiyosiy daraja yasaydi.
+«Uchovlon» qaysi son turiga kiradi?|jamlovchi|tartib|chama|taqsim|-ovlon guruhga jamlangan shaxslar sonini bildiradi.
+Qaysi so‘z yasama ot?|ishchi|bulut|kitob|yo‘l|Ish asosiga shaxs oti yasovchi -chi qo‘shilgan.
+Qaysi so‘z juft ot?|ota-ona|ishchi|yotoqxona|kitoblar|Ota va ona juft holda bitta umumiy tushunchani bildiradi.
+«Ko‘m-ko‘k» so‘zining yozilishida qaysi belgi ishlatiladi?|chiziqcha|tutuq belgisi|ikki nuqta|qo‘shtirnoq|Sifatning mazkur kuchaytirma shakli chiziqcha bilan yoziladi.
+Qaysi so‘z olmosh?|kimdir|maktab|asta|to‘rtinchi|Kimdir gumon olmoshi.
+# Matn va gap tahlili
+«Bahor kelgach, bog‘dagi daraxtlar gulladi». Asosiy kesimni toping.|gulladi|bahor|kelgach|daraxtlar|Asosiy fikr daraxtlarning gullaganini bildiradi.
+«Aziza yangi daftar sotib oldi». Gap egasini toping.|Aziza|yangi|daftar|sotib oldi|Sotib olish harakatini Aziza bajargan.
+«U kecha kutubxonaga bordi». Payt holi qaysi?|kecha|u|kutubxonaga|bordi|Kecha harakat qachon bajarilganini bildiradi.
+«Baland daraxt hovliga soya soldi». «Baland» qaysi bo‘lak?|aniqlovchi|ega|kesim|to‘ldiruvchi|Baland daraxtning belgisini ko‘rsatadi.
+Undalmali gapni belgilang.|Bolalar, kitoblarni oching.|Bolalar kitobni ochishdi.|Bolalar kitob ko‘tardilar.|Kitoblar stol ustida turibdi.|Birinchi gapda bolalar so‘zi murojaatni bildiryapti.
+«Men kitob o‘qidim, ukam esa rasm chizdi». Gap turini toping.|qo‘shma gap|yig‘iq sodda gap|atov gap|so‘z-gap|Ikki grammatik asos bor: men o‘qidim va ukam chizdi.
+«Agar vaqt topsam, kutubxonaga boraman». Qaysi munosabat ifodalangan?|shart|maqsad|qiyos|o‘rin|Vaqt topish borishning sharti qilib ko‘rsatilgan.
+«U bir oz kutdi, ammo javob kelmadi». Ammo qanday bog‘lovchi?|zidlov|biriktiruv|ayiruv|inkor|Ammo ikki fikr o‘rtasidagi zidlikni ifodalaydi.
+«Bahor keldi va dalalar ko‘kardi». Nechta grammatik asos bor?|ikkita|bitta|uchta|to‘rtta|Bahor keldi va dalalar ko‘kardi bo‘laklarining har biri ega-kesimga ega.
+Matn: «Nozima ikki haftadan beri niholini sug‘orardi. Bugun u birinchi yaproqni ko‘rdi». Qaysi xulosa matnga mos?|Nihol parvarishdan keyin barg chiqardi.|Nihol sug‘orilmagan.|Birinchi yaproq ikki hafta avval chiqqan.|Nozima o‘simlikni sotib yuborgan.|Matnda muntazam sug‘orishdan keyingi ilk yaproq tilga olingan.
+# Badiiy matn va adabiyot
+«Yulduzlar marvariddek yaltiradi». Yetakchi badiiy vositani toping.|tashbeh|tazod|mubolag‘a|talmeh|-dek yulduzlarni marvaridga o‘xshatadi.
+«Shamol daraxtlar bilan shivirlashdi». Badiiy vositani toping.|jonlantirish|tazod|talmeh|tajnis|Shivirlash insonga xos harakat bo‘lib, shamolga ko‘chirilgan.
+«Bir kuldim, bir yig‘ladim» jumlasida qanday badiiy vosita bor?|tazod|tashbeh|tanosub|talmeh|Kulish va yig‘lash zid ruhiy holatlarni qarama-qarshi qo‘yadi.
+«Ko‘z yoshimdan daryo bo‘ldi» ifodasi qaysi vositaga misol?|mubolag‘a|tashbeh|tazod|radif|Ko‘z yoshining miqdori bo‘rttirilgan.
+«O‘tkan kunlar» muallifi kim?|Abdulla Qodiriy|Oybek|Abdulla Qahhor|Cho‘lpon|Roman Abdulla Qodiriy qalamiga mansub.
+«Kecha va kunduz» muallifi kim?|Cho‘lpon|G‘afur G‘ulom|Hamza|Abdulla Qodiriy|Kecha va kunduz romanining muallifi Cho‘lpon.
+«Shum bola» muallifi kim?|G‘afur G‘ulom|Oybek|Usmon Nosir|Said Ahmad|Shum bola qissasini G‘afur G‘ulom yozgan.
+«Ufq» trilogiyasi muallifi kim?|Said Ahmad|Pirimqul Qodirov|Odil Yoqubov|Hamid Olimjon|Ufq trilogiyasini Said Ahmad yozgan.
+Chin do‘st qiyinchilikda bilinadi degan fikr matnning qaysi unsuriga yaqin?|asosiy g‘oya|voqealar sodir bo‘lgan joy|qahramon ismi|muallif taxallusi|Bu gap matn orqali ilgari suriladigan fikrni ifodalaydi.
+She’r misralari yakunida qofiyadan keyin aynan takrorlangan so‘z yoki birikma nima deyiladi?|radif|turoq|band|vazn|Radif qofiyadan keyin o‘zgarmas holda takrorlanadi.
