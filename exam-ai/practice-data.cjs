@@ -24,7 +24,7 @@ function packageCount(entries) {
 
 function availableCount(entries, plan) {
   const count=packageCount(entries);
-  return plan==='premium' ? count : plan==='go' ? Math.floor(count/2) : 0;
+  return plan==='premium' ? count : plan==='go' ? Math.min(count,Math.max(1,Math.floor(count/2))) : 0;
 }
 
 function questionsFor(bank, batch, plan) {

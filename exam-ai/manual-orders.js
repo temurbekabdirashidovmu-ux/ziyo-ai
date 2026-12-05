@@ -19,7 +19,7 @@ export async function showPlans(root,account){
   const config=await call('/api/order-prices');
   const orders=account?.name?await call('/api/orders'):[];
   const open=orders.find(item=>['draft','pending'].includes(item.state));
-  const offers=['go','premium'].map((plan,index)=>'<article><h3>'+label(plan)+'</h3><p><strong>'+(config.enabled?money(config.prices[plan]):'$'+(index===0?'5':'10'))+'</strong> / 30 kun</p><p>'+(plan==='go'?'Paketlarning yarmi.':'Barcha paketlar.')+'</p>'+(config.enabled&&account?.name&&!account.unlimited&&!open?'<button type="button" data-order-plan="'+plan+'">Buyurtma ochish</button>':'')+'</article>').join('');
+  const offers=['go','premium'].map((plan,index)=>'<article><h3>'+label(plan)+'</h3><p><strong>'+(config.enabled?money(config.prices[plan]):'$'+(index===0?'5':'10'))+'</strong> / 30 kun</p><p>'+(plan==='go'?'Paketlarning yarmi. Har bir yo‘nalishda kamida bitta paket ochiq.':'Barcha paketlar.')+'</p>'+(config.enabled&&account?.name&&!account.unlimited&&!open?'<button type="button" data-order-plan="'+plan+'">Buyurtma ochish</button>':'')+'</article>').join('');
   root.innerHTML='<section><h2>Obunalar</h2><p>Bir martalik to‘lov. Obuna tasdiqlangach 30 kunga ochiladi.</p>'+(!config.enabled?'<p>To‘lov uchun karta va so‘mdagi narxlar hali sozlanmagan.</p>':!account?.name?'<p>Buyurtma ochish uchun Google hisobingizga kiring.</p>':'')+'<p role="status" id="order-message"></p></section><div class="grid">'+offers+'</div>';
   const status=root.querySelector('#order-message');
   const reload=()=>showPlans(root,account);
