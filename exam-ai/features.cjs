@@ -1,3 +1,4 @@
+const {attemptPattern,issueCertificate,verifyCertificate}=require('./certificates.cjs');
 const { brotliDecompressSync } = require('node:zlib');
 const data = require('./assets.json')['/banks.js'];
 const source = brotliDecompressSync(Buffer.from(data.body,'base64')).toString();
@@ -41,12 +42,32 @@ const active = new Set();
 const last = new Map();
 
 module.exports = async function feature(req,path,session,send) {
+  if(path==='/api/certificates/verify'){
+    const key=process.env.EXAM_CERTIFICATE_KEY;
+    if(!key) return send(503,{error:'Tekshiruv xizmati hozir mavjud emas.'});
+    let input;
+    try {input=await json(req,4096);} catch(error) {return send(error.status||400,{error:'Tekshiruv so‘rovi noto‘g‘ri.'});}
+    const {code,name}=input||{};
+    if(name!==undefined&&(typeof name!=='string'||name.length>100)) return send(400,{error:'Ismni tekshir.'});
+    const certificate=verifyCertificate(code,name,key);
+    return certificate?send(200,{certificate}):send(404,{error:'Tasdiqlash kodi haqiqiy emas.'});
+  }
   if(!session?.sub) return send(401,{error:'Google hisobiga kiring.'});
   try {
+    if(path==='/api/certificates'){
+      const key=process.env.EXAM_CERTIFICATE_KEY;
+      if(!key||!process.env.EXAM_SUPABASE_URL||!process.env.EXAM_SUPABASE_KEY) return send(503,{error:'Sertifikat xizmati hozir mavjud emas.'});
+      const id=new URL(req.url,'http://localhost').searchParams.get('attempt');
+      if(!id||!attemptPattern.test(id)) return send(400,{error:'Natija identifikatori noto‘g‘ri.'});
+      const filter=new URLSearchParams({user_sub:'eq.'+session.sub,attempt_id:'eq.'+id,select:'attempt_id,bank,score,total,created_at',limit:'1'});
+      const [result]=await database('?'+filter);
+      if(!result) return send(404,{error:'Hisobingizda bu test natijasi topilmadi.'});
+      return send(200,{certificate:issueCertificate(result,session.name,key)});
+    }
     if(path==='/api/results'){
       if(!process.env.EXAM_SUPABASE_URL || !process.env.EXAM_SUPABASE_KEY) return send(503,{error:'Server bazasi hali ulanmagan.'});
       if(req.method==='GET'){
-        const filter=new URLSearchParams({user_sub:'eq.'+session.sub,select:'bank,score,total,created_at',order:'created_at.desc',limit:'100'});
+        const filter=new URLSearchParams({user_sub:'eq.'+session.sub,select:'attempt_id,bank,score,total,created_at',order:'created_at.desc',limit:'100'});
         return send(200,{results:await database('?'+filter)});
       }
       const {id,bank,batch,answers}=await json(req,8192);
