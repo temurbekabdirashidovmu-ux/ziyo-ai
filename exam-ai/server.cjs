@@ -1,6 +1,7 @@
 const http = require('node:http');
 const crypto = require('node:crypto');
 const files = require('./assets.json');
+const feature = require('./features.cjs');
 const clientId = process.env.GOOGLE_CLIENT_ID;
 const origin = process.env.RENDER_EXTERNAL_URL || process.env.APP_ORIGIN;
 const secret = crypto.randomBytes(32);
@@ -68,6 +69,10 @@ http.createServer(async (req,res)=>{
       res.setHeader('Set-Cookie',[cookie('session',envelope({...account,exp:Date.now()+3600000}),3600),cookie('nonce','',0)]);
       return send(200,{name:account.name});
     } catch {return send(401,{});}
+  }
+  if ((path==='/api/results' && ['GET','POST'].includes(req.method)) || (path==='/api/evaluate' && req.method==='POST')) {
+    if (req.method==='POST' && (!origin || req.headers.origin!==origin)) return send(403,{});
+    return feature(req,path,unpack(cookies['__Host-session']||''),send);
   }
   const file=Object.hasOwn(files,path)?files[path]:null;
   if(!file||req.method!=='GET')return send(404,{});
