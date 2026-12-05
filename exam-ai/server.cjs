@@ -70,7 +70,7 @@ http.createServer(async (req,res)=>{
       return send(200,{name:account.name});
     } catch {return send(401,{});}
   }
-  if ((path==='/api/results' && ['GET','POST'].includes(req.method)) || (path==='/api/evaluate' && req.method==='POST')) {
+  if ((path==='/api/certificates' && req.method==='GET') || (path==='/api/certificates/verify' && req.method==='POST') || (path==='/api/results' && ['GET','POST'].includes(req.method)) || (path==='/api/evaluate' && req.method==='POST')) {
     if (req.method==='POST' && (!origin || req.headers.origin!==origin)) return send(403,{});
     return feature(req,path,unpack(cookies['__Host-session']||''),send);
   }
