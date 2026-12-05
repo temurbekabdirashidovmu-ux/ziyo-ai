@@ -38,7 +38,7 @@ async function provider(path, body) {
     headers:{Authorization:'Bearer '+aiKey,...(body instanceof FormData?{}:{'Content-Type':'application/json'})},
     body:body instanceof FormData?body:JSON.stringify(body)
   });
-  if(!response.ok) throw Error('AI unavailable');
+  if(!response.ok){console.warn('AI provider HTTP status:',response.status);throw Object.assign(new Error('AI unavailable'),{providerStatus:response.status});}
   return response.json();
 }
 
@@ -110,5 +110,5 @@ module.exports = async function feature(req,path,session,send) {
       if(typeof feedback!=='string'||!feedback.trim()) throw Error();
       return send(200,{feedback:feedback.slice(0,6000)});
     } finally { active.delete(session.sub); }
-  } catch (error) {return send(error.status||502,{error:'So‘rovni bajarib bo‘lmadi. Keyinroq urin.'});}
+  } catch (error) {const messages={400:'AI so‘rovi rad etildi.',401:'Gemini API kaliti qabul qilinmadi.',403:'Gemini API ruxsati mavjud emas.',404:'AI modeli mavjud emas.',429:'Gemini API kvotasi yoki tezlik chegarasi tugadi.'};return send(error.status||502,{error:messages[error.providerStatus]||(error.name==='TimeoutError'?'AI javob berish vaqti tugadi.':'So‘rovni bajarib bo‘lmadi. Keyinroq urin.')});}
 };
