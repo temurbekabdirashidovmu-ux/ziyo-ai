@@ -26,6 +26,22 @@ function unpack(value) {
 }
 const ownerEmail = 'temurbekabdirashidovmu@gmail.com';
 const accountInfo = account => ({name:account.name,role:account.email===ownerEmail?'superadmin':'user',unlimited:account.email===ownerEmail});
+async function dbAccounts(path='',options={}) {
+ const key=process.env.EXAM_SUPABASE_KEY;
+ if(!key||!process.env.EXAM_SUPABASE_URL) throw Error('database unavailable');
+ const response=await fetch(new URL('/rest/v1/exam_accounts'+path,process.env.EXAM_SUPABASE_URL),{...options,headers:{apikey:key,...(key.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+key}),'Content-Type':'application/json',...options.headers}});
+ if(!response.ok) throw Error('database unavailable');
+ return response.status===204?null:await response.json();
+}
+async function access(account) {
+ if(!account?.email) return null;
+ if(account.email===ownerEmail) return {...accountInfo(account),allowed:true};
+ await dbAccounts('?on_conflict=user_sub',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({user_sub:account.sub,email:account.email})});
+ const [row]=await dbAccounts('?user_sub=eq.'+encodeURIComponent(account.sub));
+ if(!row) throw Error('account unavailable');
+ const trialEnds=new Date(Date.parse(row.first_seen)+7*86400000).toISOString();
+ return {...accountInfo(account),role:row.role,trialEnds,allowed:Date.parse(trialEnds)>Date.now()||Date.parse(row.premium_until)>Date.now()};
+}
 const cookie = (name, value, age) => '__Host-'+name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+age;
 let keys, keyExpiry=0;
 async function validate(token, nonce) {
@@ -54,7 +70,7 @@ http.createServer(async (req,res)=>{
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
   if(req.method==='GET'&&path==='/auth/status'){
     const session=unpack(cookies['__Host-session']||'');
-    if(session) return send(200,accountInfo(session));
+    if(session) {try{return send(200,await access(session)||accountInfo(session));}catch{return send(503,{error:'Account database unavailable'});}}
     if(!clientId||!origin) return send(503,{});
     const nonce=crypto.randomBytes(24).toString('base64url');
     res.setHeader('Set-Cookie',cookie('nonce',envelope({nonce,exp:Date.now()+600000}),600));
@@ -75,8 +91,21 @@ http.createServer(async (req,res)=>{
       if(typeof credential!=='string')return send(400,{});
       const account=await validate(credential,nonce);
       res.setHeader('Set-Cookie',[cookie('session',envelope({...account,exp:Date.now()+3600000}),3600),cookie('nonce','',0)]);
-      return send(200,accountInfo(account));
+      return send(200,await access(account)||accountInfo(account));
     } catch {return send(401,{});}
+  }
+  if(path==='/api/admin/accounts' && ['GET','POST'].includes(req.method)){
+    const session=unpack(cookies['__Host-session']||'');
+    if(session?.email!==ownerEmail)return send(403,{});
+    try{
+      if(req.method==='GET')return send(200,await dbAccounts('?select=user_sub,email,role,first_seen,premium_until&limit=100'));
+      if(!origin||req.headers.origin!==origin)return send(403,{});
+      let body='';for await(const chunk of req){body+=chunk;if(body.length>4096)return send(413,{});}
+      const {sub,role}=JSON.parse(body);
+      if(typeof sub!=='string'||!['user','admin'].includes(role))return send(400,{});
+      await dbAccounts('?user_sub=eq.'+encodeURIComponent(sub),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({role})});
+      return send(200,{ok:true});
+    }catch{return send(503,{error:'Account database unavailable'});}
   }
   if ((path==='/api/certificates' && req.method==='GET') || (path==='/api/certificates/verify' && req.method==='POST') || (path==='/api/results' && ['GET','POST'].includes(req.method)) || (path==='/api/evaluate' && req.method==='POST')) {
     if (req.method==='POST' && (!origin || req.headers.origin!==origin)) return send(403,{});
