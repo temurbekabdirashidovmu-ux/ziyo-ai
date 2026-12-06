@@ -456,9 +456,9 @@ function showZiyoChat(initial){
   return bubble;
  }
  function update(){
-  quotaLabel.textContent=(quota.plan==='go'?'Go':'Premium')+' · '+quota.remaining+'/'+quota.limit+' savol qoldi';
+  quotaLabel.textContent=quota.unlimited?'Owner · Cheksiz ♾️':(quota.plan==='go'?'Go':'Premium')+' · '+quota.remaining+'/'+quota.limit+' savol qoldi';
   form.querySelector('[type="submit"]').disabled=ziyoPending||quota.remaining===0;
-  refresh.hidden=quota.remaining>0&&!ziyoPending;
+  refresh.hidden=quota.unlimited||quota.remaining>0&&!ziyoPending;
  }
  if(ziyoTurns.length){
   for(const turn of ziyoTurns){add('question',turn.question);add('reply',turn.reply);}
