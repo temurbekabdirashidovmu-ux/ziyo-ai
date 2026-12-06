@@ -20,8 +20,8 @@ const geminiKey=process.env.GEMINI_API_KEY||process.env.GOOGLE_API_KEY;
 const aiKey=process.env.EXAM_AI_KEY||geminiKey;
 const aiBase=process.env.EXAM_AI_API_BASE||(geminiKey?'https://generativelanguage.googleapis.com/v1beta/openai/':null);
 const aiModel=process.env.EXAM_AI_MODEL||(geminiKey?'gemini-3.5-flash':null);
-let selectedGemini, fallbackGemini, modelDiscovery;
-async function provider(path, body, conversational = false, retry = false) {
+let selectedGemini, speakingGemini, fallbackGemini, modelDiscovery;
+async function provider(path, body, {conversational=false, retry=false}={}) {
   if(geminiKey&&!process.env.EXAM_AI_API_BASE&&path==='chat/completions'){
     const headers={'x-goog-api-key':geminiKey,'Content-Type':'application/json'};
     const base='https://generativelanguage.googleapis.com/v1beta/';
@@ -32,6 +32,7 @@ async function provider(path, body, conversational = false, retry = false) {
         const models=(await res.json()).models||[];
         const available=models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')&&/gemini/i.test(m.name)&&!/image|audio|live|tts|embedding|robotics/i.test(m.name)).sort((a,b)=>Number(/flash/i.test(b.name))-Number(/flash/i.test(a.name)));
         selectedGemini=available.find(m=>m.name==='models/'+aiModel)?.name||available.find(m=>/gemini-3\.5-flash/i.test(m.name))?.name||available.find(m=>!/preview|experimental|exp-/i.test(m.name))?.name||available[0]?.name;
+        speakingGemini=['models/gemini-3.5-flash-lite','models/gemini-2.5-flash-lite'].find(name=>available.some(model=>model.name===name));
         fallbackGemini=available.find(m=>m.name!==selectedGemini&&/flash-lite/i.test(m.name)&&!/preview|experimental|exp-/i.test(m.name))?.name;
         if(!selectedGemini)throw Object.assign(Error('No model'),{providerStatus:404,stage:'discovery'});
       })().finally(()=>{modelDiscovery=undefined;});
@@ -40,7 +41,9 @@ async function provider(path, body, conversational = false, retry = false) {
     const contents=conversational
       ?body.messages.slice(1).map(message=>({role:message.role==='assistant'?'model':'user',parts:[{text:message.content}]}))
       :[{role:'user',parts:[{text:body.messages[1].content},...(body.audio?[{inlineData:{mimeType:body.audio.mime,data:body.audio.data}}]:[])]}];
-    const model=retry&&fallbackGemini?fallbackGemini:selectedGemini;
+    const useFastAudio=Boolean(body.audio&&speakingGemini&&speakingGemini!==selectedGemini&&!retry);
+    const model=body.audio?(useFastAudio?speakingGemini:selectedGemini)
+      :retry&&fallbackGemini?fallbackGemini:selectedGemini;
     const fastThinking=/^models\/gemini-3(?:\.\d+)?-flash(?:$|-preview)/.test(model)
       ? {thinkingConfig:{thinkingLevel:'LOW'}} : {};
     const payload={
@@ -53,11 +56,19 @@ async function provider(path, body, conversational = false, retry = false) {
       contents,
       systemInstruction:{parts:[{text:body.messages[0].content}]}
     };
-    const res=await fetch(base+model+':generateContent',{method:'POST',headers,signal:AbortSignal.timeout(conversational?20000:35000),body:JSON.stringify(payload)});
-    if(!res.ok){if(res.status===404)selectedGemini=null;throw Object.assign(Error('Gemini failed'),{providerStatus:res.status,stage:'generation'});}
-    const result=await res.json();
+    const response=await fetch(base+model+':generateContent',{
+      method:'POST',headers,signal:AbortSignal.timeout(conversational?20000:useFastAudio?16000:35000),body:JSON.stringify(payload)
+    }).catch(error=>{error.canRetryAudio=useFastAudio;throw error;});
+    if(!response.ok){
+      if(response.status===404&&model===selectedGemini)selectedGemini=null;
+      throw Object.assign(Error('Gemini failed'),{
+        providerStatus:response.status,stage:'generation',
+        canRetryAudio:useFastAudio&&[400,404,429,500,502,503,504].includes(response.status)
+      });
+    }
+    const result=await response.json().catch(error=>{error.canRetryAudio=useFastAudio;throw error;});
     const candidate=result.candidates?.[0];
-    return {choices:[{
+    return {model,canRetryAudio:useFastAudio,choices:[{
       finish_reason:candidate?.finishReason==='MAX_TOKENS'?'length':candidate?.finishReason,
       message:{content:candidate?.content?.parts?.filter(part=>!part.thought).map(part=>part.text||'').join('')}
     }]};
@@ -187,15 +198,39 @@ module.exports = async function feature(req,path,session,send,plan) {
       const rubric=basis==='audio'
         ? 'Score task fulfillment, grammar, vocabulary, then pronunciation and fluency combined. Listen to the audio itself. Assess intelligibility and pacing, and identify pronunciation issues only when supported by what you hear.'
         : 'Score task fulfillment, grammar, vocabulary, then coherence. Evaluate only the provided text. Do not make claims about pronunciation or spoken fluency.';
-      const result=await provider('chat/completions',{model:aiModel,...(nativeAudio?{audio:nativeAudio}:{}),messages:[
+      const request={model:aiModel,...(nativeAudio?{audio:nativeAudio}:{}),messages:[
         {role:'system',content:evaluationInstruction+' '+rubric},
         {role:'user',content:JSON.stringify({
           language:input.language,level:input.level,mode:input.mode,basis,
           topic:typeof input.topic==='string'?input.topic.slice(0,1500):language[input.mode==='Speaking'?2:3],
           format:String(input.format||'Multilevel').slice(0,30),part:String(input.part||'').slice(0,30),answer
         })}
-      ]});
-      return send(200,evaluationResult(result.choices?.[0]?.message?.content,basis));
+      ]};
+      const started=Date.now();
+      let usedModel;
+      async function assess(retry=false){
+        const result=await provider('chat/completions',request,{retry});
+        usedModel=result.model;
+        try{
+          return evaluationResult(result.choices?.[0]?.message?.content,basis);
+        }catch(error){
+          error.canRetryAudio=result.canRetryAudio;
+          throw error;
+        }
+      }
+      let assessment, retried=false;
+      try{
+        assessment=await assess();
+      }catch(error){
+        if(!error.canRetryAudio)throw error;
+        retried=true;
+        assessment=await assess(true);
+      }finally{
+        if(nativeAudio)console.info('Speaking evaluation',JSON.stringify({
+          mime:nativeAudio.mime,model:usedModel,ms:Date.now()-started,retried,outcome:assessment?.scores.length?'scored':assessment?'insufficient':'failed'
+        }));
+      }
+      return send(200,assessment);
     } finally { active.delete(session.sub); }
   } catch (error) {const messages={413:'Fayl yoki javob juda katta.',400:'AI so‘rovi rad etildi.',401:'Gemini API kaliti qabul qilinmadi.',403:'Gemini API ruxsati mavjud emas.',404:'AI modeli mavjud emas.',429:'Gemini API kvotasi yoki tezlik chegarasi tugadi.'};return send(error.status||502,{error:(error.providerStatus===404&&error.stage==='discovery'?'Gemini hisobida matn yaratadigan model topilmadi.':error.providerStatus===404&&error.stage==='generation'?'Gemini tanlangan modelda matn yaratishni rad etdi.':messages[error.providerStatus||error.status])||(error.name==='TimeoutError'?'AI javob berish vaqti tugadi.':'So‘rovni bajarib bo‘lmadi. Keyinroq urin.')});}
 };
@@ -241,7 +276,7 @@ module.exports.ziyoChat = async function ziyoChat(req,session,send) {
     for(const [attempt,maxTokens] of [1800,2800].entries()){
       let result;
       try {
-        result=await provider('chat/completions',{model:aiModel,max_tokens:maxTokens,messages},true,attempt>0);
+        result=await provider('chat/completions',{model:aiModel,max_tokens:maxTokens,messages},{conversational:true,retry:attempt>0});
       }catch(error){
         if(attempt===0&&(error.name==='TimeoutError'||[429,503,504].includes(error.providerStatus))){
           console.warn('Ziyo is retrying a slow or unavailable model',{name:error.name,status:error.providerStatus});
