@@ -1,3 +1,4 @@
+import {recorderMarkup, speakingRecorder} from './speaking-recorder.js';
 import {practiceDay,readWeeklyPlans,writeWeeklyPlans,weeklySession,completeWeeklySession} from './weekly-practice.js';
 import {freePacks,dailyQuestions} from './free-practice.js';
 import {nextReview,recordReview,reviewCount,practiceSeconds} from './learning-review.js';
@@ -21,6 +22,12 @@ const accountRequest=authStatus().then(data=>{
  return data;
 }).catch(()=>null);
 const app=document.querySelector('#app');let quiz=null,timer=null,closeEvaluation;
+const speakingDrafts=new Map();
+window.addEventListener('beforeunload',event=>{
+ if(![...speakingDrafts.values()].some(saved=>saved.audio))return;
+ event.preventDefault();
+ event.returnValue='';
+});
 const $=s=>document.querySelector(s);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=()=>{try{return JSON.parse(localStorage.getItem('cefr-local-results')||'[]')}catch{return[]}};
@@ -33,7 +40,7 @@ function stats(){const history=read(),r=history.filter(row=>!row.review),pct=r.m
 const chart=r=>r.length?'<div class="bars" role="img" aria-label="Oxirgi natijalar grafigi">'+r.slice(0,8).reverse().map((x,i)=>'<div style="height:'+Math.max(pctOf(x),4)+'%;animation-delay:'+i*60+'ms"><em>'+pctOf(x)+'%</em></div>').join('')+'</div>':'<p class="empty">Hali natijalar yo‘q. Birinchi testni ishlang.</p>';
 const packPath=packId=>'/?demo='+encodeURIComponent(packId);
 const enter=()=>{app.classList.remove('in');void app.offsetWidth;app.classList.add('in')};
-async function page(p,recommendation=null){const version=++pageVersion;closeEvaluation?.();closeEvaluation=undefined;clearInterval(timer);quiz=null;
+async function page(p,recommendation=null){if(closeEvaluation?.()===false)return;const version=++pageVersion;closeEvaluation=undefined;clearInterval(timer);quiz=null;
 document.querySelectorAll('nav [data-page]').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
 if(['quiz','skills','admin','review'].includes(p)){
  app.innerHTML='<section><p role="status">Yuklanmoqda…</p></section>';
@@ -178,7 +185,7 @@ if(p==='quiz'){
   startQuiz({bank,batch,qs,variant});
  };
 }
-if(p==='skills'){app.innerHTML='<section><h2>Speaking / Writing</h2><label>Til<select id="lang">'+languages.map(l=>'<option>'+esc(l[1])+'</option>').join('')+'</select></label><label>Rejim<select id="skill-regime"><option value="AUTO">Imtihon — avtomatik CEFR</option><option value="practice">Mashq — darajani tanlash</option></select></label><label id="target-level" hidden>Daraja<select id="level">'+['A1','A2','B1','B2','C1','C2'].map(l=>'<option>'+l+'</option>').join('')+'</select></label><label>Format<select id="exam-format"><option>Multilevel</option><option value="IELTS">IELTS Academic</option><option value="Goethe">Goethe-Zertifikat B2</option><option value="TELC">telc Deutsch B2</option><option>Umumiy mashq</option></select></label><label>Ko‘nikma<select id="mode"><option>Speaking</option><option>Writing</option></select></label><label>Qism<select id="skill-part"></select></label><div class="actions"><button id="new-variant" class="secondary">Yangi variant</button><button id="start-skill" class="secondary">Taymerni boshlash</button><span id="skill-clock"></span><button id="skill-prev" class="secondary">Oldingi savol</button><button id="skill-next" class="secondary">Keyingi savol</button></div><h3 id="topic"></h3><div id="skill-material"></div><p id="skill-note" hidden></p><div id="skill-pictures" style="display:flex;gap:12px;flex-wrap:wrap"></div><p id="skill-limit"></p><textarea id="answer" rows="7" maxlength="6000" placeholder="Javobingizni yozing"></textarea><small id="wc"></small><div id="evaluate-controls"><div id="voice"><div class="actions"><button type="button" id="mic-start">Mikrofonni boshlash</button><button type="button" id="mic-stop" disabled>To‘xtatish</button></div><audio id="mic-preview" controls hidden></audio><p id="mic-status"></p><label>Ovozli javob<input type="file" accept="audio/webm,audio/mp4,audio/ogg,audio/mpeg,audio/wav,.m4a" ></label><label><input type="checkbox"> Ovozimni baholash uchun AI xizmatiga yuborishga roziman</label></div><p>Norasmiy baholash. Javobni yuborishda shaxsiy ma’lumotlarni yozma.</p><button>AI bilan baholash</button><output role="status" style="display:block;white-space:pre-wrap"></output></div><div id="score-box"></div></section>';
+if(p==='skills'){app.innerHTML='<section><h2>Speaking / Writing</h2><label>Til<select id="lang">'+languages.map(l=>'<option>'+esc(l[1])+'</option>').join('')+'</select></label><label>Rejim<select id="skill-regime"><option value="AUTO">Imtihon — avtomatik CEFR</option><option value="practice">Mashq — darajani tanlash</option></select></label><label id="target-level" hidden>Daraja<select id="level">'+['A1','A2','B1','B2','C1','C2'].map(l=>'<option>'+l+'</option>').join('')+'</select></label><label>Format<select id="exam-format"><option>Multilevel</option><option value="IELTS">IELTS Academic</option><option value="Goethe">Goethe-Zertifikat B2</option><option value="TELC">telc Deutsch B2</option><option>Umumiy mashq</option></select></label><label>Ko‘nikma<select id="mode"><option>Speaking</option><option>Writing</option></select></label><label>Qism<select id="skill-part"></select></label><div class="actions"><button id="new-variant" class="secondary">Yangi variant</button><button id="start-skill" class="secondary">Taymerni boshlash</button><span id="skill-clock"></span><button id="skill-prev" class="secondary">Oldingi savol</button><button id="skill-next" class="secondary">Keyingi savol</button></div><h3 id="topic"></h3><div id="skill-material"></div><p id="skill-note" hidden></p><div id="skill-pictures" style="display:flex;gap:12px;flex-wrap:wrap"></div><p id="skill-limit"></p><textarea id="answer" rows="7" maxlength="6000" placeholder="Javobingizni yozing"></textarea><small id="wc"></small><div id="evaluate-controls"><div id="voice" class="speaking-recorder">'+recorderMarkup+'</div><p>Norasmiy baholash. Javobni yuborishda shaxsiy ma’lumotlarni yozma.</p><button>AI bilan baholash</button><output role="status" style="display:block;white-space:pre-wrap"></output></div><div id="score-box"></div></section>';
 const formats={Multilevel:{Speaking:[['Part 1.1',30],['Part 1.2',45],['Part 2',120],['Part 3',120]],Writing:[['Task 1.1',600,50],['Task 1.2',900,150],['Task 2',2100,200]]},IELTS:{Speaking:[['Part 1',300],['Part 2',120],['Part 3',300]],Writing:[['Task 1',1200,150],['Task 2',2400,250]]},Goethe:{Speaking:[['Teil 1',240],['Teil 2',300]],Writing:[['Teil 1',3000,150],['Teil 2',1500,100]]},TELC:{Speaking:[['Teil 1',90],['Teil 2',300],['Teil 3',300]],Writing:[['Schreiben',1800,150]]}};
 formats['Umumiy mashq']={Speaking:[['Og‘zaki javob',120]],Writing:[['Yozma javob',1200,150]]};
 const themes=['public transport','online learning','sustainable consumption','community events','healthy habits','travel'];
@@ -297,88 +304,106 @@ $('#start-skill').onclick=()=>{
 };
 if(recommendation?.language&&languages.some(language=>language[1]===recommendation.language))$('#lang').value=recommendation.language;
 if(recommendation?.mode)$('#mode').value=recommendation.mode;
-if(recommendation)variant=recommendation.variant;
+if(Number.isInteger(recommendation?.variant))variant=recommendation.variant;
 syncLanguage();
 const wc=()=>{const t=$('#answer').value.trim();$('#wc').textContent=(t?t.split(/\s+/).length:0)+' ta so‘z · '+$('#answer').value.length+'/6000 belgi'};$('#answer').addEventListener('input',wc);wc();
-const evalButton=$('#evaluate-controls > button'), evalOutput=$('#evaluate-controls output');
-const voice=$('#voice');const syncVoice=()=>{voice.hidden=$('#mode').value!=='Speaking'};$('#mode').addEventListener('change',syncVoice);syncVoice();
-let evaluationController,recorder,stream,recorded,previewUrl,recordTimeout,micGeneration=0;
-const micStart=$('#mic-start'),micStop=$('#mic-stop'),micStatus=$('#mic-status'),preview=$('#mic-preview'),answer=$('#answer');
-const upload=voice.querySelector('input[type=file]'),consent=voice.querySelector('input[type=checkbox]');
-const release=source=>source?.getTracks().forEach(track=>track.stop());
-stopMic=()=>{
- clearTimeout(recordTimeout);
- if(recorder?.state==='recording')recorder.stop();
- else if(!recorder){micGeneration++;micStart.disabled=false;micStop.disabled=true;micStatus.textContent='';}
- release(stream);stream=null;
-};
-function clearRecording(){
- micGeneration++;if(recorder){recorder.onstop=null;recorder.onerror=null;}
- stopMic();recorder=null;recorded=null;
- if(previewUrl)URL.revokeObjectURL(previewUrl);
- previewUrl=null;preview.removeAttribute('src');preview.hidden=true;micStatus.textContent='';micStart.disabled=false;micStop.disabled=true;
+const evalButton=$('#evaluate-controls > button'), evalOutput=$('#evaluate-controls output'), box=$('#score-box');
+const voice=$('#voice'),answer=$('#answer');
+const taskControls=['lang','skill-regime','level','exam-format','mode','skill-part','new-variant','skill-prev','skill-next'].map(id=>$('#'+id));
+const voiceMode=()=>$('#mode').value==='Speaking';
+let evaluationController, activeTask, result, microphone;
+const taskKey=()=>JSON.stringify([$('#lang').value,$('#skill-regime').value,$('#level').value,$('#exam-format').value,$('#mode').value,$('#skill-part').value,variant,questionIndex]);
+function syncEvaluation(){
+ const busy=Boolean(microphone?.busy());
+ evalButton.disabled=busy||Boolean(evaluationController);
+ for(const control of taskControls)control.disabled=busy;
+ $('#skill-prev').disabled=busy||questionIndex===0;
+ $('#skill-next').disabled=busy||questionIndex>=currentQuestions.length-1;
+}
+function renderEvaluation(data){
+ result=data;
+ evalOutput.textContent=data?.feedback||'';
+ box.replaceChildren();
+ const rows=data?.scores||[];
+ if(!rows.length)return;
+ box.innerHTML='<h3>AI mashq bahosi</h3>'+rows.map(({label,score})=>
+  '<div class="crit"><span>'+esc(label)+'</span><div class="bar" aria-hidden="true"><i style="width:'+score*4+'%"></i></div><b>'+score+'/25</b></div>'
+ ).join('')+'<p><b>Jami · '+rows.reduce((total,row)=>total+row.score,0)+'/'+rows.length*25+'</b></p>';
+}
+microphone=speakingRecorder(voice,syncEvaluation);
+stopMic=()=>microphone.stop('Mashq vaqti tugadi.');
+function saveDraft(){
+ if(!activeTask)return;
+ const audio=microphone.snapshot();
+ if(audio||answer.value||result)speakingDrafts.set(activeTask,{audio,answer:answer.value,result});
+ else speakingDrafts.delete(activeTask);
 }
 clearDraft=()=>{
- evaluationController?.abort();evaluationController=null;evalButton.disabled=false;evalOutput.textContent='';
- clearRecording();answer.value='';upload.value='';consent.checked=false;wc();
+ saveDraft();
+ evaluationController?.abort();
+ evaluationController=null;
+ microphone.lock(false);
+ activeTask=taskKey();
+ const saved=speakingDrafts.get(activeTask);
+ speakingDrafts.delete(activeTask);
+ voice.hidden=!voiceMode();
+ microphone.restore(saved?.audio);
+ answer.value=saved?.answer||'';
+ renderEvaluation(saved?.result);
+ wc();
 };
-upload.onchange=()=>{clearRecording();if(upload.files.length)micStatus.textContent='Audio fayl tanlandi.';};
-micStart.onclick=async()=>{
- clearRecording();upload.value='';
- const generation=++micGeneration;micStart.disabled=true;micStop.disabled=false;
- micStatus.textContent='Mikrofonga ruxsat kutilmoqda…';
+closeEvaluation=()=>{
+ if(microphone.busy()){
+  microphone.stop('Boshqa sahifaga o‘tishdan oldin yozuv saqlandi.');
+  return false;
+ }
+ saveDraft();
+ evaluationController?.abort();
+ evaluationController=null;
+ microphone.dispose();
+ clearInterval(skillTimer);
+};
+clearDraft();
+evalButton.onclick=async()=>{
+ if(evaluationController||microphone.busy())return;
+ const controller=new AbortController();
+ evaluationController=controller;
+ microphone.lock(true);
+ renderEvaluation({feedback:'AI javobingizni tahlil qilmoqda…'});
+ result=undefined;
+ const timeout=setTimeout(()=>controller.abort('timeout'),80_000);
  try{
-  const source=await navigator.mediaDevices.getUserMedia({audio:true});
-  if(generation!==micGeneration){release(source);return;}
-  stream=source;
-  const mime=['audio/webm','audio/mp4','audio/ogg'].find(type=>MediaRecorder.isTypeSupported(type));
-  if(!mime)throw Error('Audio formati mavjud emas.');
-  recorder=new MediaRecorder(source,{mimeType:mime,audioBitsPerSecond:40000});
-  const chunks=[];
-  recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
-  recorder.onerror=()=>{clearRecording();micStatus.textContent='Ovozni yozib bo‘lmadi.';};
-  recorder.onstop=()=>{
-   clearTimeout(recordTimeout);release(source);
-   if(generation!==micGeneration)return;
-   recorder=null;stream=null;
-   recorded=new Blob(chunks,{type:mime});
-   if(recorded.size){
-    previewUrl=URL.createObjectURL(recorded);preview.src=previewUrl;preview.hidden=false;
-    micStatus.textContent='Ovoz yozildi. Yuborishdan oldin eshiting.';
-   }else micStatus.textContent='Ovoz yozilmadi. Qayta urinib ko‘ring.';
-   micStart.disabled=false;micStop.disabled=true;
+  if(!navigator.onLine)throw Error('Internet aloqasi uzilgan. Ulangach, shu javobni qayta yuboring.');
+  const payload={
+   language:languages[$('#lang').selectedIndex][0],level:$('#skill-regime').value==='AUTO'?'AUTO':$('#level').value,
+   mode:$('#mode').value,answer:answer.value.trim(),
+   topic:[$('#topic').textContent,...Array.from($('#skill-material').querySelectorAll('tr'),row=>Array.from(row.cells,cell=>cell.textContent).join(' | '))].join('\n'),
+   format:$('#exam-format').value,part:$('#skill-part').value
   };
-  recorder.start();micStatus.textContent='Ovoz yozilmoqda…';recordTimeout=setTimeout(stopMic,Math.max(120,currentSeconds[questionIndex]||currentSeconds[0])*1000);
- }catch{
-  if(generation===micGeneration){clearRecording();micStatus.textContent='Mikrofon ochilmadi. Brauzer ruxsatini tekshiring yoki audio fayl tanlang.';}
+  if(voiceMode())Object.assign(payload,await microphone.payload());
+  if(!payload.audio&&payload.answer.length<3)throw Error('Javob yozing yoki audio tanlang.');
+  const response=await fetch('/api/evaluate',{
+   method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
+   body:JSON.stringify(payload),signal:controller.signal
+  });
+  const data=await response.json().catch(()=>null);
+  if(!response.ok)throw Error(response.status===401
+   ? 'Google sessiyasi tugagan. Audioni yuklab oling, hisobga qayta kiring va faylni tanlang.'
+   : data?.error||'AI xizmati vaqtincha mavjud emas. Qayta urinib ko‘ring.');
+  if(!data?.feedback)throw Error('Natija olinmadi. Qayta urinib ko‘ring.');
+  if(!controller.signal.aborted)renderEvaluation(data);
+ }catch(error){
+  if(!controller.signal.aborted||controller.signal.reason==='timeout'){
+   const message=controller.signal.reason==='timeout'?'AI javob berish vaqti tugadi. Qayta urinib ko‘ring.'
+    :error instanceof TypeError?'Serverga ulanib bo‘lmadi. Aloqani tekshirib, qayta yuboring.':error.message;
+   evalOutput.textContent=message;
+  }
+ }finally{
+  clearTimeout(timeout);
+  if(evaluationController===controller){evaluationController=null;microphone.lock(false);}
  }
 };
-micStop.onclick=stopMic;
-closeEvaluation=()=>{evaluationController?.abort();clearRecording();clearInterval(skillTimer);};
-evalButton.onclick=async()=>{
- const controller=new AbortController();evaluationController=controller;
- evalButton.disabled=true;evalOutput.textContent='AI javobingizni tahlil qilmoqda…';
- try{
-  const payload={language:languages[$('#lang').selectedIndex][0],level:$('#skill-regime').value==='AUTO'?'AUTO':$('#level').value,mode:$('#mode').value,answer:answer.value,topic:[$('#topic').textContent,...Array.from($('#skill-material').querySelectorAll('tr'),row=>Array.from(row.cells,cell=>cell.textContent).join(' | '))].join('\n'),format:$('#exam-format').value,part:$('#skill-part').value};
-  const file=recorded||upload.files[0];
-  if(payload.mode==='Speaking'&&recorder?.state==='recording')throw Error('Avval ovoz yozishni to‘xtating.');
-  if(payload.mode==='Speaking'&&file){
-   if(!consent.checked)throw Error('Ovoz yuborishga rozilik bering.');
-   if(file.size>2000000)throw Error('Audio 2 MB dan oshmasin.');
-   payload.audio=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);});
-   const type=file.type.split(';')[0];
-   const aliases={'audio/mpeg':'audio/mp3','audio/x-m4a':'audio/mp4','audio/m4a':'audio/mp4','audio/x-wav':'audio/wav'};
-   payload.mime=aliases[type]||type||(/\.m4a$/i.test(file.name||'')?'audio/mp4':'');payload.consent=true;
-  }
-  const response=await fetch('/api/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
-  const data=await response.json();if(!response.ok)throw Error(data.error||'AI xizmati mavjud emas.');
-  if(!controller.signal.aborted)evalOutput.textContent=data.feedback||'Natija olinmadi.';
- }catch(error){if(!controller.signal.aborted)evalOutput.textContent=error.message;}
- finally{if(evaluationController===controller)evalButton.disabled=false;}
-};
-const out=$('#evaluate-controls output'),box=$('#score-box');
-new MutationObserver(()=>{const rows=out.textContent.split('\n').map(l=>{const m=l.match(/(\d{1,2})\s*\/\s*25/);return m&&{v:Math.min(25,+m[1]),n:l.slice(0,m.index).replace(/[\s*#:\-–—\d.]+$/,'').replace(/^[\s*#\-\d.]+/,'').slice(0,28)||'Mezon'}}).filter(Boolean).slice(0,4);
- box.innerHTML=rows.length?'<h3>AI bahosi</h3>'+rows.map(r=>'<div class="crit"><span>'+esc(r.n)+'</span><div class="bar"><i style="width:'+r.v*4+'%"></i></div><b>'+r.v+'/25</b></div>').join('')+'<p><b>Jami: '+rows.reduce((a,r)=>a+r.v,0)+'/'+rows.length*25+'</b></p>':''}).observe(out,{childList:true,characterData:true,subtree:true})}
+}
 if(p==='history'){const s=stats();app.innerHTML='<section><h2>Hisobdagi natijalar</h2><div id="account-results">Yuklanmoqda…</div></section><section><h2>Qurilmadagi natijalar</h2><p>Natijalar faqat shu brauzerda saqlanadi.</p>'+chart(s.r)+'<div style="margin-top:14px">'+(s.r.map(r=>'<article><b>'+esc(r.bank)+'</b><div class="bar" style="margin:8px 0"><i style="width:'+pctOf(r)+'%"></i></div><p>'+r.score+'/'+r.total+' · '+esc(r.date)+'</p></article>').join('')||'<p>Hali natijalar yo‘q.</p>')+'</div></section>';void showResults($('#account-results'))}
 if(p==='plans'){
  const panel=document.createElement('div');

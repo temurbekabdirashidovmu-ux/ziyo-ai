@@ -213,6 +213,21 @@ footer{text-align:center;padding:20px;color:var(--mut)}
 .ziyo-chat textarea{min-height:74px}
 .ziyo-note{color:var(--mut);font-size:.87rem}
 @media(max-width:940px) and (min-width:761px){nav button{padding-inline:8px;font-size:12px}}
+
+.speaking-recorder{margin:14px 0;padding:clamp(14px,4vw,22px);border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.recorder-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.recorder-heading time{font:700 1.15rem ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.recorder-meter{display:flex;align-items:center;gap:clamp(2px,.6vw,6px);height:56px;margin:10px 0;border-radius:12px;padding:0 12px;background:var(--line)}
+.recorder-meter i{flex:1;height:70%;min-width:0;border-radius:99px;background:var(--p);transform:scaleY(var(--level,.12));transition:transform 80ms linear}
+.speaking-recorder[data-state="paused"] .recorder-meter i{background:var(--ink)}
+.recorder-actions{gap:10px;margin:8px 0 14px}
+.recorder-actions a{color:var(--ink);text-underline-offset:3px}
+.recorder-consent{display:flex;gap:8px;align-items:flex-start;font-weight:600;line-height:1.45}
+.recorder-consent input[type=checkbox]{flex:0 0 20px;margin:0}
+#mic-status{min-height:1.5em}
+#evaluate-controls output{margin-top:12px}
+#score-box .crit{grid-template-columns:minmax(84px,148px) minmax(56px,1fr) 48px}
+@media(prefers-reduced-motion:reduce){.recorder-meter i{transition:none}}
 </style>
 <header><div class="brand"><i>E</i><div>Exam AI <span>Ta’lim markazi</span></div></div>
 <nav aria-label="Asosiy menyu"><button data-page="home"><i>🏠</i>Bosh sahifa</button><button data-page="quiz"><i>📝</i>Testlar</button><button data-page="skills"><i>🎤</i>Speaking / Writing</button><button data-page="history"><i>📊</i>Natijalar</button><button data-page="ziyo"><i aria-hidden="true">🤖</i>Ziyo</button><button data-page="plans"><i>⭐</i>Obunalar</button></nav>
