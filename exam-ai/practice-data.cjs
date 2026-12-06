@@ -18,7 +18,7 @@ for (const [bank, variants] of Object.entries(content)) {
 
 Object.assign(banks, require('./practice-expansion.cjs'));
 banks.Matematika=[{title:'Asosiy savollar',questions:banks.Matematika},...require('./math-practice.cjs')];
-for(const [bank,packs] of Object.entries(require('./science-practice.cjs'))){
+for(const [bank,packs] of Object.entries({...require('./science-practice.cjs'),...require('./applied-practice.cjs')})){
   banks[bank]=[{title:'Asosiy savollar',questions:banks[bank]},...packs];
 }
 
