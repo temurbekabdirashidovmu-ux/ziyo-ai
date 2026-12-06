@@ -181,3 +181,41 @@ export const freePacks = [
     ]
   }
 ];
+
+export const dailyQuestions = [
+  {
+    packId:'german',
+    q:'„Ich danke ___ Lehrerin.“ Qaysi so‘z mos keladi?',
+    o:['die','der','den'],
+    a:1,
+    why:'“Danken” Dativ talab qiladi. “Die Lehrerin” Dativda “der Lehrerin” bo‘ladi.'
+  },
+  {
+    packId:'math',
+    q:'200 000 so‘mning 15 foizi qancha?',
+    o:['15 000 so‘m','25 000 so‘m','30 000 so‘m'],
+    a:2,
+    why:'10 foizi 20 000 so‘m, 5 foizi 10 000 so‘m. Ikkalasining yig‘indisi 30 000 so‘m.'
+  },
+  {
+    packId:'english',
+    q:'“I’ve lived here ___ 2021.” Qaysi so‘z mos keladi?',
+    o:['since','for','during'],
+    a:0,
+    why:'“Since” boshlanish nuqtasini bildiradi. “For” bilan vaqt davomiyligi aytiladi, masalan “for five years”.'
+  },
+  {
+    packId:'uzbek',
+    q:'“Kitobxonlar bog‘da uchrashishdi.” “-xon” qanday qo‘shimcha?',
+    o:['Ko‘plik','So‘z yasovchi','Egalik'],
+    a:1,
+    why:'“Kitob”ga “-xon” qo‘shilsa, kitob o‘quvchi kishini bildiruvchi “kitobxon” so‘zi yasaladi.'
+  },
+  {
+    packId:'mixed',
+    q:'Do‘kon 18:00 da yopiladi. Buyurtma 20 daqiqa oldin to‘xtaydi. Oxirgi buyurtma vaqti qaysi?',
+    o:['17:20','17:40','18:20'],
+    a:1,
+    why:'18:00 dan 20 daqiqani ayirsak, 17:40 chiqadi.'
+  }
+];
