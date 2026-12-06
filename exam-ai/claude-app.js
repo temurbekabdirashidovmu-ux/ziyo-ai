@@ -311,11 +311,17 @@ const evalButton=$('#evaluate-controls > button'), evalOutput=$('#evaluate-contr
 const voice=$('#voice'),answer=$('#answer');
 const taskControls=['lang','skill-regime','level','exam-format','mode','skill-part','new-variant','skill-prev','skill-next'].map(id=>$('#'+id));
 const voiceMode=()=>$('#mode').value==='Speaking';
-let evaluationController, activeTask, result, microphone;
+let evaluationController, activeTask, result, microphone, lastAudioFile;
 const taskKey=()=>JSON.stringify([$('#lang').value,$('#skill-regime').value,$('#level').value,$('#exam-format').value,$('#mode').value,$('#skill-part').value,variant,questionIndex]);
 function syncEvaluation(){
  const busy=Boolean(microphone?.busy());
  evalButton.disabled=busy||Boolean(evaluationController);
+ answer.readOnly=Boolean(evaluationController);
+ const file=microphone?.snapshot()?.file;
+ if(file!==lastAudioFile){
+  lastAudioFile=file;
+  if(result)renderEvaluation();
+ }
  for(const control of taskControls)control.disabled=busy;
  $('#skill-prev').disabled=busy||questionIndex===0;
  $('#skill-next').disabled=busy||questionIndex>=currentQuestions.length-1;
@@ -331,6 +337,7 @@ function renderEvaluation(data){
  ).join('')+'<p><b>Jami · '+rows.reduce((total,row)=>total+row.score,0)+'/'+rows.length*25+'</b></p>';
 }
 microphone=speakingRecorder(voice,syncEvaluation);
+answer.addEventListener('input',()=>{if(result)renderEvaluation();});
 stopMic=()=>microphone.stop('Mashq vaqti tugadi.');
 function saveDraft(){
  if(!activeTask)return;
@@ -373,7 +380,6 @@ evalButton.onclick=async()=>{
  result=undefined;
  const timeout=setTimeout(()=>controller.abort('timeout'),80_000);
  try{
-  if(!navigator.onLine)throw Error('Internet aloqasi uzilgan. Ulangach, shu javobni qayta yuboring.');
   const payload={
    language:languages[$('#lang').selectedIndex][0],level:$('#skill-regime').value==='AUTO'?'AUTO':$('#level').value,
    mode:$('#mode').value,answer:answer.value.trim(),
@@ -394,8 +400,11 @@ evalButton.onclick=async()=>{
   if(!controller.signal.aborted)renderEvaluation(data);
  }catch(error){
   if(!controller.signal.aborted||controller.signal.reason==='timeout'){
-   const message=controller.signal.reason==='timeout'?'AI javob berish vaqti tugadi. Qayta urinib ko‘ring.'
-    :error instanceof TypeError?'Serverga ulanib bo‘lmadi. Aloqani tekshirib, qayta yuboring.':error.message;
+   let message=error.message;
+   if(controller.signal.reason==='timeout')message='AI javob berish vaqti tugadi. Qayta urinib ko‘ring.';
+   else if(error instanceof TypeError)message=navigator.onLine
+    ?'Serverga ulanib bo‘lmadi. Aloqani tekshirib, qayta yuboring.'
+    :'Internet aloqasi uzilgan. Ulangach, shu javobni qayta yuboring.';
    evalOutput.textContent=message;
   }
  }finally{
