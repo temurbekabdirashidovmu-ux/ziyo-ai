@@ -1,4 +1,4 @@
-import {freePractice} from './free-practice.js';
+import {freePacks} from './free-practice.js';
 import {nextReview,recordReview,reviewCount,practiceSeconds} from './learning-review.js';
 import {learningProfile,learningRecommendation,openOnboarding} from './onboarding.js';
 import {helperMarkup,helperReact} from './mascot.js';
@@ -57,7 +57,7 @@ if(['quiz','skills','admin','review'].includes(p)){
 }
 const {languages,total,bankCount}=catalog;
 if(p==='demo'){
- startQuiz(freePractice);
+ showDemoPacks();
  return;
 }
 if(p==='home'){
@@ -71,14 +71,14 @@ app.innerHTML=`<section class="hero practice-hero">
  <div class="practice-hero-copy">
   <small>Exam AI · Imtihon mashqlari</small>
   <h1>Imtihonga <span>birinchi qadam.</span></h1>
-  <p>Matnni tushunish va mantiq bo‘yicha qisqa test ishlang. Har bir javobning izohini natijada ko‘ring.</p>
+  <p>Yo‘nalishni tanlang, 5 ta savol ishlang va qaysi mavzuni takrorlash kerakligini bilib oling.</p>
   <div class="actions"><button data-page="demo">Bepul testni boshlash <span aria-hidden="true">↗</span></button><button class="hero-secondary" data-page="quiz">Testlar katalogi</button></div>
-  <p class="practice-meta">5 ta savol · Kirish va karta kerak emas</p>
+  <p class="practice-meta">5 ta bepul paket · Kirish va karta kerak emas</p>
  </div>
  <div class="practice-visual" aria-hidden="true">
   <div class="practice-orbit"></div><div class="practice-ticket">
-   <div><span class="practice-chip">✦</span><span>MATN VA MANTIQ</span></div>
-   <strong>5 <span>savol</span></strong>
+   <div><span class="practice-chip">✦</span><span>BEPUL MASHQLAR</span></div>
+   <strong>5 <span>yo‘nalish</span></strong>
    <div class="practice-segments"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
  </div>
@@ -359,6 +359,23 @@ async function adminPage(version){
  }
  enter();
 }
+function showDemoPacks(){
+ app.innerHTML=`<section class="demo-library">
+  <div class="demo-library-intro">
+   <h1 tabindex="-1">Bepul testlar</h1>
+   <p>O‘zingizga mos yo‘nalishni tanlang. Har bir paketda 5 ta savol va javoblar izohi bor.</p>
+  </div>
+  <div class="demo-library-grid">${freePacks.map(pack=>`<button type="button" class="demo-pack" data-demo-pack="${pack.packId}">
+   <strong>${esc(pack.title)}</strong><span>${esc(pack.description)}</span><i aria-hidden="true">↗</i>
+  </button>`).join('')}</div>
+ </section>`;
+ for(const button of app.querySelectorAll('[data-demo-pack]')){
+  button.onclick=()=>startQuiz(freePacks.find(pack=>pack.packId===button.dataset.demoPack));
+ }
+ enter();
+ app.querySelector('h1').focus({preventScroll:true});
+ jumpToApp();
+}
 function startQuiz(session){
  const started=Date.now();
  quiz={...session,id:crypto.randomUUID(),i:0,answers:{},checked:{},struggled:{},started,end:started+(session.variant?.audio?5:session.qs.length)*60000};
@@ -369,6 +386,13 @@ function tick(){if(!quiz)return;const s=Math.max(0,Math.ceil((quiz.end-Date.now(
 function render(){const {qs,i,answers,variant}=quiz,q=qs[i],done=Object.keys(answers).length;
 const previousAudio=app.querySelector('#listening-player');
 app.innerHTML='<section'+(quiz.demo?' class="demo-quiz"':'')+'><div class="qtop"><div class="bar" role="progressbar" aria-label="Javob berilgan savollar" aria-valuenow="'+done+'" aria-valuemax="'+qs.length+'"><i style="width:'+done/qs.length*100+'%"></i></div>'+(quiz.demo?'<span class="pill">'+done+' / '+qs.length+'</span>':'<span class="pill">⏱ <span id="clock"></span></span>')+'</div><small>'+(quiz.reviewEntries?'Takrorlash · ':'')+esc(quiz.bank)+' · '+(i+1)+'/'+qs.length+'</small>'+(variant?'<h3>'+esc(variant.title)+'</h3>':'')+(variant?.passage||q.passage?'<div class="passage">'+esc(variant?.passage||q.passage)+'</div>':'')+(variant?.audio?'<div id="listening-slot"></div>':'')+(q.audio?'<audio controls src="'+esc(q.audio)+'"></audio>':'')+'<h2 class="q" tabindex="-1">'+esc(q.q)+'</h2>'+helperMarkup()+'<div class="opts">'+q.o.map((x,j)=>'<button class="secondary choice '+(answers[i]===j?'active':'')+'" data-answer="'+j+'" aria-pressed="'+(answers[i]===j)+'"><span class="k">'+(j+1)+'</span>'+esc(x)+'</button>').join('')+'</div><div class="actions"><button id="prev" class="secondary" '+(!i?'disabled':'')+'>Oldingi</button><button id="next" '+(i===qs.length-1?'disabled':'')+'>Keyingi</button><button id="finish" class="gold" '+(quiz.demo&&done<qs.length?'disabled':'')+'>Yakunlash</button></div></section>';
+if(quiz.demo){
+ const changePack=document.createElement('button');
+ changePack.className='secondary demo-back';
+ changePack.textContent='Bepul testlar';
+ changePack.dataset.page='demo';
+ app.querySelector('.demo-quiz').prepend(changePack);
+}
 if(variant?.audio){
  const player=previousAudio||document.createElement('audio');
  if(!previousAudio){player.id='listening-player';player.controls=true;player.preload='metadata';player.src=variant.audio;player.setAttribute('aria-label',variant.title);}
@@ -428,10 +452,13 @@ function jumpToApp(){
 }
 function showDemoResult(q,score){
  const total=q.qs.length;
+ const missed=q.qs.filter((question,index)=>q.answers[index]!==question.a);
+ const topics=[...new Set(missed.map(question=>question.topic))];
  const report=q.qs.map((question,index)=>{
   const answer=q.answers[index],correct=answer===question.a;
   return `<article class="rev ${correct?'ok':'bad'}">
    <h3>${index+1}. ${esc(question.q)}</h3>
+   ${question.passage?`<details><summary>Savol matni</summary><p>${esc(question.passage)}</p></details>`:''}
    <p>${answer===undefined?'Javob berilmadi.':'Siz tanladingiz: '+esc(question.o[answer])}</p>
    <p><strong>To‘g‘ri javob</strong> · ${esc(question.o[question.a])}</p>
    <p>${esc(question.why)}</p>
@@ -439,12 +466,14 @@ function showDemoResult(q,score){
  }).join('');
  app.innerHTML=`<section class="demo-report">
   <div class="demo-report-top">
-   <div><p class="coach-label">BEPUL TEST NATIJASI</p><h1 tabindex="-1">Mashq yakunlandi</h1><p>Quyida har bir savolning javobi va izohi bor.</p></div>
+   <div><p class="coach-label">BEPUL TEST NATIJASI</p><h1 tabindex="-1">${q.retry?'Takrorlash yakunlandi':'Mashq yakunlandi'}</h1><p>${esc(q.title)}</p></div>
    <div class="demo-score"><strong>${score}<span>/${total}</span></strong><span>to‘g‘ri javob</span></div>
   </div>
   ${helperMarkup()}
-  <div class="actions"><button class="secondary" data-page="demo">Qayta ishlash</button><button class="secondary" data-page="home">Bosh sahifa</button></div>
+  ${topics.length?`<div class="demo-topics"><h2>Takrorlash uchun mavzular</h2><ul>${topics.map(topic=>`<li>${esc(topic)}</li>`).join('')}</ul></div>`:''}
+  <div class="actions">${missed.length?'<button type="button" id="demo-retry">Xatolarni qayta ishlash</button>':''}<button class="secondary" data-page="demo">Boshqa testni tanlash</button><button class="secondary" data-demo-offer hidden>Tariflarni solishtirish</button></div>
  </section>
+ <section class="demo-answer-report" aria-label="Javoblar tahlili"><h2>Javoblar tahlili</h2>${report}</section>
  <section class="demo-offer" id="demo-offer" hidden>
   <h2>Ko‘proq mashq qilmoqchimisiz?</h2>
   <div class="demo-plan-grid">
@@ -453,13 +482,19 @@ function showDemoResult(q,score){
   </div>
   <p>To‘lov bir martalik. Obuna tasdiqlangach, 30 kun amal qiladi.</p>
   <button data-page="plans">Go va Premium narxlarini ko‘rish <span aria-hidden="true">↗</span></button>
- </section>
- <section class="demo-answer-report"><h2>Javoblar tahlili</h2>${report}</section>`;
+ </section>`;
+ if(missed.length){
+  const pack=freePacks.find(pack=>pack.packId===q.packId);
+  $('#demo-retry').onclick=()=>startQuiz({...pack,retry:true,qs:missed});
+ }
  helperReact(app,score===total?'celebrate':'happy',score===total?'Barakalla, barcha javoblaring to‘g‘ri!':'Har bir izohda javobni qanday topish ko‘rsatilgan.');
  const offer=$('#demo-offer');
+ const offerShortcut=app.querySelector('[data-demo-offer]');
+ offerShortcut.onclick=()=>offer.querySelector('button').focus();
  void accountRequest.then(user=>{
-  if(user?.unlimited||Date.parse(user?.premiumUntil)>Date.now())return;
+  if(q.retry||user?.unlimited||Date.parse(user?.premiumUntil)>Date.now())return;
   offer.hidden=false;
+  offerShortcut.hidden=false;
  });
  enter();
  app.querySelector('h1').focus({preventScroll:true});

@@ -163,6 +163,23 @@ footer{text-align:center;padding:20px;color:var(--mut)}
 @media(max-width:600px){.practice-hero{grid-template-columns:1fr}.practice-visual{display:none}.practice-hero h1{font-size:clamp(2.35rem,11vw,3.7rem)}}
 @media(max-width:390px){.demo-report-top{align-items:flex-start}.demo-score{min-width:88px;padding-inline:7px}.demo-report h1{font-size:1.6rem}.demo-plan-grid{grid-template-columns:1fr}}
 
+
+.demo-library{padding:clamp(18px,4vw,32px)}
+.demo-library-intro h1:focus{outline:none}
+.demo-library-intro p{max-width:55ch;color:var(--mut)}
+.demo-library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.demo-pack{position:relative;display:grid;grid-template-rows:auto 1fr;gap:6px;min-height:120px;text-align:left;padding:16px 42px 16px 16px;background:var(--soft);border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.demo-pack:hover{border-color:var(--p);filter:none}
+.demo-pack:active{transform:none;box-shadow:none}
+.demo-pack strong{font-size:1.1rem}
+.demo-pack span{font-size:.88rem;line-height:1.45;color:var(--mut)}
+.demo-pack i{position:absolute;top:16px;right:18px;font-style:normal}
+.demo-quiz .demo-back{padding:7px 12px;margin-bottom:15px;font-size:.86rem}
+.demo-topics{margin:12px 0;padding:12px 16px;border-radius:14px;background:var(--soft)}
+.demo-topics h2{font-size:1rem;margin:0 0 7px}
+.demo-topics ul{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none}
+.demo-topics li{padding:4px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:.84rem}
+.demo-answer-report summary{cursor:pointer;font-weight:800}
 </style>
 <header><div class="brand"><i>E</i><div>Exam AI <span>Ta’lim markazi</span></div></div>
 <nav aria-label="Asosiy menyu"><button data-page="home"><i>🏠</i>Bosh sahifa</button><button data-page="quiz"><i>📝</i>Testlar</button><button data-page="skills"><i>🎤</i>Speaking / Writing</button><button data-page="history"><i>📊</i>Natijalar</button><button data-page="plans"><i>⭐</i>Obunalar</button></nav>
