@@ -1,3 +1,4 @@
+import {forgetLearningProfile} from './onboarding.js';
 import {authStatus} from './auth-client.js';
 
 const container=document.querySelector('#google-login');
@@ -18,6 +19,7 @@ function enableDeletion() {
       const data=await response.json();
       if(!response.ok)throw Error(data.error||'Hisobni o‘chirib bo‘lmadi.');
       try { localStorage.removeItem('cefr-local-results'); } catch {}
+      forgetLearningProfile();
       location.replace('/privacy?accountDeleted=1#account-deletion');
     } catch(error) {
       report(error.message);

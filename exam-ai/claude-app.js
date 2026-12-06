@@ -1,3 +1,4 @@
+import {learningProfile,learningRecommendation,openOnboarding} from './onboarding.js';
 import {helperMarkup,helperReact} from './mascot.js';
 import {showPlans,showOrders} from './manual-orders.js';
 import {authStatus} from './auth-client.js';
@@ -28,7 +29,7 @@ function stats(){const r=read(),pct=r.map(pctOf),days=new Set(r.map(x=>x.day).fi
  return {r,n:r.length,avg:pct.length?Math.round(pct.reduce((a,b)=>a+b,0)/pct.length):0,best:pct.length?Math.max(...pct):0,xp:r.reduce((a,x)=>a+x.score*10,0),streak}}
 const chart=r=>r.length?'<div class="bars" role="img" aria-label="Oxirgi natijalar grafigi">'+r.slice(0,8).reverse().map((x,i)=>'<div style="height:'+Math.max(pctOf(x),4)+'%;animation-delay:'+i*60+'ms"><em>'+pctOf(x)+'%</em></div>').join('')+'</div>':'<p class="empty">Hali natijalar yo‘q. Birinchi testni ishlang.</p>';
 const enter=()=>{app.classList.remove('in');void app.offsetWidth;app.classList.add('in')};
-async function page(p){const version=++pageVersion;currentPage=p;closeEvaluation?.();closeEvaluation=undefined;clearInterval(timer);quiz=null;
+async function page(p,recommendation=null){const version=++pageVersion;currentPage=p;closeEvaluation?.();closeEvaluation=undefined;clearInterval(timer);quiz=null;
 document.querySelectorAll('nav [data-page]').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
 if(['quiz','skills','admin'].includes(p)){
  app.innerHTML='<section><p role="status">Yuklanmoqda…</p></section>';
@@ -53,11 +54,15 @@ if(['quiz','skills','admin'].includes(p)){
  }
 }
 const {languages,total,bankCount}=catalog;
-if(p==='home'){const s=stats();app.innerHTML='<section class="hero"><div>'+(languages.length?'<small>'+languages.length+' til · A1–C2</small>':'')+'<h1>Imtihonga ishonch bilan tayyorlaning.</h1><p>Mustaqil amaliy mashqlar, testlar va shaxsiy natijalar.</p><button data-page="quiz">Mashqni boshlash</button></div><div class="m" aria-hidden="true">🎓</div></section>'
-+helperMarkup()+'<div class="stats"><div class="stat"><b>🔥 '+s.streak+'</b><span>kun ketma-ket</span></div><div class="stat"><b>⚡ '+s.xp+'</b><span>XP</span></div><div class="stat"><b>'+s.avg+'%</b><span>o‘rtacha natija</span></div><div class="stat"><b>'+s.best+'%</b><span>eng yaxshi natija</span></div></div>'
+if(p==='home'){
+const profile=learningProfile();
+const recommendation=learningRecommendation(profile);
+const s=stats();app.innerHTML='<section class="hero"><div>'+(languages.length?'<small>'+languages.length+' til · A1–C2</small>':'')+'<h1>Imtihonga ishonch bilan tayyorlaning.</h1><p>Mustaqil amaliy mashqlar, testlar va shaxsiy natijalar.</p><button data-page="quiz">Mashqni boshlash</button></div><div class="m" aria-hidden="true">🎓</div></section>'
++helperMarkup()+(recommendation?'<section class="my-learning-plan"><h2>Mashq rejang</h2><p>'+esc(recommendation.label)+' · kuniga '+esc(profile.minutes)+' daqiqa</p><div class="actions"><button id="learning-start" type="button">Tavsiya qilingan mashq</button><button class="secondary" data-learning-profile>Rejani tahrirlash</button></div></section>':'<p><button class="secondary" data-learning-profile>Mashq rejasini tuzish</button></p>')+'<div class="stats"><div class="stat"><b>🔥 '+s.streak+'</b><span>kun ketma-ket</span></div><div class="stat"><b>⚡ '+s.xp+'</b><span>XP</span></div><div class="stat"><b>'+s.avg+'%</b><span>o‘rtacha natija</span></div><div class="stat"><b>'+s.best+'%</b><span>eng yaxshi natija</span></div></div>'
 +'<section><h2>Oxirgi natijalar</h2>'+chart(s.r)+'</section>'
 +(total?'<div class="grid"><article><h2>'+total+'</h2> Original mashq savoli</article><article><h2>'+bankCount+'</h2> Yo‘nalish</article><article><h2>'+languages.length+'</h2> Til</article></div>':'')
-helperReact(app,'ready','Men Ziyo, mashq yordamching. Tayyor bo‘lsang, birinchi paketni ochamiz!');
+helperReact(app,'ready',profile?.nickname?'Salom, '+profile.nickname+'! '+(recommendation?'Bugun '+profile.minutes+' daqiqa mashq qilishni rejalading.':'Mashqni boshlashga tayyormisan?'):'Men Ziyo, mashq yordamching. Tayyor bo‘lsang, birinchi paketni ochamiz!');
+if(recommendation)$('#learning-start').onclick=()=>page(recommendation.page,recommendation);
 }
 if(p==='quiz'){
  app.innerHTML='<section><h2>Testlarni tanlang</h2><button class="secondary" data-page="sources">Rasmiy namunalar</button><label>Yo‘nalish<select id="bank">'+Object.entries(banks).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.reduce((sum,x)=>sum+(x.questions?.length||1),0)+')</option>').join('')+'</select></label><label>Variant<select id="batch"></select></label><p id="batch-info"></p><p id="batch-source" hidden><a target="_blank" rel="noopener">UZBMB spetsifikatsiyasi</a></p><button id="start">Boshlash</button></section>';
@@ -75,7 +80,9 @@ if(p==='quiz'){
  };
  $('#batch').onchange=updateSource;
  $('#bank').onchange=()=>{update();updateSource();};
+ if(recommendation?.bank&&Object.hasOwn(banks,recommendation.bank))$('#bank').value=recommendation.bank;
  $('#bank').onchange();
+ if(recommendation?.level===2&&$('#batch').options.length>1){$('#batch').selectedIndex=Math.floor($('#batch').options.length/2);updateSource();}
  $('#start').onclick=()=>{
   const bank=$('#bank').value,batch=+$('#batch').value,items=banks[bank];
   const variant=items[batch]?.questions?items[batch]:null,qs=variant?.questions||items.slice(batch*20,batch*20+20);
@@ -200,6 +207,9 @@ $('#start-skill').onclick=()=>{
  };
  update();skillTimer=setInterval(update,250);
 };
+if(recommendation?.language&&languages.some(language=>language[1]===recommendation.language))$('#lang').value=recommendation.language;
+if(recommendation?.mode)$('#mode').value=recommendation.mode;
+if(recommendation)variant=recommendation.variant;
 syncLanguage();
 const wc=()=>{const t=$('#answer').value.trim();$('#wc').textContent=(t?t.split(/\s+/).length:0)+' ta so‘z · '+$('#answer').value.length+'/6000 belgi'};$('#answer').addEventListener('input',wc);wc();
 const evalButton=$('#evaluate-controls > button'), evalOutput=$('#evaluate-controls output');
@@ -341,7 +351,14 @@ function reactToQuestion(){
   return;
  }
  if(checked[i]===qs[i].a)helperReact(app,'happy','To‘g‘ri topding! Keyingi savolga o‘tishing mumkin.');
- else helperReact(app,'encourage','Bu safar xato chiqdi. Savolni yana o‘qib, boshqa javobni sinab ko‘r.');
+ else{
+  const question=qs[i];
+  const hint=question.syllabusTopic?'Maslahat: «'+question.syllabusTopic+'» mavzusidagi qoidani esla.'
+   :question.passage||quiz.variant?.passage?'Maslahat: matndan javobingni tasdiqlaydigan jumlani top.'
+   :quiz.variant?.audio?'Maslahat: audioni qayta eshitib, savolda so‘ralgan tafsilotga e’tibor ber.'
+   :'Savoldagi asosiy so‘zni top va variantlarni birma-bir solishtir.';
+  helperReact(app,'encourage','Yana urinib ko‘r. '+hint);
+ }
 }
 function choose(answer){
  if(quiz.answers[quiz.i]!==answer)delete quiz.checked[quiz.i];
@@ -367,5 +384,9 @@ void call('/api/results',{id:q.id,bank:q.bank,batch:q.batch,answers:q.answers})
 document.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)page(b.dataset.page)});
 document.addEventListener('keydown',e=>{if(!quiz||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const n=+e.key,q=quiz.qs[quiz.i];if(n>=1&&n<=q.o.length){choose(n-1)}else if(e.key==='ArrowRight'&&quiz.i<quiz.qs.length-1){quiz.i++;render()}else if(e.key==='ArrowLeft'&&quiz.i>0){quiz.i--;render()}});
 $('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches,t=dark?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('exam-theme',t)}catch{}};
+document.addEventListener('click',event=>{
+ if(event.target.closest('[data-learning-profile]'))openOnboarding({onDone:()=>void page('home')});
+});
 void page('home');
+if(!learningProfile())openOnboarding({initial:true,onDone:()=>void page('home')});
 void catalogRequest.then(()=>{if(currentPage==='home')void page('home')}).catch(()=>{});

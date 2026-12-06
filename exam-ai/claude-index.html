@@ -100,6 +100,22 @@ footer{text-align:center;padding:20px;color:var(--mut)}
 @keyframes ziyo-cheer{0%,100%{transform:translateY(0)}42%{transform:translateY(-7px) rotate(-7deg)}}
 @keyframes ziyo-nod{0%,100%{transform:rotate(0)}47%{transform:rotate(7deg)}}
 @media(prefers-reduced-motion:reduce){.exam-helper *{animation:none!important}}
+/* Ziyo’s first-visit setup */
+.learning-dialog{width:min(540px,calc(100% - 28px));max-height:calc(100% - 32px);overflow:auto;padding:22px;border:1px solid var(--line);border-radius:24px;color:var(--ink);background:var(--card);box-shadow:0 18px 70px #102c2450}
+.learning-dialog::backdrop{background:#0c221dbb}
+.learning-dialog .exam-helper{margin:0 0 16px}
+.learning-dialog progress{width:100%;height:10px;accent-color:var(--p);display:block;margin-bottom:18px}
+.learning-stage h2{line-height:1.2;font-size:clamp(22px,6vw,30px)}
+.learning-stage h2:focus{outline:none}
+.learning-stage>input{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;color:var(--ink);background:var(--card);font:inherit}
+.learning-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px}
+.learning-options label{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:48px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.learning-options label:has(input:checked){border-color:var(--p);background:var(--soft)}
+.learning-options input{accent-color:var(--p);margin:0!important;flex:none}
+.learning-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px;margin-top:18px}
+.learning-actions button{padding:8px 12px;min-height:44px;font-size:.88rem}
+.my-learning-plan{margin-bottom:16px}
+@media(max-width:420px){.learning-dialog{padding:16px}.learning-actions{justify-content:flex-start}}
 </style>
 <header><div class="brand"><i>E</i><div>Exam AI <span>Ta’lim markazi</span></div></div>
 <nav aria-label="Asosiy menyu"><button data-page="home"><i>🏠</i>Bosh sahifa</button><button data-page="quiz"><i>📝</i>Testlar</button><button data-page="skills"><i>🎤</i>Speaking / Writing</button><button data-page="history"><i>📊</i>Natijalar</button><button data-page="plans"><i>⭐</i>Obunalar</button></nav>
