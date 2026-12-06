@@ -116,6 +116,16 @@ footer{text-align:center;padding:20px;color:var(--mut)}
 .learning-actions button{padding:8px 12px;min-height:44px;font-size:.88rem}
 .my-learning-plan{margin-bottom:16px}
 @media(max-width:420px){.learning-dialog{padding:16px}.learning-actions{justify-content:flex-start}}
+.learning-board{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-bottom:16px}
+.learning-board section{margin:0}
+.learning-board h2{line-height:1.2}
+.learning-board progress{display:block;width:100%;height:11px;accent-color:var(--p);margin:0 0 16px}
+.coach-label{font-size:.78rem;letter-spacing:.08em;font-weight:900;color:var(--mut);margin:0 0 8px}
+.review-card{background:var(--soft)}
+.exam-helper[data-mood=celebrate] .helper-character{animation:ziyo-cheer .56s ease-out 2}
+.exam-helper[data-mood=celebrate] .helper-screen i{width:7px;height:7px;transform:rotate(45deg);animation:none;border-radius:2px}
+.exam-helper[data-mood=celebrate] .helper-screen b{width:13px;height:7px;background:#a3f6e2}
+@media(max-width:640px){.learning-board{grid-template-columns:1fr}}
 </style>
 <header><div class="brand"><i>E</i><div>Exam AI <span>Ta’lim markazi</span></div></div>
 <nav aria-label="Asosiy menyu"><button data-page="home"><i>🏠</i>Bosh sahifa</button><button data-page="quiz"><i>📝</i>Testlar</button><button data-page="skills"><i>🎤</i>Speaking / Writing</button><button data-page="history"><i>📊</i>Natijalar</button><button data-page="plans"><i>⭐</i>Obunalar</button></nav>

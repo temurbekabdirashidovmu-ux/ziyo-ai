@@ -1,3 +1,4 @@
+import {clearReview} from './learning-review.js';
 import {forgetLearningProfile} from './onboarding.js';
 import {authStatus} from './auth-client.js';
 
@@ -20,6 +21,7 @@ function enableDeletion() {
       if(!response.ok)throw Error(data.error||'Hisobni o‘chirib bo‘lmadi.');
       try { localStorage.removeItem('cefr-local-results'); } catch {}
       forgetLearningProfile();
+      clearReview();
       location.replace('/privacy?accountDeleted=1#account-deletion');
     } catch(error) {
       report(error.message);
