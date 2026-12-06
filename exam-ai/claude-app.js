@@ -58,14 +58,22 @@ if(p==='home'){const s=stats();app.innerHTML='<section class="hero"><div>'+(lang
 +(total?'<div class="grid"><article><h2>'+total+'</h2> Original mashq savoli</article><article><h2>'+bankCount+'</h2> Yo‘nalish</article><article><h2>'+languages.length+'</h2> Til</article></div>':'')
 }
 if(p==='quiz'){
- app.innerHTML='<section><h2>Testlarni tanlang</h2><button class="secondary" data-page="sources">Rasmiy namunalar</button><label>Yo‘nalish<select id="bank">'+Object.entries(banks).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.reduce((sum,x)=>sum+(x.questions?.length||1),0)+')</option>').join('')+'</select></label><label>Variant<select id="batch"></select></label><p id="batch-info"></p><button id="start">Boshlash</button></section>';
+ app.innerHTML='<section><h2>Testlarni tanlang</h2><button class="secondary" data-page="sources">Rasmiy namunalar</button><label>Yo‘nalish<select id="bank">'+Object.entries(banks).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.reduce((sum,x)=>sum+(x.questions?.length||1),0)+')</option>').join('')+'</select></label><label>Variant<select id="batch"></select></label><p id="batch-info"></p><p id="batch-source" hidden><a target="_blank" rel="noopener">UZBMB spetsifikatsiyasi</a></p><button id="start">Boshlash</button></section>';
  const update=()=>{
   const items=banks[$('#bank').value];
   const variants=items[0]?.questions?items.map(item=>item.title):Array.from({length:Math.ceil(items.length/20)},(_,i)=>(i+1)+'-paket');
   $('#batch').innerHTML=variants.map((name,i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('');
   $('#batch-info').textContent=items[0]?.audio?'Exam AI mashqi · MP3 audio sun’iy diktor yordamida yozilgan.':'Exam AI mashqi · Klaviaturada 1–4 va ← → tugmalari ishlaydi.';
  };
- $('#bank').onchange=update;update();
+ const updateSource=()=>{
+  const source=banks[$('#bank').value][Number($('#batch').value)]?.sample;
+  const row=$('#batch-source');
+  row.hidden=!source;
+  if(source)row.querySelector('a').href=source;
+ };
+ $('#batch').onchange=updateSource;
+ $('#bank').onchange=()=>{update();updateSource();};
+ $('#bank').onchange();
  $('#start').onclick=()=>{
   const bank=$('#bank').value,batch=+$('#batch').value,items=banks[bank];
   const variant=items[batch]?.questions?items[batch]:null,qs=variant?.questions||items.slice(batch*20,batch*20+20);
