@@ -37,11 +37,7 @@ async function provider(path, body, conversational = false) {
       ?body.messages.slice(1).map(message=>({role:message.role==='assistant'?'model':'user',parts:[{text:message.content}]}))
       :[{role:'user',parts:[{text:body.messages.map(m=>m.content).join('\n\n')},...(body.audio?[{inlineData:{mimeType:body.audio.mime,data:body.audio.data}}]:[])]}];
     const payload={
-      generationConfig:{
-        temperature:0.2,
-        ...(conversational?{maxOutputTokens:body.max_tokens}:{}),
-        ...(conversational&&/^models\/gemini-3(?:[.-]|$)/.test(selectedGemini)?{thinkingConfig:{thinkingLevel:'LOW'}}:{})
-      },
+      generationConfig:{temperature:0.2,...(conversational?{maxOutputTokens:body.max_tokens}:{})},
       contents,
       ...(conversational?{systemInstruction:{parts:[{text:body.messages[0].content}]}}:{})
     };
@@ -171,11 +167,12 @@ module.exports.ziyoChat = async function ziyoChat(req,session,send) {
       ...input.history.flatMap(turn=>[{role:'user',content:turn.question},{role:'assistant',content:turn.reply}]),
       {role:'user',content:input.message.trim()}
     ];
-    for(const maxTokens of [2048,3072]){
+    for(const maxTokens of [4096,6144]){
       const result=await provider('chat/completions',{model:aiModel,max_tokens:maxTokens,messages},true);
       const choice=result.choices?.[0];
       const reply=choice?.message?.content?.trim();
       if(choice?.finish_reason==='length'||reply?.length>1600){
+        console.warn('Ziyo provider reply exceeded limit', {finishReason:choice?.finish_reason, replyLength:reply?.length||0});
         messages[0].content=ziyoInstruction+' Regenerate a complete answer in no more than 70 words. End with a full sentence.';
         continue;
       }
@@ -184,6 +181,7 @@ module.exports.ziyoChat = async function ziyoChat(req,session,send) {
     }
     throw Error('No complete Ziyo answer');
   }catch(error){
+    console.warn('Ziyo provider request unsuccessful', {name:error.name, status:error.providerStatus, stage:error.stage});
     try{await quota('refund',state.day);}
     catch{return send(503,{error:'Javob olinmadi. Qolgan limitni ko‘rish uchun suhbatni qayta oching.'});}
     return send(502,{error:'Ziyodan javob kelmadi. Bu so‘rov limitdan ayrilmadi. Qayta urinib ko‘ring.'});
