@@ -140,7 +140,7 @@ http.createServer(async (req,res)=>{
     }catch{return send(503,{error:'Hisobni o‘chirish xizmati vaqtincha mavjud emas.'});}
   }
   const orderRoute=['/api/orders','/api/admin/orders','/api/order-prices'].includes(path);
-  const accountApi=(orderRoute&&path!=='/api/order-prices')||['/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks'].includes(path)||audioFiles.has(path);
+  const accountApi=(orderRoute&&path!=='/api/order-prices')||['/api/ziyo-chat','/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks'].includes(path)||audioFiles.has(path);
   let accountRow;
   if(accountApi&&session){
     if(session.generation){
@@ -148,6 +148,11 @@ http.createServer(async (req,res)=>{
       catch{return send(503,{error:'Hisob bazasi vaqtincha mavjud emas.'});}
     }
     if(!accountRow||accountRow.session_generation!==session.generation)session=null;
+  }
+  if(path==='/api/ziyo-chat'&&['GET','POST'].includes(req.method)){
+    if(!session)return send(401,{error:'Avval Google hisobingizga kiring.'});
+    if(req.method==='POST'&&(!origin||req.headers.origin!==origin))return send(403,{});
+    return feature.ziyoChat(req,session,send);
   }
   if(path==='/api/weekly-progress'&&['GET','POST'].includes(req.method)){
     if(!session)return send(401,{error:'Google hisobingizga kiring.'});

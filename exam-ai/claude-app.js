@@ -58,6 +58,20 @@ if(['quiz','skills','admin','review'].includes(p)){
  }
 }
 const {languages}=catalog;
+if(p==='ziyo'){
+ app.innerHTML='<section><p role="status">Ziyo suhbati yuklanmoqda…</p></section>';
+ try{
+  const state=await ziyoRequest();
+  if(version===pageVersion)showZiyoChat(state);
+ }catch(error){
+  if(version!==pageVersion)return;
+  const access=error.status===401||error.status===403;
+  app.innerHTML='<section><h1>Ziyo bilan suhbat</h1><p>'+esc(error.message)+'</p>'+
+   (access?'<p>Go tarifida kuniga 10 ta, Premium tarifida 30 ta savol yuborish mumkin.</p><button data-page="plans">Tariflarni ko‘rish</button>':'<button data-page="ziyo">Qayta urinish</button>')+'</section>';
+ }
+ if(version===pageVersion){enter();jumpToApp();}
+ return;
+}
 if(p==='weekly'){
  app.innerHTML='<section><p role="status">Mashq rejasi yuklanmoqda…</p></section>';
  const user=await accountRequest;
@@ -401,6 +415,88 @@ async function adminPage(version){
  }
  enter();
 }
+const ziyoTurns=[];
+let ziyoPending=false;
+
+async function ziyoRequest(data){
+ const response=await fetch('/api/ziyo-chat',data?{
+  method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
+ }:undefined);
+ const result=await response.json();
+ if(!response.ok)throw Object.assign(Error(result.error||'Suhbat vaqtincha mavjud emas.'),{status:response.status,quota:result});
+ return result;
+}
+
+function showZiyoChat(initial){
+ let quota=initial;
+ app.innerHTML=`<section class="ziyo-chat">
+  <div class="ziyo-chat-heading"><h1>Ziyo bilan suhbat</h1><p class="ziyo-quota" id="ziyo-quota"></p></div>
+  <p>AI yordamchi bilan fanlar, til va imtihonga tayyorgarlik haqida yozishing. Xabarga shaxsiy ma’lumot yozmang.</p>
+  <div id="ziyo-log" class="ziyo-log" role="log" aria-label="Ziyo bilan yozishma"></div>
+  <form id="ziyo-form">
+   <label for="ziyo-message">Savolingiz</label>
+   <textarea id="ziyo-message" rows="2" maxlength="900" required placeholder="Masalan, Dativni sodda misolda tushuntir"></textarea>
+   <div class="actions"><button type="submit">Yuborish</button><button type="button" id="ziyo-refresh" class="secondary" hidden>Limitni yangilash</button></div>
+  </form>
+  <p id="ziyo-status" role="status"></p>
+  <p class="ziyo-note">Limit Toshkent vaqti bo‘yicha har kuni yarim tunda yangilanadi.</p>
+ </section>`;
+ const log=$('#ziyo-log'),form=$('#ziyo-form'),message=$('#ziyo-message');
+ const status=$('#ziyo-status'), quotaLabel=$('#ziyo-quota'), refresh=$('#ziyo-refresh');
+ function add(role,text){
+  const bubble=document.createElement('div');
+  bubble.className='ziyo-bubble '+role;
+  const label=document.createElement('strong');
+  label.textContent=role==='question'?'Siz':'Ziyo';
+  const content=document.createElement('p');
+  content.textContent=text;
+  bubble.append(label,content);
+  log.append(bubble);
+  log.scrollTop=log.scrollHeight;
+  return bubble;
+ }
+ function update(){
+  quotaLabel.textContent=(quota.plan==='go'?'Go':'Premium')+' · '+quota.remaining+'/'+quota.limit+' savol qoldi';
+  form.querySelector('[type="submit"]').disabled=ziyoPending||quota.remaining===0;
+  refresh.hidden=quota.remaining>0&&!ziyoPending;
+ }
+ if(ziyoTurns.length){
+  for(const turn of ziyoTurns){add('question',turn.question);add('reply',turn.reply);}
+ }else add('reply','Salom! Qaysi mavzuni birga mashq qilamiz?');
+ update();
+ refresh.onclick=()=>void page('ziyo');
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const question=message.value.trim();
+  if(!question||ziyoPending||quota.remaining===0)return;
+  ziyoPending=true;
+  const pending=add('question',question);
+  message.value='';
+  status.textContent='Ziyo javob tayyorlayapti…';
+  update();
+  try{
+   const result=await ziyoRequest({message:question,history:ziyoTurns.slice(-3)});
+   quota=result;
+   ziyoTurns.push({question,reply:result.reply});
+   if(ziyoTurns.length>30)ziyoTurns.shift();
+   add('reply',result.reply);
+   status.textContent='';
+  }catch(error){
+   pending.remove();
+   if(!message.value)message.value=question;
+   if(error.status===429)quota=error.quota;
+   status.textContent=error.message;
+  }finally{
+   ziyoPending=false;
+   update();
+   if(message.isConnected)message.focus({preventScroll:true});
+   else if(app.querySelector('.ziyo-chat')){
+    void page('ziyo');
+   }
+  }
+ };
+}
+
 function renderHomeCatalog(){
  const {total,bankCount,languages}=catalog;
  const container=$('#home-catalog');
@@ -698,11 +794,13 @@ document.addEventListener('click',event=>{
   void page('weekly',{packId:button.dataset.packId});
   return;
  }
- if(destination==='home'||destination==='demo'){
+ if(destination==='home'||destination==='demo'||destination==='ziyo'){
   const url=new URL(location.href);
   url.searchParams.delete('plan');
-  if(destination==='home')url.searchParams.delete('demo');
-  else url.searchParams.set('demo','1');
+  url.searchParams.delete('ziyo');
+  url.searchParams.delete('demo');
+  if(destination==='demo')url.searchParams.set('demo','1');
+  if(destination==='ziyo')url.searchParams.set('ziyo','1');
   if(url.href!==location.href)history.replaceState(null,'',url);
  }
  void page(destination);
@@ -715,5 +813,5 @@ document.addEventListener('click',event=>{
 });
 const params=new URLSearchParams(location.search);
 const demoParam=params.get('demo'),planParam=params.get('plan');
-void page(planParam?'weekly':demoParam?'demo':'home', {packId:planParam||demoParam});
+void page(planParam?'weekly':demoParam?'demo':params.get('ziyo')==='1'?'ziyo':'home', {packId:planParam||demoParam});
 void catalogRequest.then(renderHomeCatalog).catch(()=>{});

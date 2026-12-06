@@ -202,9 +202,20 @@ footer{text-align:center;padding:20px;color:var(--mut)}
 .weekly-days{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:12px 0 20px}
 .weekly-days li{display:grid;gap:3px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
 .weekly-days span,.weekly-note{font-size:.88rem;color:var(--mut)}
+
+.ziyo-chat-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ziyo-chat-heading h1{margin:0}
+.ziyo-quota{margin:0;padding:7px 12px;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:900}
+.ziyo-log{display:grid;gap:10px;max-height:min(52vh,530px);overflow:auto;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);margin:14px 0}
+.ziyo-bubble{max-width:min(92%,630px);padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow-wrap:anywhere}
+.ziyo-bubble.question{justify-self:end;background:var(--soft)}
+.ziyo-bubble p{margin:3px 0 0;white-space:pre-wrap}
+.ziyo-chat textarea{min-height:74px}
+.ziyo-note{color:var(--mut);font-size:.87rem}
+@media(max-width:940px) and (min-width:761px){nav button{padding-inline:8px;font-size:12px}}
 </style>
 <header><div class="brand"><i>E</i><div>Exam AI <span>Ta’lim markazi</span></div></div>
-<nav aria-label="Asosiy menyu"><button data-page="home"><i>🏠</i>Bosh sahifa</button><button data-page="quiz"><i>📝</i>Testlar</button><button data-page="skills"><i>🎤</i>Speaking / Writing</button><button data-page="history"><i>📊</i>Natijalar</button><button data-page="plans"><i>⭐</i>Obunalar</button></nav>
+<nav aria-label="Asosiy menyu"><button data-page="home"><i>🏠</i>Bosh sahifa</button><button data-page="quiz"><i>📝</i>Testlar</button><button data-page="skills"><i>🎤</i>Speaking / Writing</button><button data-page="history"><i>📊</i>Natijalar</button><button data-page="ziyo"><i aria-hidden="true">🤖</i>Ziyo</button><button data-page="plans"><i>⭐</i>Obunalar</button></nav>
 <button id="theme" aria-label="Yorug‘ / qorong‘i rejim">◐</button></header>
 <main><section class="account"><div id="google-login"></div><p id="google-status" role="status"></p><p id="access-status"></p><button id="install-app" type="button" hidden>Ilovani o‘rnatish</button><a href="/privacy#account-deletion">Hisobni o‘chirish</a><button id="admin-entry" type="button" data-page="admin" hidden>Hisoblarni boshqarish</button></section><div id="app"></div><script type="module" src="/google.js"></script></main>
 <footer><button class="secondary" data-page="sources">Rasmiy namunalar</button> · Exam AI · Mustaqil mashq platformasi · <a href="/privacy">Maxfiylik va foydalanish</a></footer><script type="module" src="/app.js"></script><script defer src="/install.js"></script></html>
