@@ -1,3 +1,4 @@
+import {freePractice} from './free-practice.js';
 import {nextReview,recordReview,reviewCount,practiceSeconds} from './learning-review.js';
 import {learningProfile,learningRecommendation,openOnboarding} from './onboarding.js';
 import {helperMarkup,helperReact} from './mascot.js';
@@ -44,17 +45,21 @@ if(['quiz','skills','admin','review'].includes(p)){
   }
   if(!user?.name)throw Error(user?'Mashqlarni ochish uchun Google hisobiga kiring.':'Hisobga ulanish vaqtincha mavjud emas.');
   if(!user.allowed||(!user.unlimited&&Math.max(Date.parse(user.trialEnds)||0,Date.parse(user.premiumUntil)||0)<=Date.now())){
-   app.innerHTML='<section><h2>Mashqlarga kirish</h2><p>Mashqlarni ochish uchun faol Go yoki Premium obunasi kerak.</p><button data-page="plans">Obunalar</button> <button class="secondary" data-page="sources">Rasmiy namunalar</button></section>';enter();return;
+   app.innerHTML='<section><h2>Mashqlarga kirish</h2><p>Mashqlarni ochish uchun faol Go yoki Premium obunasi kerak.</p><button data-page="demo">Bepul test</button> <button class="secondary" data-page="plans">Obunalar</button></section>';enter();return;
   }
   if(p==='quiz'||p==='review')banks=await call('/api/banks');
   if(p==='skills')await catalogRequest;
   if(version!==pageVersion)return;
  }catch(error){
-  if(version===pageVersion)app.innerHTML='<section><h2>Mashqlar</h2><p role="status">'+esc(error.message)+'</p><button data-page="'+p+'">Qayta urinish</button></section>';
+  if(version===pageVersion)app.innerHTML='<section><h2>Mashqlar</h2><p role="status">'+esc(error.message)+'</p><button data-page="demo">Bepul test</button></section>';
   return;
  }
 }
 const {languages,total,bankCount}=catalog;
+if(p==='demo'){
+ startQuiz(freePractice);
+ return;
+}
 if(p==='home'){
 const profile=learningProfile();
 const recommendation=learningRecommendation(profile);
@@ -62,7 +67,22 @@ const s=stats();
 const due=reviewCount();
 const seconds=practiceSeconds(read(),dayKey(new Date()));
 const target=Number(profile?.minutes)||0;
-app.innerHTML='<section class="hero"><div>'+(languages.length?'<small>'+languages.length+' til · A1–C2</small>':'')+'<h1>Imtihonga ishonch bilan tayyorlaning.</h1><p>Mustaqil amaliy mashqlar, testlar va shaxsiy natijalar.</p><button data-page="quiz">Mashqni boshlash</button></div><div class="m" aria-hidden="true">🎓</div></section>'
+app.innerHTML=`<section class="hero practice-hero">
+ <div class="practice-hero-copy">
+  <small>Exam AI · Imtihon mashqlari</small>
+  <h1>Imtihonga <span>birinchi qadam.</span></h1>
+  <p>Matnni tushunish va mantiq bo‘yicha qisqa test ishlang. Har bir javobning izohini natijada ko‘ring.</p>
+  <div class="actions"><button data-page="demo">Bepul testni boshlash <span aria-hidden="true">↗</span></button><button class="hero-secondary" data-page="quiz">Testlar katalogi</button></div>
+  <p class="practice-meta">5 ta savol · Kirish va karta kerak emas</p>
+ </div>
+ <div class="practice-visual" aria-hidden="true">
+  <div class="practice-orbit"></div><div class="practice-ticket">
+   <div><span class="practice-chip">✦</span><span>MATN VA MANTIQ</span></div>
+   <strong>5 <span>savol</span></strong>
+   <div class="practice-segments"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+ </div>
+</section>`
 +helperMarkup()+'<div class="learning-board">'
 +(recommendation?'<section class="my-learning-plan"><p class="coach-label">BUGUNGI REJA</p><h2>'+esc(recommendation.label)+'</h2><p>'+Math.floor(seconds/60)+' / '+target+' daqiqa test va takrorlash</p><progress max="'+target*60+'" value="'+Math.min(seconds,target*60)+'" aria-label="Kunlik mashq vaqti"></progress><div class="actions"><button id="learning-start" type="button">Mashqni boshlash</button><button class="secondary" data-learning-profile>Rejani tahrirlash</button></div></section>':'<section class="my-learning-plan"><h2>Mashq rejang</h2><p>Yo‘nalishingni va kunlik vaqtingni tanla.</p><button class="secondary" data-learning-profile>Mashq rejasini tuzish</button></section>')
 +'<section class="review-card"><p class="coach-label">TAKRORLASH</p><h2>'+(due?due+' ta savol tayyor':'Takrorlash navbati bo‘sh')+'</h2><p>'+(due?'Xato qilgan savollaringga qaytib, bilimni mustahkamla.':'Birinchi testdan keyin qiyin savollaring shu yerda chiqadi.')+'</p>'+(due?'<button data-page="review">Takrorlashni boshlash</button>':'')+'</section></div>'
@@ -342,18 +362,22 @@ async function adminPage(version){
 function startQuiz(session){
  const started=Date.now();
  quiz={...session,id:crypto.randomUUID(),i:0,answers:{},checked:{},struggled:{},started,end:started+(session.variant?.audio?5:session.qs.length)*60000};
- render();timer=setInterval(tick,500);
+ render();
+ if(!session.demo)timer=setInterval(tick,500);
 }
 function tick(){if(!quiz)return;const s=Math.max(0,Math.ceil((quiz.end-Date.now())/1000)),c=$('#clock');if(c){c.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');c.parentElement.classList.toggle('warn',s<60)}if(!s)finish()}
 function render(){const {qs,i,answers,variant}=quiz,q=qs[i],done=Object.keys(answers).length;
 const previousAudio=app.querySelector('#listening-player');
-app.innerHTML='<section><div class="qtop"><div class="bar" role="progressbar" aria-valuenow="'+done+'" aria-valuemax="'+qs.length+'"><i style="width:'+done/qs.length*100+'%"></i></div><span class="pill">⏱ <span id="clock"></span></span></div><small>'+(quiz.reviewEntries?'Takrorlash · ':'')+esc(quiz.bank)+' · '+(i+1)+'/'+qs.length+'</small>'+(variant?'<h3>'+esc(variant.title)+'</h3>':'')+(variant?.passage||q.passage?'<div class="passage">'+esc(variant?.passage||q.passage)+'</div>':'')+(variant?.audio?'<div id="listening-slot"></div>':'')+(q.audio?'<audio controls src="'+esc(q.audio)+'"></audio>':'')+'<h2 class="q">'+esc(q.q)+'</h2>'+helperMarkup()+'<div class="opts">'+q.o.map((x,j)=>'<button class="secondary choice '+(answers[i]===j?'active':'')+'" data-answer="'+j+'"><span class="k">'+(j+1)+'</span>'+esc(x)+'</button>').join('')+'</div><div class="actions"><button id="prev" class="secondary" '+(!i?'disabled':'')+'>Oldingi</button><button id="next" '+(i===qs.length-1?'disabled':'')+'>Keyingi</button><button id="finish" class="gold">Yakunlash</button></div></section>';
+app.innerHTML='<section'+(quiz.demo?' class="demo-quiz"':'')+'><div class="qtop"><div class="bar" role="progressbar" aria-label="Javob berilgan savollar" aria-valuenow="'+done+'" aria-valuemax="'+qs.length+'"><i style="width:'+done/qs.length*100+'%"></i></div>'+(quiz.demo?'<span class="pill">'+done+' / '+qs.length+'</span>':'<span class="pill">⏱ <span id="clock"></span></span>')+'</div><small>'+(quiz.reviewEntries?'Takrorlash · ':'')+esc(quiz.bank)+' · '+(i+1)+'/'+qs.length+'</small>'+(variant?'<h3>'+esc(variant.title)+'</h3>':'')+(variant?.passage||q.passage?'<div class="passage">'+esc(variant?.passage||q.passage)+'</div>':'')+(variant?.audio?'<div id="listening-slot"></div>':'')+(q.audio?'<audio controls src="'+esc(q.audio)+'"></audio>':'')+'<h2 class="q" tabindex="-1">'+esc(q.q)+'</h2>'+helperMarkup()+'<div class="opts">'+q.o.map((x,j)=>'<button class="secondary choice '+(answers[i]===j?'active':'')+'" data-answer="'+j+'" aria-pressed="'+(answers[i]===j)+'"><span class="k">'+(j+1)+'</span>'+esc(x)+'</button>').join('')+'</div><div class="actions"><button id="prev" class="secondary" '+(!i?'disabled':'')+'>Oldingi</button><button id="next" '+(i===qs.length-1?'disabled':'')+'>Keyingi</button><button id="finish" class="gold" '+(quiz.demo&&done<qs.length?'disabled':'')+'>Yakunlash</button></div></section>';
 if(variant?.audio){
  const player=previousAudio||document.createElement('audio');
  if(!previousAudio){player.id='listening-player';player.controls=true;player.preload='metadata';player.src=variant.audio;player.setAttribute('aria-label',variant.title);}
  $('#listening-slot').append(player);
 }
-app.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>choose(+b.dataset.answer));$('#prev').onclick=()=>{quiz.i--;render()};$('#next').onclick=()=>{quiz.i++;render()};$('#finish').onclick=finish;reactToQuestion();tick()}
+app.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>choose(+b.dataset.answer));$('#prev').onclick=()=>{quiz.i--;render()};$('#next').onclick=()=>{quiz.i++;render()};$('#finish').onclick=finish;reactToQuestion();
+if(quiz.demo){app.querySelector('.q').focus({preventScroll:true});jumpToApp();}
+else tick();
+}
 function reactToQuestion(){
  const {qs,i,answers,checked}=quiz;
  if(!Object.hasOwn(answers,i)){
@@ -392,9 +416,57 @@ function choose(answer){
  const progress=app.querySelector('[role="progressbar"]');
  progress.setAttribute('aria-valuenow',done);
  progress.querySelector('i').style.width=done/quiz.qs.length*100+'%';
+ if(quiz.demo){
+  app.querySelector('.pill').textContent=done+' / '+quiz.qs.length;
+  $('#finish').disabled=done<quiz.qs.length;
+ }
  reactToQuestion();
 }
+function jumpToApp(){
+ const header=document.querySelector('header');
+ window.scrollTo({top:window.scrollY+app.getBoundingClientRect().top-header.offsetHeight-14,behavior:'instant'});
+}
+function showDemoResult(q,score){
+ const total=q.qs.length;
+ const report=q.qs.map((question,index)=>{
+  const answer=q.answers[index],correct=answer===question.a;
+  return `<article class="rev ${correct?'ok':'bad'}">
+   <h3>${index+1}. ${esc(question.q)}</h3>
+   <p>${answer===undefined?'Javob berilmadi.':'Siz tanladingiz: '+esc(question.o[answer])}</p>
+   <p><strong>To‘g‘ri javob</strong> · ${esc(question.o[question.a])}</p>
+   <p>${esc(question.why)}</p>
+  </article>`;
+ }).join('');
+ app.innerHTML=`<section class="demo-report">
+  <div class="demo-report-top">
+   <div><p class="coach-label">BEPUL TEST NATIJASI</p><h1 tabindex="-1">Mashq yakunlandi</h1><p>Quyida har bir savolning javobi va izohi bor.</p></div>
+   <div class="demo-score"><strong>${score}<span>/${total}</span></strong><span>to‘g‘ri javob</span></div>
+  </div>
+  ${helperMarkup()}
+  <div class="actions"><button class="secondary" data-page="demo">Qayta ishlash</button><button class="secondary" data-page="home">Bosh sahifa</button></div>
+ </section>
+ <section class="demo-offer" id="demo-offer" hidden>
+  <h2>Ko‘proq mashq qilmoqchimisiz?</h2>
+  <div class="demo-plan-grid">
+   <div><h3>Go</h3><p>Har bir yo‘nalishdagi test paketlarining yarmi, kamida bittadan ochiladi.</p></div>
+   <div><h3>Premium</h3><p>Barcha yo‘nalishlardagi test paketlari ochiladi.</p></div>
+  </div>
+  <p>To‘lov bir martalik. Obuna tasdiqlangach, 30 kun amal qiladi.</p>
+  <button data-page="plans">Go va Premium narxlarini ko‘rish <span aria-hidden="true">↗</span></button>
+ </section>
+ <section class="demo-answer-report"><h2>Javoblar tahlili</h2>${report}</section>`;
+ helperReact(app,score===total?'celebrate':'happy',score===total?'Barakalla, barcha javoblaring to‘g‘ri!':'Har bir izohda javobni qanday topish ko‘rsatilgan.');
+ const offer=$('#demo-offer');
+ void accountRequest.then(user=>{
+  if(user?.unlimited||Date.parse(user?.premiumUntil)>Date.now())return;
+  offer.hidden=false;
+ });
+ enter();
+ app.querySelector('h1').focus({preventScroll:true});
+ jumpToApp();
+}
 function finish(){clearInterval(timer);const q=quiz;if(!q)return;quiz=null;const score=q.qs.filter((x,i)=>q.answers[i]===x.a).length,pct=Math.round(score/q.qs.length*100),C=2*Math.PI*54;
+if(q.demo){showDemoResult(q,score);return;}
 recordReview(q);
 const needsWork=q.qs.filter((question,index)=>q.answers[index]!==question.a||q.struggled[index]).length;
 const seconds=Math.max(0,Math.min(1200,Math.floor((Date.now()-q.started)/1000)));
@@ -414,12 +486,13 @@ const status=$('#save-status');
 void call('/api/results',{id:q.id,bank:q.bank,batch:q.batch,answers:q.answers})
 .then(()=>{status.textContent='Natija Google hisobingga saqlandi. ';const certificate=document.createElement('a');certificate.href='/certificate?attempt='+encodeURIComponent(q.id);certificate.textContent='Sertifikatni ochish';status.append(certificate)})
 .catch(error=>{status.textContent='Hisobga saqlanmadi. '+error.message})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)page(b.dataset.page)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b){void page(b.dataset.page);if(b.dataset.page==='plans')jumpToApp();}});
 document.addEventListener('keydown',e=>{if(!quiz||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const n=+e.key,q=quiz.qs[quiz.i];if(n>=1&&n<=q.o.length){choose(n-1)}else if(e.key==='ArrowRight'&&quiz.i<quiz.qs.length-1){quiz.i++;render()}else if(e.key==='ArrowLeft'&&quiz.i>0){quiz.i--;render()}});
 $('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches,t=dark?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('exam-theme',t)}catch{}};
 document.addEventListener('click',event=>{
  if(event.target.closest('[data-learning-profile]'))openOnboarding({onDone:()=>void page('home')});
 });
-void page('home');
-if(!learningProfile())openOnboarding({initial:true,onDone:()=>void page('home')});
+const directDemo=new URLSearchParams(location.search).get('demo')==='1';
+void page(directDemo?'demo':'home');
+if(!directDemo&&!learningProfile())openOnboarding({initial:true,onDone:()=>void page('home')});
 void catalogRequest.then(()=>{if(currentPage==='home')void page('home')}).catch(()=>{});
