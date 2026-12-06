@@ -20,8 +20,8 @@ const geminiKey=process.env.GEMINI_API_KEY||process.env.GOOGLE_API_KEY;
 const aiKey=process.env.EXAM_AI_KEY||geminiKey;
 const aiBase=process.env.EXAM_AI_API_BASE||(geminiKey?'https://generativelanguage.googleapis.com/v1beta/openai/':null);
 const aiModel=process.env.EXAM_AI_MODEL||(geminiKey?'gemini-3.5-flash':null);
-let selectedGemini;
-async function provider(path, body, conversational = false) {
+let selectedGemini, fallbackGemini;
+async function provider(path, body, conversational = false, retry = false) {
   if(geminiKey&&!process.env.EXAM_AI_API_BASE&&path==='chat/completions'){
     const headers={'x-goog-api-key':geminiKey,'Content-Type':'application/json'};
     const base='https://generativelanguage.googleapis.com/v1beta/';
@@ -31,6 +31,7 @@ async function provider(path, body, conversational = false) {
       const models=(await res.json()).models||[];
       const available=models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')&&/gemini/i.test(m.name)&&!/image|audio|live|tts|embedding|robotics/i.test(m.name)).sort((a,b)=>Number(/flash/i.test(b.name))-Number(/flash/i.test(a.name)));
       selectedGemini=available.find(m=>m.name==='models/'+aiModel)?.name||available.find(m=>/gemini-3\.5-flash/i.test(m.name))?.name||available.find(m=>!/preview|experimental|exp-/i.test(m.name))?.name||available[0]?.name;
+      fallbackGemini=available.find(m=>m.name!==selectedGemini&&/flash-lite/i.test(m.name)&&!/preview|experimental|exp-/i.test(m.name))?.name;
       if(!selectedGemini)throw Object.assign(Error('No model'),{providerStatus:404,stage:'discovery'});
     }
     const contents=conversational
@@ -41,7 +42,8 @@ async function provider(path, body, conversational = false) {
       contents,
       ...(conversational?{systemInstruction:{parts:[{text:body.messages[0].content}]}}:{})
     };
-    const res=await fetch(base+selectedGemini+':generateContent',{method:'POST',headers,signal:AbortSignal.timeout(35000),body:JSON.stringify(payload)});
+    const model=retry&&fallbackGemini?fallbackGemini:selectedGemini;
+    const res=await fetch(base+model+':generateContent',{method:'POST',headers,signal:AbortSignal.timeout(conversational?20000:35000),body:JSON.stringify(payload)});
     if(!res.ok){if(res.status===404)selectedGemini=null;throw Object.assign(Error('Gemini failed'),{providerStatus:res.status,stage:'generation'});}
     const result=await res.json();
     const candidate=result.candidates?.[0];
@@ -167,8 +169,17 @@ module.exports.ziyoChat = async function ziyoChat(req,session,send) {
       ...input.history.flatMap(turn=>[{role:'user',content:turn.question},{role:'assistant',content:turn.reply}]),
       {role:'user',content:input.message.trim()}
     ];
-    for(const maxTokens of [4096,6144]){
-      const result=await provider('chat/completions',{model:aiModel,max_tokens:maxTokens,messages},true);
+    for(const [attempt,maxTokens] of [1800,2800].entries()){
+      let result;
+      try {
+        result=await provider('chat/completions',{model:aiModel,max_tokens:maxTokens,messages},true,attempt>0);
+      }catch(error){
+        if(attempt===0&&(error.name==='TimeoutError'||[429,503,504].includes(error.providerStatus))){
+          console.warn('Ziyo is retrying a slow or unavailable model',{name:error.name,status:error.providerStatus});
+          continue;
+        }
+        throw error;
+      }
       const choice=result.choices?.[0];
       const reply=choice?.message?.content?.trim();
       if(choice?.finish_reason==='length'||reply?.length>1600){
