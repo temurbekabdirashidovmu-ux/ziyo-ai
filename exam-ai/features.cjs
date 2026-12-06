@@ -40,17 +40,19 @@ async function provider(path, body, conversational = false, retry = false) {
     const contents=conversational
       ?body.messages.slice(1).map(message=>({role:message.role==='assistant'?'model':'user',parts:[{text:message.content}]}))
       :[{role:'user',parts:[{text:body.messages[1].content},...(body.audio?[{inlineData:{mimeType:body.audio.mime,data:body.audio.data}}]:[])]}];
+    const model=retry&&fallbackGemini?fallbackGemini:selectedGemini;
+    const fastThinking=/^models\/gemini-3(?:\.\d+)?-flash(?:$|-preview)/.test(model)
+      ? {thinkingConfig:{thinkingLevel:'LOW'}} : {};
     const payload={
       generationConfig:{
         temperature:0.2,
         ...(conversational?{maxOutputTokens:body.max_tokens}:{
-          responseMimeType:'application/json',responseSchema:evaluationSchema,maxOutputTokens:1800
+          responseMimeType:'application/json',responseSchema:evaluationSchema,maxOutputTokens:3500,...fastThinking
         })
       },
       contents,
       systemInstruction:{parts:[{text:body.messages[0].content}]}
     };
-    const model=retry&&fallbackGemini?fallbackGemini:selectedGemini;
     const res=await fetch(base+model+':generateContent',{method:'POST',headers,signal:AbortSignal.timeout(conversational?20000:35000),body:JSON.stringify(payload)});
     if(!res.ok){if(res.status===404)selectedGemini=null;throw Object.assign(Error('Gemini failed'),{providerStatus:res.status,stage:'generation'});}
     const result=await res.json();
