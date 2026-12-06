@@ -1,3 +1,4 @@
+import {practiceDay,readWeeklyPlans,writeWeeklyPlans,weeklySession,completeWeeklySession} from './weekly-practice.js';
 import {freePacks,dailyQuestions} from './free-practice.js';
 import {nextReview,recordReview,reviewCount,practiceSeconds} from './learning-review.js';
 import {learningProfile,learningRecommendation,openOnboarding} from './onboarding.js';
@@ -57,6 +58,10 @@ if(['quiz','skills','admin','review'].includes(p)){
  }
 }
 const {languages}=catalog;
+if(p==='weekly'){
+ showWeekly(recommendation?.packId);
+ return;
+}
 if(p==='demo'){
  const pack=freePacks.find(pack=>pack.packId===recommendation?.packId);
  if(pack)startQuiz(pack);
@@ -93,6 +98,7 @@ app.innerHTML=`<section class="hero practice-hero">
 <section class="home-packs" aria-label="Bepul yo‘nalishlar">
  <h2>Yo‘nalishingizni tanlang</h2>
  <div>${freePacks.map(pack=>`<a href="${packPath(pack.packId)}">${esc(pack.title)} <span aria-hidden="true">↗</span></a>`).join('')}</div>
+ <p><a href="/?plan=1" class="weekly-entry" data-weekly-pack="">7 kunlik mashq rejasi <span aria-hidden="true">↗</span></a></p>
 </section>`
 +helperMarkup()+'<div class="learning-board">'
 +(recommendation?'<section class="my-learning-plan"><p class="coach-label">BUGUNGI REJA</p><h2>'+esc(recommendation.label)+'</h2><p>'+Math.floor(seconds/60)+' / '+target+' daqiqa test va takrorlash</p><progress max="'+target*60+'" value="'+Math.min(seconds,target*60)+'" aria-label="Kunlik mashq vaqti"></progress><div class="actions"><button id="learning-start" type="button">Mashqni boshlash</button><button class="secondary" data-learning-profile>Rejani tahrirlash</button></div></section>':'<section class="my-learning-plan"><h2>Mashq rejang</h2><p>Yo‘nalishingni va kunlik vaqtingni tanla.</p><button class="secondary" data-learning-profile>Mashq rejasini tuzish</button></section>')
@@ -407,6 +413,54 @@ function showDemoPacks(){
  app.querySelector('h1').focus({preventScroll:true});
  jumpToApp();
 }
+const weeklyPath=packId=>'/?plan='+encodeURIComponent(packId||'1');
+
+function showWeekly(packId){
+ const pack=freePacks.find(item=>item.packId===packId);
+ const plans=readWeeklyPlans();
+ if(!pack){
+  app.innerHTML=`<section class="demo-library">
+   <h1 tabindex="-1">7 kunlik mashq rejasi</h1>
+   <p>Fanni tanlang. Har kuni qisqa mashq ishlang va izohlar yordamida xatolaringizni takrorlang.</p>
+   <div class="demo-library-grid">${freePacks.map(item=>`<a class="demo-pack" href="${weeklyPath(item.packId)}" data-weekly-pack="${item.packId}"><strong>${esc(item.title)}</strong><span>${plans[item.packId]?`${plans[item.packId].days.length}/7 kun bajarildi`:esc(item.description)}</span><i aria-hidden="true">↗</i></a>`).join('')}</div>
+  </section>`;
+ }else{
+  const plan=plans[packId];
+  const done=plan?.days.length||0;
+  const complete=done===7;
+  const waiting=Boolean(done&&plan.days.at(-1).date>=practiceDay());
+  const buttonText=plan?`${done+1}-kun mashqini boshlash`:'Rejani boshlash';
+  app.innerHTML=`<section class="demo-library weekly-board">
+   <p class="coach-label">7 KUNLIK MASHQ REJASI</p>
+   <h1 tabindex="-1">${esc(pack.title)}</h1>
+   <p>${complete?'Barcha mashq kunlari bajarildi.':waiting?'Bugungi mashq bajarildi. Keyingi mashq Toshkent vaqti bilan ertaga ochiladi.':'Bugungi savollarni yeching. Xato qilgan savollaringiz keyingi mashqlarda yana chiqadi.'}</p>
+   <progress max="7" value="${done}" aria-label="Bajarilgan mashq kunlari"></progress>
+   <ol class="weekly-days">${Array.from({length:7},(_,index)=>{
+    const result=plan?.days[index];
+    return `<li><strong>${index+1}-kun</strong><span>${result?`${result.score}/${result.total} to‘g‘ri`:index===done&&!waiting?'Navbatdagi':'Kutilmoqda'}</span></li>`;
+   }).join('')}</ol>
+   <div class="actions">
+    ${!complete&&!waiting?`<button type="button" id="weekly-start">${buttonText}</button>`:''}
+    <a class="weekly-entry" href="${weeklyPath()}" data-weekly-pack="">Boshqa fanni tanlash</a>
+   </div>
+   <p class="weekly-note">Reja shu brauzerda saqlanadi.</p><p role="status" id="weekly-storage-status"></p>
+  </section>`;
+  const start=$('#weekly-start');
+  if(start)start.onclick=()=>{
+   const current=readWeeklyPlans();
+   const active=current[packId]||{days:[],missed:[]};
+   if(active.days.length===7||active.days.at(-1)?.date>=practiceDay()){showWeekly(packId);return;}
+   if(!current[packId]&&!writeWeeklyPlans({...current,[packId]:active})){
+    $('#weekly-storage-status').textContent='Rejani saqlash uchun brauzerda sayt xotirasiga ruxsat bering.';
+    return;
+   }
+   startQuiz(weeklySession(pack,dailyQuestions.find(question=>question.packId===packId),active));
+  };
+ }
+ enter();
+ app.querySelector('h1').focus({preventScroll:true});
+ jumpToApp();
+}
 function startQuiz(session){
  const started=Date.now();
  quiz={...session,id:crypto.randomUUID(),i:0,answers:{},checked:{},struggled:{},started,end:started+(session.variant?.audio?5:session.qs.length)*60000};
@@ -420,8 +474,9 @@ app.innerHTML='<section'+(quiz.demo?' class="demo-quiz"':'')+'><div class="qtop"
 if(quiz.demo){
  const changePack=document.createElement('button');
  changePack.className='secondary demo-back';
- changePack.textContent='Bepul testlar';
- changePack.dataset.page='demo';
+ changePack.textContent=quiz.weeklyDay?'7 kunlik reja':'Bepul testlar';
+ changePack.dataset.page=quiz.weeklyDay?'weekly':'demo';
+ if(quiz.weeklyDay)changePack.dataset.packId=quiz.packId;
  app.querySelector('.demo-quiz').prepend(changePack);
 }
 if(variant?.audio){
@@ -483,6 +538,15 @@ function jumpToApp(){
 }
 function showDemoResult(q,score){
  const total=q.qs.length;
+ let weeklyMessage='';
+ if(q.weeklyDay){
+  const plans=readWeeklyPlans();
+  const active=plans[q.packId];
+  const updated=active&&completeWeeklySession(active,q,score,practiceDay());
+  weeklyMessage=updated
+   ? writeWeeklyPlans({...plans,[q.packId]:updated})?`${q.weeklyDay}-kun saqlandi.`:'Natijani brauzerda saqlab bo‘lmadi.'
+   : 'Bugungi mashq avval saqlangan yoki reja boshqa oynada yangilangan.';
+ }
  const missed=q.qs.filter((question,index)=>q.answers[index]!==question.a);
  const topics=[...new Set(missed.map(question=>question.topic))];
  const report=q.qs.map((question,index)=>{
@@ -501,9 +565,13 @@ function showDemoResult(q,score){
    <div class="demo-score"><strong>${score}<span>/${total}</span></strong><span>to‘g‘ri javob</span></div>
   </div>
   ${helperMarkup()}
+  ${weeklyMessage?`<p role="status">${esc(weeklyMessage)}</p>`:''}
   ${topics.length?`<div class="demo-topics"><h2>Takrorlash uchun mavzular</h2><ul>${topics.map(topic=>`<li>${esc(topic)}</li>`).join('')}</ul></div>`:''}
   <div class="actions">${missed.length?'<button type="button" id="demo-retry">Xatolarni qayta ishlash</button>':''}<button class="secondary" data-page="demo">Boshqa testni tanlash</button><button class="secondary" data-demo-offer hidden>Tariflarni solishtirish</button></div>
-  ${q.retry?'':`<div class="practice-share">
+  ${!q.retry?`<div class="weekly-prompt">
+    <a class="weekly-entry" href="${weeklyPath(q.packId)}" data-weekly-pack="${q.packId}">${q.weeklyDay?'7 kunlik rejaga qaytish':'Shu fan bo‘yicha 7 kunlik reja'} <span aria-hidden="true">↗</span></a>
+  </div>`:''}
+  ${q.retry||q.weeklyDay?'':`<div class="practice-share">
    <button class="secondary" type="button" id="share-demo">Test havolasini ulashish</button>
    <p id="share-status" role="status" hidden></p>
    <input id="share-link" type="url" aria-label="Test havolasi" value="${esc(new URL(packPath(q.packId),location.origin).href)}" readonly hidden>
@@ -523,13 +591,13 @@ function showDemoResult(q,score){
   const pack=freePacks.find(pack=>pack.packId===q.packId);
   $('#demo-retry').onclick=()=>startQuiz({...pack,retry:true,qs:missed});
  }
- if(!q.retry)$('#share-demo').onclick=()=>void shareDemo(q.title);
+ if(!q.retry&&!q.weeklyDay)$('#share-demo').onclick=()=>void shareDemo(q.title);
  helperReact(app,score===total?'celebrate':'happy',score===total?'Barakalla, barcha javoblaring to‘g‘ri!':'Har bir izohda javobni qanday topish ko‘rsatilgan.');
  const offer=$('#demo-offer');
  const offerShortcut=app.querySelector('[data-demo-offer]');
  offerShortcut.onclick=()=>offer.querySelector('button').focus();
  void accountRequest.then(user=>{
-  if(q.retry||user?.unlimited||Date.parse(user?.premiumUntil)>Date.now())return;
+  if(q.retry||q.weeklyDay||user?.unlimited||Date.parse(user?.premiumUntil)>Date.now())return;
   offer.hidden=false;
   offerShortcut.hidden=false;
  });
@@ -580,11 +648,25 @@ void call('/api/results',{id:q.id,bank:q.bank,batch:q.batch,answers:q.answers})
 .then(()=>{status.textContent='Natija Google hisobingga saqlandi. ';const certificate=document.createElement('a');certificate.href='/certificate?attempt='+encodeURIComponent(q.id);certificate.textContent='Sertifikatni ochish';status.append(certificate)})
 .catch(error=>{status.textContent='Hisobga saqlanmadi. '+error.message})}
 document.addEventListener('click',event=>{
+ const weeklyLink=event.target.closest('[data-weekly-pack]');
+ if(weeklyLink&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
+  event.preventDefault();
+  const packId=weeklyLink.dataset.weeklyPack;
+  history.replaceState(null,'',weeklyPath(packId));
+  void page('weekly',{packId});
+  return;
+ }
  const button=event.target.closest('[data-page]');
  if(!button)return;
  const destination=button.dataset.page;
+ if(destination==='weekly'){
+  history.replaceState(null,'',weeklyPath(button.dataset.packId));
+  void page('weekly',{packId:button.dataset.packId});
+  return;
+ }
  if(destination==='home'||destination==='demo'){
   const url=new URL(location.href);
+  url.searchParams.delete('plan');
   if(destination==='home')url.searchParams.delete('demo');
   else url.searchParams.set('demo','1');
   if(url.href!==location.href)history.replaceState(null,'',url);
@@ -597,6 +679,7 @@ $('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r
 document.addEventListener('click',event=>{
  if(event.target.closest('[data-learning-profile]'))openOnboarding({onDone:()=>void page('home')});
 });
-const demoParam=new URLSearchParams(location.search).get('demo');
-void page(demoParam?'demo':'home',demoParam?{packId:demoParam}:null);
+const params=new URLSearchParams(location.search);
+const demoParam=params.get('demo'),planParam=params.get('plan');
+void page(planParam?'weekly':demoParam?'demo':'home', {packId:planParam||demoParam});
 void catalogRequest.then(renderHomeCatalog).catch(()=>{});
