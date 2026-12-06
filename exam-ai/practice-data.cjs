@@ -22,6 +22,11 @@ for(const [bank,packs] of Object.entries({...require('./science-practice.cjs'),.
   banks[bank]=[{title:'Asosiy savollar',questions:banks[bank]},...packs];
 }
 
+for(const [bank,packs] of Object.entries(require('./remaining-practice.cjs'))){
+  const original=banks[bank];
+  banks[bank]=[...(original[0]?.questions?original:[{title:'Asosiy savollar',questions:original}]),...packs];
+}
+
 function packageCount(entries) {
   return entries[0]?.questions ? entries.length : Math.ceil(entries.length/20);
 }
@@ -45,9 +50,9 @@ function banksFor(plan) {
   }));
 }
 
-const audioAccess=Object.values(banks).flatMap(entries=>entries.filter(entry=>entry.audio).map((entry,index)=>({
+const audioAccess=Object.values(banks).flatMap(entries=>entries.flatMap((entry,index)=>entry.audio?[{
   path:entry.audio,go:index<availableCount(entries,'go')
-})));
+}]:[]));
 function canPlayAudio(path,plan) {
   return audioAccess.some(entry=>entry.path===path&&(plan==='premium'||(plan==='go'&&entry.go)));
 }

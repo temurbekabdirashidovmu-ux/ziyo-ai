@@ -15,10 +15,10 @@ const practiceBanks = Object.fromEntries(['go','premium'].map(plan=>[plan,JSON.s
 const photos = new Map(uiFs.readdirSync(uiPath.join(__dirname,'photos')).filter(name=>/^\d+\.webp$/.test(name)).map(name=>[
   '/photos/'+name,uiFs.readFileSync(uiPath.join(__dirname,'photos',name))
 ]));
-const audioFiles = new Map([1, 2, 3].map(index => [
-  '/audio/listening-' + index + '.mp3',
-  uiFs.readFileSync(uiPath.join(__dirname, 'audio', 'listening-' + index + '.mp3'))
-]));
+const audioDirectory=uiPath.join(__dirname,'audio');
+const audioFiles = new Map(uiFs.readdirSync(audioDirectory)
+  .filter(name=>/^listening-\d+\.mp3$/.test(name))
+  .map(name=>['/audio/'+name,uiFs.readFileSync(uiPath.join(audioDirectory,name))]));
 const androidCertificate=(process.env.EXAM_ANDROID_CERT_SHA256||'').trim().toUpperCase();
 const androidAssociation=/^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(androidCertificate)?[{
   relation:['delegate_permission/common.handle_all_urls'],

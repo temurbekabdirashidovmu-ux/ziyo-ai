@@ -1,0 +1,6 @@
+ticket|Fahrkarte|billete|billet|车票|تذكرة|टिकट|билет|bilet|chipta
+deadline|Abgabefrist|fecha límite|date limite|截止日期|موعد نهائي|अंतिम तिथि|крайний срок|son tarih|oxirgi muddat
+warning|Warnung|advertencia|avertissement|警告|تحذير|चेतावनी|предупреждение|uyarı|ogohlantirish
+budget|Budget|presupuesto|budget|预算|ميزانية|बजट|бюджет|bütçe|budjet
+refund|Rückerstattung|reembolso|remboursement|退款|استرداد|धनवापसी|возврат денег|para iadesi|pulni qaytarish
+map|Karte|mapa|carte|地图|خريطة|नक्शा|карта|harita|xarita
