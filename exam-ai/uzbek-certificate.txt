@@ -42,3 +42,107 @@ Matn: «Nozima ikki haftadan beri niholini sug‘orardi. Bugun u birinchi yaproq
 «Ufq» trilogiyasi muallifi kim?|Said Ahmad|Pirimqul Qodirov|Odil Yoqubov|Hamid Olimjon|Ufq trilogiyasini Said Ahmad yozgan.
 Chin do‘st qiyinchilikda bilinadi degan fikr matnning qaysi unsuriga yaqin?|asosiy g‘oya|voqealar sodir bo‘lgan joy|qahramon ismi|muallif taxallusi|Bu gap matn orqali ilgari suriladigan fikrni ifodalaydi.
 She’r misralari yakunida qofiyadan keyin aynan takrorlangan so‘z yoki birikma nima deyiladi?|radif|turoq|band|vazn|Radif qofiyadan keyin o‘zgarmas holda takrorlanadi.
+# Tutuq belgisi
+Qaysi so‘z to‘g‘ri yozilgan?|e’tibor|et’tibor|e’tibbor|etibor|Tutuq e harfidan keyin yoziladi.
+Qaysi so‘z to‘g‘ri yozilgan?|san’at|sa’nat|sanat|san’a’t|Tutuq n dan keyin yoziladi.
+Qaysi so‘zda tutuq belgisi qo‘llanadi?|ma’no|mehnat|mahorat|mashq|Ma’no so‘zida tutuq a dan keyin keladi.
+# Qo‘shib va ajratib yozish
+Qaysi shakl to‘g‘ri?|bir oz|biroz|bir-oz|bir’oz|Bir oz ajratib yoziladi.
+Qaysi shakl to‘g‘ri?|hech kim|hechkim|hech-kim|hech’kim|Hech va kim ajratib yoziladi.
+Qaysi so‘z qo‘shib yoziladi?|oshqozon|har kuni|hech narsa|bir zum|Oshqozon bir butun qo‘shma ot.
+# Chiziqcha
+Qaysi shakl to‘g‘ri?|asta-sekin|astasekin|asta sekin|asta’sekin|Juft ravish chiziqcha bilan yoziladi.
+Qaysi shakl to‘g‘ri?|qip-qizil|qipqizil|qip qizil|qip’qizil|Bu kuchaytirma shakl chiziqcha bilan yoziladi.
+Qaysi shakl to‘g‘ri?|dam-badam|dam badam|dambadam|dam’badam|Dam-badam chiziqcha bilan yoziladi.
+# So‘z juftliklari
+Qaysi juftlik ma’nodosh?|ayb — nuqson|qattiq — yumshoq|oq — qora|yoz — qish|Ayb va nuqson ayrim o‘rinlarda kamchilik ma’nosini beradi.
+Qaysi juftlik zid ma’noli?|yutuq — mag‘lubiyat|yordam — ko‘mak|jasur — botir|chiroyli — ko‘rkam|Yutuq va mag‘lubiyat qarama-qarshi natijalarni bildiradi.
+Qaysi juftlik shakldosh?|yoz (fasl) — yoz (buyruq)|oq — qora|oqil — dono|oy — quyosh|Yoz shakli ikki boshqa ma’noda ishlatilgan.
+# Iboralar ma’nosi
+«Og‘zi qulog‘ida» iborasi nimani bildiradi?|juda xursand|juda charchagan|tez gapiradigan|qattiq qo‘rqqan|Ibora kuchli quvonchni bildiradi.
+«Tarvuzi qo‘ltig‘idan tushdi» iborasining ma’nosi qaysi?|umidi puchga chiqdi|sayohatga chiqdi|meva sotib oldi|qattiq kuldi|Kutilgan natijaga erishilmagani ifodalanadi.
+«Yeng shimarib kirishdi» nimani bildiradi?|ishga astoydil kirishdi|ishdan voz kechdi|yo‘lga chiqdi|ovozini pasaytirdi|Ibora ishni faol boshlashni bildiradi.
+# Leksik ma’no
+Qaysi gapda «kumush» ko‘chma ma’noda?|Osmonda kumush oy suzdi.|U kumush uzuk taqdi.|Usta kumushni eritdi.|Do‘konda kumush sotiladi.|Oy rangining kumushga o‘xshashligi nazarda tutilgan.
+Qaysi gapda «og‘ir» ko‘chma ma’noda?|U og‘ir xabar eshitdi.|Qop juda og‘ir ekan.|Tosh ancha og‘ir edi.|Bu sandiq og‘ir.|Xabarning ruhiy ta’siri nazarda tutilgan.
+Qaysi gapda «sovuq» o‘z ma’nosida?|Sovuq suv ichdim.|U sovuq qaradi.|Ular orasida sovuq munosabat bor.|Meni sovuq kutib olishdi.|Suvning harorati ifodalangan.
+# So‘z yasalishi
+Qaysi ot yasama?|guldon|gul|tog‘|yil|Gul asosiga -don qo‘shilib buyum nomi yasalgan.
+Qaysi sifat yasama?|kuchli|oq|yangi|tor|Kuch otiga -li qo‘shilib sifat yasalgan.
+Qaysi fe’l yasama?|tozalamoq|kelmoq|bormoq|olmoq|Toza asosiga -la qo‘shilib fe’l yasalgan.
+# Egalik shakllari
+«Daftaringiz» shakli qaysi egalikni bildiradi?|II shaxs ko‘plik yoki hurmat|I shaxs birlik|III shaxs birlik|I shaxs ko‘plik|-ingiz sizga tegishlilikni bildiradi.
+«Xonamiz» so‘zidagi egalik qo‘shimchasi qaysi?|-miz|-na|-am|-xona|Xona asosiga -miz qo‘shilgan.
+Qaysi so‘z III shaxs egalik shaklida?|kitobi|kitobim|kitobing|kitobimiz|Kitob asosidagi -i III shaxs egalikni bildiradi.
+# Kelishik shakllari
+«Daraxtning bargi» birikmasida birinchi ot qaysi kelishikda?|qaratqich|tushum|jo‘nalish|chiqish|-ning qaratqich kelishigini bildiradi.
+«Maktabga bordi» birikmasida ot qaysi kelishikda?|jo‘nalish|chiqish|qaratqich|bosh|-ga harakat yo‘nalishini bildiradi.
+«Hovlida kutdi» birikmasida ot qaysi kelishikda?|o‘rin-payt|tushum|jo‘nalish|chiqish|-da bu gapda harakat joyini bildiradi.
+# Sifat darajalari
+Qaysi birikmada ozaytirma daraja bor?|ko‘kish mato|juda ko‘k mato|ko‘k mato|ko‘kroq mato|Ko‘kish ko‘k rangning to‘liq emasligini bildiradi.
+Qaysi birikmada orttirma daraja bor?|eng keng yo‘l|kengroq yo‘l|keng yo‘l|uzun yo‘l|Eng belgining yuqori darajasini bildiradi.
+Qaysi sifat oddiy darajada?|shirin|shirinroq|juda shirin|eng shirin|Belgining darajasi maxsus vosita bilan o‘zgartirilmagan.
+# Son turlari
+«Yigirmata daftar»dagi son qaysi turda?|dona|tartib|taqsim|chama|-ta sanoq sonini dona songa aylantirgan.
+«Uchtadan olma»dagi son qaysi turda?|taqsim|dona|jamlovchi|tartib|-tadan taqsimni bildiradi.
+«Beshinchi sahifa»dagi son qaysi turda?|tartib|dona|taqsim|jamlovchi|-inchi ketma-ketlikdagi o‘rinni bildiradi.
+# Olmoshlar
+«Hech kim javob bermadi» gapida olmosh qaysi turga kiradi?|bo‘lishsizlik|kishilik|ko‘rsatish|gumon|Hech kim shaxsning yo‘qligini bildiradi.
+«Shu kitobni ol» gapida «shu» qaysi olmosh?|ko‘rsatish|gumon|o‘zlik|so‘roq|Shu narsa yoki belgiga ishora qiladi.
+«O‘zim boraman» gapidagi olmosh qaysi?|o‘zlik|ko‘rsatish|bo‘lishsizlik|gumon|O‘z asosidagi olmosh harakat egasini ta’kidlaydi.
+# Ravishlar
+«U ataylab sekin yurdi» gapida harakatning bajarilish tarzini bildiruvchi so‘z qaysi?|sekin|ataylab|u|yurdi|Sekin yurishning qay tarzda kechganini bildiradi.
+«U ertaga keladi» gapida ravish qaysi?|ertaga|u|keladi|gapida|Ertaga harakat paytini bildiradi.
+Qaysi birikmada miqdor-daraja ravishi bor?|ancha kutdi|kecha keldi|asta yurdi|oldinda turdi|Ancha kutish miqdori yoki davomiyligini ifodalaydi.
+# Fe’l nisbatlari
+«Bola yuvindi» gapidagi fe’l qaysi nisbatda?|o‘zlik|majhul|orttirma|birgalik|Harakatni bajaruvchi uni o‘ziga qaratgan.
+«Xat yozildi» gapidagi kesim qaysi nisbatda?|majhul|birgalik|o‘zlik|orttirma|Harakatni kim bajargani ko‘rsatilmagan.
+«U bolani kuldirdi» gapidagi kesim qaysi nisbatda?|orttirma|majhul|o‘zlik|birgalik|Kesim boshqa shaxsni kulishga sababchi bo‘lishni bildiradi.
+# Fe’lning vazifa shakllari
+«O‘qigan bola javob berdi» gapida «o‘qigan» qanday shakl?|sifatdosh|ravishdosh|harakat nomi|buyruq mayli|O‘qigan belgini harakat orqali ifodalaydi.
+«U kulib gapirdi» gapida «kulib» qanday shakl?|ravishdosh|harakat nomi|sifatdosh|shart mayli|Kulib asosiy fe’lning bajarilish tarzini bildiradi.
+«Yozish foydali» gapida «yozish» qanday shakl?|harakat nomi|sifatdosh|ravishdosh|buyruq mayli|-ish harakatning nomini yasagan.
+# Gap bo‘laklari
+«Murod ukasiga kitob berdi» gapida vositali to‘ldiruvchi qaysi?|ukasiga|Murod|kitob|berdi|Ukasiga kimga savoliga javob beradi.
+«Bolalar maydonda o‘ynadi» gapida o‘rin holi qaysi?|maydonda|bolalar|o‘ynadi|gapida|Maydonda harakatning joyini bildiradi.
+«Zilolaning daftari yo‘qoldi» gapida qaratqich aniqlovchi qaysi?|Zilolaning|daftari|yo‘qoldi|daftari yo‘qoldi|Zilolaning daftarning kimga tegishli ekanini bildiradi.
+# Sodda gap
+Qaysi gap yig‘iq sodda gap?|Qor yog‘di.|Bugun qor yog‘di.|Oppoq qor yog‘di.|Qor kechgacha yog‘di.|Gap faqat ega va kesimdan iborat.
+Qaysi gap yoyiq sodda gap?|Bugun yomg‘ir yog‘di.|Qor yog‘di.|Bahor keldi.|Tong otdi.|Bugun ikkinchi darajali gap bo‘lagi.
+Qaysi gap so‘roq gap?|Sen qachon kelasan?|Kitobni oching.|U bugun keldi.|Qanday go‘zal manzara!|Gap harakatning vaqtini so‘raydi.
+# Qo‘shma gap
+«U charchadi, lekin ishni tugatdi» gapida «lekin» nima bildiradi?|zidlik|sabab|maqsad|shart|Lekin oldingi va keyingi fikr o‘rtasida qarama-qarshilik yaratadi.
+«U shoshildi, chunki dars boshlangan edi» gapida ergash qism nimani bildiradi?|sabab|shart|maqsad|qiyos|Dars boshlanganligi shoshilishning sababi.
+Qaysi gapda ayiruv munosabati bor?|Yo sen borasan, yo men boraman.|U keldi va dars boshlandi.|Qor yog‘di, ammo sovuq bo‘lmadi.|U ketdi, chunki vaqt oz edi.|Takrorlangan yo muqobil holatlarni bildiradi.
+# Tinish belgilari
+Qaysi gapda murojaat vergul bilan to‘g‘ri ajratilgan?|Aziz do‘stim, xatingni oldim.|Aziz, do‘stim xatingni oldim.|Aziz do‘stim xatingni, oldim.|Aziz do‘stim xatingni oldim.|Aziz do‘stim bir butun undalma.
+Qaysi gapda uyushiq bo‘laklar to‘g‘ri ajratilgan?|Olma, nok va uzum oldik.|Olma nok va, uzum oldik.|Olma, nok, va uzum oldik.|Olma nok va uzum, oldik.|Yakka va bog‘lovchisidan oldin bu yerda vergul qo‘yilmaydi.
+Qaysi gapda kirish so‘z to‘g‘ri ajratilgan?|Albatta, biz yordam beramiz.|Albatta biz, yordam beramiz.|Albatta biz yordam, beramiz.|Albatta biz yordam beramiz.|Albatta kirish so‘zi vergul bilan ajratilgan.
+# Nutq uslublari
+Qaysi jumla rasmiy uslubga mos?|Arizamni ko‘rib chiqishingizni so‘rayman.|Ertaga birga boramizmi?|Dalalar zumradga burkandi.|Qani, bir piyola choy ichaylik.|Ariza uchun qoliplashgan rasmiy ifoda ishlatilgan.
+Qaysi jumla ilmiy uslubga mos?|Fotosintezda yorug‘lik energiyasi kimyoviy energiyaga aylanadi.|Zumrad dalalar uyg‘ondi.|Yuring, salom beramiz.|Ariza yozishingizni so‘raymiz.|Ilmiy jarayon terminlar bilan bayon qilingan.
+Qaysi jumla badiiy tasvirga misol?|Kuz dala uzra oltin gilam yoydi.|Kuzda havo harorati pasayadi.|Ariza ikki nusxada topshiriladi.|Bugun soat uchda kel.|Oltin gilam ko‘chma tasvir sifatida ishlatilgan.
+# Matndan xulosa
+«Yo‘l ta’mirlanayotgani uchun avtobus boshqa ko‘chadan yurdi». Yo‘nalish nega o‘zgardi?|yo‘l ta’miri sababli|haydovchi kechikgani uchun|avtobus buzilgani uchun|bekat ko‘chgani uchun|Sabab birinchi bo‘lakda aniq aytilgan.
+«Yomg‘ir tingach, bog‘bon nihollarni ko‘zdan kechirdi. Barglari shikastlanmagan edi». Qaysi fikr matnga mos?|Nihollarning barglari shikastlanmagan.|Yomg‘ir yog‘magan.|Bog‘bon nihollarni kesdi.|Barcha nihollar qurigan.|Ikkinchi gap barglar holatini aytadi.
+«Zebo kutubxonaga kitob olishga bordi. Kerakli kitob boshqa o‘quvchida ekan, u navbatga yozildi». Zebo nima uchun navbatga yozildi?|Kerakli kitob boshqada edi.|Kutubxona yopiq edi.|Kitobni qaytardi.|Boshqa kutubxonaga o‘tmoqchi edi.|Sabab ikkinchi gapda ko‘rsatilgan.
+# Matn tuzilishi
+Xatboshining vazifasi nima?|Bir fikriy bo‘lakni ajratish.|Matn muallifini aniqlash.|Barcha fikrlarni takrorlash.|Faqat matn nomini ko‘rsatish.|Xatboshi matnning mazmuniy qismlarini ajratadi.
+«Avval yer yumshatildi. Keyin urug‘ sepildi». Gaplar qanday tartibda berilgan?|vaqt ketma-ketligida|qarama-qarshi fikrlar sifatida|savol-javob shaklida|tasodifiy tartibda|Avval va keyin harakatlar tartibini ko‘rsatadi.
+Qaysi so‘z xulosaga o‘tishni bildirishi mumkin?|demak|birdan|kecha|yuqorida|Demak fikrdan chiqarilgan natijani bog‘laydi.
+# Badiiy tasvir
+«Uning qaddi sarvdek tik». Ushbu ifodada qanday vosita bor?|tashbeh|tajnis|radif|tazod|Qad sarv daraxtiga -dek yordamida o‘xshatilgan.
+«Daryo tun bo‘yi shivirlagandek edi». Qaysi belgi insonga xos harakatning ko‘chirilganini anglatadi?|shivirlagandek|tun bo‘yi|daryo|edi|Shivirlash xususiyati daryo ovoziga nisbat berilgan.
+«Yaxshi bilan yomon bir safda turdi». Qaysi vosita uchun asos bor?|tazod|radif|talmeh|tashbeh|Yaxshi va yomon ma’nolari qarama-qarshi.
+# Adabiy janrlar
+Qaysi janr odatda hajman hikoyadan katta va romandan kichik?|qissa|maqol|ruboi|topishmoq|Qissa epik turning o‘rta hajmli janri hisoblanadi.
+Sahna uchun yozilgan, dialogga tayangan asar qaysi turga mansub?|dramatik|lirik|publitsistik|ilmiy|Dramatik asar sahnada ijro etishga mo‘ljallanadi.
+Ruboi odatda nechta misradan iborat?|to‘rtta|ikkita|oltita|sakkizta|Ruboi to‘rt misrali she’riy janr.
+# Muallif va asar
+«Sariq devni minib» asari muallifi kim?|Xudoyberdi To‘xtaboyev|G‘afur G‘ulom|Said Ahmad|Odil Yoqubov|Asar Xudoyberdi To‘xtaboyev qalamiga mansub.
+«Ikki eshik orasi» muallifi kim?|O‘tkir Hoshimov|Abdulla Qahhor|Oybek|Cho‘lpon|Romanni O‘tkir Hoshimov yozgan.
+«Ulug‘bek xazinasi» muallifi kim?|Odil Yoqubov|Pirimqul Qodirov|Abdulla Qodiriy|Said Ahmad|Tarixiy roman Odil Yoqubov qalamiga mansub.
+# She’riy tushunchalar
+She’rning bir qatori nima deyiladi?|misra|bayt|band|radif|Har bir qator misra deyiladi.
+G‘azalda ikki misradan tashkil topgan birlik nima?|bayt|radif|qofiya|turoq|Bayt ikki misradan tuziladi.
+She’r misralari oxiridagi ohangdosh tovushlar uyg‘unligi nima?|qofiya|syujet|kompozitsiya|sarlavha|Qofiya misralar oxiridagi ohangdoshlikdir.
