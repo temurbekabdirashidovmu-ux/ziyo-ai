@@ -59,7 +59,16 @@ if(['quiz','skills','admin','review'].includes(p)){
 }
 const {languages}=catalog;
 if(p==='weekly'){
- showWeekly(recommendation?.packId);
+ app.innerHTML='<section><p role="status">Mashq rejasi yuklanmoqda…</p></section>';
+ const user=await accountRequest;
+ if(version!==pageVersion)return;
+ try{
+  const plans=user?.name?(await weeklyRequest()).plans:readWeeklyPlans();
+  if(version===pageVersion)showWeekly(recommendation?.packId,plans,Boolean(user?.name));
+ }catch(error){
+  if(version!==pageVersion)return;
+  app.innerHTML='<section><p role="status">'+esc(error.message)+'</p><button data-page="weekly" data-pack-id="'+esc(recommendation?.packId||'')+'">Qayta urinish</button></section>';
+ }
  return;
 }
 if(p==='demo'){
@@ -415,9 +424,17 @@ function showDemoPacks(){
 }
 const weeklyPath=packId=>'/?plan='+encodeURIComponent(packId||'1');
 
-function showWeekly(packId){
+async function weeklyRequest(data){
+ const response=await fetch('/api/weekly-progress', data?{
+  method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
+ }:undefined);
+ const result=await response.json();
+ if(!response.ok)throw Error(result.error||'Rejani yuklab bo‘lmadi.');
+ return result;
+}
+
+function showWeekly(packId,plans,synced){
  const pack=freePacks.find(item=>item.packId===packId);
- const plans=readWeeklyPlans();
  if(!pack){
   app.innerHTML=`<section class="demo-library">
    <h1 tabindex="-1">7 kunlik mashq rejasi</h1>
@@ -443,18 +460,18 @@ function showWeekly(packId){
     ${!complete&&!waiting?`<button type="button" id="weekly-start">${buttonText}</button>`:''}
     <a class="weekly-entry" href="${weeklyPath()}" data-weekly-pack="">Boshqa fanni tanlash</a>
    </div>
-   <p class="weekly-note">Reja shu brauzerda saqlanadi.</p><p role="status" id="weekly-storage-status"></p>
+   <p class="weekly-note">${synced?'Reja Google hisobingizda saqlanadi. Boshqa qurilmada shu hisob bilan davom eting.':'Reja shu brauzerda saqlanadi. Qurilmalar orasida davom etish uchun mashqni Google hisobiga kirib boshlang.'}</p><p role="status" id="weekly-storage-status"></p>
   </section>`;
   const start=$('#weekly-start');
   if(start)start.onclick=()=>{
-   const current=readWeeklyPlans();
+   const current=synced?plans:readWeeklyPlans();
    const active=current[packId]||{days:[],missed:[]};
-   if(active.days.length===7||active.days.at(-1)?.date>=practiceDay()){showWeekly(packId);return;}
-   if(!current[packId]&&!writeWeeklyPlans({...current,[packId]:active})){
+   if(active.days.length===7||active.days.at(-1)?.date>=practiceDay()){void page('weekly',{packId});return;}
+   if(!synced&&!current[packId]&&!writeWeeklyPlans({...current,[packId]:active})){
     $('#weekly-storage-status').textContent='Rejani saqlash uchun brauzerda sayt xotirasiga ruxsat bering.';
     return;
    }
-   startQuiz(weeklySession(pack,dailyQuestions.find(question=>question.packId===packId),active));
+   startQuiz({...weeklySession(pack,dailyQuestions.find(question=>question.packId===packId),active),weeklySync:synced});
   };
  }
  enter();
@@ -539,7 +556,7 @@ function jumpToApp(){
 function showDemoResult(q,score){
  const total=q.qs.length;
  let weeklyMessage='';
- if(q.weeklyDay){
+ if(q.weeklyDay&&!q.weeklySync){
   const plans=readWeeklyPlans();
   const active=plans[q.packId];
   const updated=active&&completeWeeklySession(active,q,score,practiceDay());
@@ -566,6 +583,7 @@ function showDemoResult(q,score){
   </div>
   ${helperMarkup()}
   ${weeklyMessage?`<p role="status">${esc(weeklyMessage)}</p>`:''}
+  ${q.weeklySync?'<p role="status" id="weekly-save-status"></p><button type="button" class="secondary" id="weekly-retry-save" hidden>Qayta saqlash</button>':''}
   ${topics.length?`<div class="demo-topics"><h2>Takrorlash uchun mavzular</h2><ul>${topics.map(topic=>`<li>${esc(topic)}</li>`).join('')}</ul></div>`:''}
   <div class="actions">${missed.length?'<button type="button" id="demo-retry">Xatolarni qayta ishlash</button>':''}<button class="secondary" data-page="demo">Boshqa testni tanlash</button><button class="secondary" data-demo-offer hidden>Tariflarni solishtirish</button></div>
   ${!q.retry?`<div class="weekly-prompt">
@@ -590,6 +608,22 @@ function showDemoResult(q,score){
  if(missed.length){
   const pack=freePacks.find(pack=>pack.packId===q.packId);
   $('#demo-retry').onclick=()=>startQuiz({...pack,retry:true,qs:missed});
+ }
+ if(q.weeklySync){
+  const status=$('#weekly-save-status'), retry=$('#weekly-retry-save');
+  async function save(){
+   retry.hidden=true;
+   status.textContent='Hisobga saqlanmoqda…';
+   try{
+    await weeklyRequest({packId:q.packId,day:q.weeklyDay,answers:q.qs.map((_,index)=>q.answers[index])});
+    status.textContent=q.weeklyDay+'-kun hisobingizga saqlandi.';
+   }catch(error){
+    status.textContent=error.message;
+    retry.hidden=false;
+   }
+  }
+  retry.onclick=()=>void save();
+  void save();
  }
  if(!q.retry&&!q.weeklyDay)$('#share-demo').onclick=()=>void shareDemo(q.title);
  helperReact(app,score===total?'celebrate':'happy',score===total?'Barakalla, barcha javoblaring to‘g‘ri!':'Har bir izohda javobni qanday topish ko‘rsatilgan.');

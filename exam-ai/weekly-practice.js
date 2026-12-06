@@ -1,10 +1,12 @@
+import {weeklyQuestions} from './weekly-questions.js';
 const storageKey = 'exam-weekly-practice-v1';
 const dayFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Tashkent', year: 'numeric', month: '2-digit', day: '2-digit'
 });
 
-export function practiceDay() {
-  return dayFormat.format(new Date());
+export function practiceDay(date = new Date()) {
+  const fields=Object.fromEntries(dayFormat.formatToParts(date).map(part=>[part.type,part.value]));
+  return fields.year+'-'+fields.month+'-'+fields.day;
 }
 
 export function readWeeklyPlans() {
@@ -27,11 +29,12 @@ export function writeWeeklyPlans(plans) {
 export function weeklySession(pack, bonus, plan) {
   const questions = [...pack.qs, {
     q: bonus.q, o: bonus.o, a: bonus.a, why: bonus.why, topic: 'Kun savoli'
-  }];
+  }, ...weeklyQuestions[pack.packId]];
   const day = plan.days.length;
-  const review = plan.missed.filter(index => questions[index]).slice(0, 2);
-  const rotated = questions.map((_, index) => (index + day) % questions.length);
-  const indexes = day === 6 ? [...questions.keys()] : [...new Set([...review, ...rotated])].slice(0, 4);
+  const previous = plan.missed.filter(index => questions[index] && index < day+6).slice(0, 2);
+  const fresh = day===6 ? [12,13] : [day+6,day];
+  const earlier = Array.from({length:day+6},(_,index)=>(index+day)% (day+6));
+  const indexes = [...new Set([...fresh,...previous,...earlier])].slice(0, day===6?6:4);
   return {...pack, weeklyDay:day+1, indexes, qs:indexes.map(index=>questions[index])};
 }
 

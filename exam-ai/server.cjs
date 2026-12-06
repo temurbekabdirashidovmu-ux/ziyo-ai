@@ -4,7 +4,7 @@ const files = require('./assets.json');
 const uiFs = require('node:fs');
 const uiPath = require('node:path');
 const uiZlib = require('node:zlib');
-for (const [route, name, type] of [['/','claude-index.html','text/html; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
+for (const [route, name, type] of [['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
   files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name))).toString('base64')};
 }
 const feature = require('./features.cjs');
@@ -140,7 +140,7 @@ http.createServer(async (req,res)=>{
     }catch{return send(503,{error:'Hisobni o‘chirish xizmati vaqtincha mavjud emas.'});}
   }
   const orderRoute=['/api/orders','/api/admin/orders','/api/order-prices'].includes(path);
-  const accountApi=(orderRoute&&path!=='/api/order-prices')||['/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks'].includes(path)||audioFiles.has(path);
+  const accountApi=(orderRoute&&path!=='/api/order-prices')||['/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks'].includes(path)||audioFiles.has(path);
   let accountRow;
   if(accountApi&&session){
     if(session.generation){
@@ -148,6 +148,45 @@ http.createServer(async (req,res)=>{
       catch{return send(503,{error:'Hisob bazasi vaqtincha mavjud emas.'});}
     }
     if(!accountRow||accountRow.session_generation!==session.generation)session=null;
+  }
+  if(path==='/api/weekly-progress'&&['GET','POST'].includes(req.method)){
+    if(!session)return send(401,{error:'Google hisobingizga kiring.'});
+    if(req.method==='POST'&&(!origin||req.headers.origin!==origin))return send(403,{});
+    try{
+      const filter=new URLSearchParams({user_sub:'eq.'+session.sub,select:'pack_id,progress'});
+      if(req.method==='GET'){
+        const rows=await database('exam_weekly_progress?'+filter);
+        return send(200,{plans:Object.fromEntries(rows.map(row=>[row.pack_id,row.progress]))});
+      }
+      let raw='';
+      for await(const chunk of req){
+        raw+=chunk;
+        if(raw.length>2048)return send(413,{error:'Javoblar hajmi katta.'});
+      }
+      let data;
+      try{data=JSON.parse(raw);}catch{return send(400,{error:'Javoblar noto‘g‘ri.'});}
+      const {packId,day,answers}=data||{};
+      const [{freePacks,dailyQuestions},{weeklySession,completeWeeklySession,practiceDay}]=await Promise.all([
+        import('./free-practice.js'),import('./weekly-practice.js')
+      ]);
+      const pack=freePacks.find(item=>item.packId===packId);
+      if(!pack||!Number.isInteger(day)||day<1||day>7||!Array.isArray(answers))return send(400,{error:'Mashq ma’lumotlari noto‘g‘ri.'});
+      filter.set('pack_id','eq.'+packId);
+      const [row]=await database('exam_weekly_progress?'+filter);
+      const plan=row?.progress||{days:[],missed:[]};
+      if(plan.days.length!==day-1)return send(409,{error:'Reja boshqa qurilmada yangilangan.'});
+      const current=weeklySession(pack,dailyQuestions.find(q=>q.packId===packId),plan);
+      if(answers.length!==current.qs.length||!answers.every((answer,index)=>Number.isInteger(answer)&&answer>=0&&answer<current.qs[index].o.length)){
+        return send(400,{error:'Barcha savollarga javob bering.'});
+      }
+      current.answers=answers;
+      const score=current.qs.filter((q,index)=>q.a===answers[index]).length;
+      const updated=completeWeeklySession(plan,current,score,practiceDay());
+      if(!updated)return send(409,{error:'Bugungi mashq saqlangan. Keyingi mashq ertaga ochiladi.'});
+      const saved=await rpc('exam_save_weekly_progress',{p_sub:session.sub,p_generation:session.generation,p_pack:packId,p_previous:day-1,p_progress:updated});
+      if(!saved)return send(409,{error:'Reja yoki sessiya yangilangan. Rejani qayta oching.'});
+      return send(200,{ok:true});
+    }catch{return send(503,{error:'Rejani hisobga saqlash xizmati vaqtincha mavjud emas.'});}
   }
   if(orderRoute)return manualOrders(req,path,session,accountRow,session?.email===ownerEmail,origin,send);
   if(path==='/api/admin/accounts' && ['GET','POST'].includes(req.method)){
