@@ -78,6 +78,28 @@ footer{text-align:center;padding:20px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ring .v{stroke-dashoffset:var(--o)}}
 [hidden]{display:none!important} audio{max-width:100%} #access-status:empty{display:none} #listening-slot{margin:12px 0} details{padding:14px;background:var(--card);border-radius:12px} summary{cursor:pointer}
 #topic{white-space:pre-line} #skill-material table{width:100%;max-width:520px;border-collapse:collapse;margin:1rem 0} #skill-material :is(th,td){border:1px solid var(--line);padding:.45rem;text-align:center} #skill-material caption{text-align:left;font-weight:bold;margin-bottom:.4rem} #skill-note{color:var(--mut)} #skill-pictures img{flex:1 1 180px;min-width:0;max-width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:12px;background:var(--soft)}
+/* Ziyo, the Exam AI practice helper */
+.exam-helper{display:flex;align-items:center;gap:15px;text-align:left;padding:12px 14px;margin:12px 0 16px;background:var(--soft);border:1px solid var(--line);border-radius:16px;color:var(--ink);min-height:86px}
+.helper-character{position:relative;flex:0 0 58px;width:58px;height:49px;border-radius:19px 19px 16px 16px;background:linear-gradient(145deg,#ffd789,#efa744);border:2px solid #b06a26;box-shadow:inset 0 3px 0 #ffe6af,0 3px 0 #a9642a;display:grid;place-items:center;margin-top:9px}
+.helper-antenna{position:absolute;width:3px;height:11px;background:#b06a26;bottom:100%;left:calc(50% - 1px)}
+.helper-antenna:before{content:'';position:absolute;width:8px;height:8px;left:-3px;top:-3px;border-radius:50%;background:#06a991;border:1px solid #075e56}
+.helper-screen{position:relative;width:44px;height:31px;background:#173c40;border-radius:11px;display:flex;justify-content:center;gap:9px;padding-top:8px}
+.helper-screen i{width:5px;height:7px;background:#a3f6e2;border-radius:4px;animation:ziyo-blink 5s infinite}
+.helper-screen b{width:10px;height:5px;position:absolute;bottom:6px;border-bottom:2px solid #a3f6e2;border-radius:0 0 8px 8px}
+.exam-helper[data-mood=focus] .helper-screen b{width:8px;height:2px;border-radius:2px}
+.exam-helper[data-mood=happy] .helper-character{animation:ziyo-cheer .48s ease-out}
+.exam-helper[data-mood=happy] .helper-screen i{height:5px;width:8px;border:2px solid #a3f6e2;border-bottom:0;background:transparent;animation:none;border-radius:8px 8px 0 0}
+.exam-helper[data-mood=happy] .helper-screen b{width:13px;height:7px;background:#a3f6e2}
+.exam-helper[data-mood=encourage] .helper-character{animation:ziyo-nod .45s ease-out}
+.exam-helper[data-mood=encourage] .helper-screen b{transform:rotate(-12deg)}
+.helper-copy{min-width:0}
+.helper-copy strong{font-size:.95rem}
+.helper-copy p{margin:2px 0;font-size:.9rem}
+.helper-copy .helper-check{margin-top:6px;min-height:40px;font-size:.85rem;padding:6px 10px}
+@keyframes ziyo-blink{0%,44%,50%,100%{transform:scaleY(1)}47%{transform:scaleY(.15)}}
+@keyframes ziyo-cheer{0%,100%{transform:translateY(0)}42%{transform:translateY(-7px) rotate(-7deg)}}
+@keyframes ziyo-nod{0%,100%{transform:rotate(0)}47%{transform:rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.exam-helper *{animation:none!important}}
 </style>
 <header><div class="brand"><i>E</i><div>Exam AI <span>Ta’lim markazi</span></div></div>
 <nav aria-label="Asosiy menyu"><button data-page="home"><i>🏠</i>Bosh sahifa</button><button data-page="quiz"><i>📝</i>Testlar</button><button data-page="skills"><i>🎤</i>Speaking / Writing</button><button data-page="history"><i>📊</i>Natijalar</button><button data-page="plans"><i>⭐</i>Obunalar</button></nav>

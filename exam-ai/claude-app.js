@@ -1,3 +1,4 @@
+import {helperMarkup,helperReact} from './mascot.js';
 import {showPlans,showOrders} from './manual-orders.js';
 import {authStatus} from './auth-client.js';
 import {examTask} from './exam-tasks.js';
@@ -53,9 +54,10 @@ if(['quiz','skills','admin'].includes(p)){
 }
 const {languages,total,bankCount}=catalog;
 if(p==='home'){const s=stats();app.innerHTML='<section class="hero"><div>'+(languages.length?'<small>'+languages.length+' til · A1–C2</small>':'')+'<h1>Imtihonga ishonch bilan tayyorlaning.</h1><p>Mustaqil amaliy mashqlar, testlar va shaxsiy natijalar.</p><button data-page="quiz">Mashqni boshlash</button></div><div class="m" aria-hidden="true">🎓</div></section>'
-+'<div class="stats"><div class="stat"><b>🔥 '+s.streak+'</b><span>kun ketma-ket</span></div><div class="stat"><b>⚡ '+s.xp+'</b><span>XP</span></div><div class="stat"><b>'+s.avg+'%</b><span>o‘rtacha natija</span></div><div class="stat"><b>'+s.best+'%</b><span>eng yaxshi natija</span></div></div>'
++helperMarkup()+'<div class="stats"><div class="stat"><b>🔥 '+s.streak+'</b><span>kun ketma-ket</span></div><div class="stat"><b>⚡ '+s.xp+'</b><span>XP</span></div><div class="stat"><b>'+s.avg+'%</b><span>o‘rtacha natija</span></div><div class="stat"><b>'+s.best+'%</b><span>eng yaxshi natija</span></div></div>'
 +'<section><h2>Oxirgi natijalar</h2>'+chart(s.r)+'</section>'
 +(total?'<div class="grid"><article><h2>'+total+'</h2> Original mashq savoli</article><article><h2>'+bankCount+'</h2> Yo‘nalish</article><article><h2>'+languages.length+'</h2> Til</article></div>':'')
+helperReact(app,'ready','Men Ziyo, mashq yordamching. Tayyor bo‘lsang, birinchi paketni ochamiz!');
 }
 if(p==='quiz'){
  app.innerHTML='<section><h2>Testlarni tanlang</h2><button class="secondary" data-page="sources">Rasmiy namunalar</button><label>Yo‘nalish<select id="bank">'+Object.entries(banks).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.reduce((sum,x)=>sum+(x.questions?.length||1),0)+')</option>').join('')+'</select></label><label>Variant<select id="batch"></select></label><p id="batch-info"></p><p id="batch-source" hidden><a target="_blank" rel="noopener">UZBMB spetsifikatsiyasi</a></p><button id="start">Boshlash</button></section>';
@@ -77,7 +79,7 @@ if(p==='quiz'){
  $('#start').onclick=()=>{
   const bank=$('#bank').value,batch=+$('#batch').value,items=banks[bank];
   const variant=items[batch]?.questions?items[batch]:null,qs=variant?.questions||items.slice(batch*20,batch*20+20);
-  quiz={bank,batch,id:crypto.randomUUID(),qs,variant,i:0,answers:{},end:Date.now()+(variant?.audio?5:qs.length)*60000};
+  quiz={bank,batch,id:crypto.randomUUID(),qs,variant,i:0,answers:{},checked:{},end:Date.now()+(variant?.audio?5:qs.length)*60000};
   render();timer=setInterval(tick,500);
  };
 }
@@ -318,14 +320,31 @@ async function adminPage(version){
 function tick(){if(!quiz)return;const s=Math.max(0,Math.ceil((quiz.end-Date.now())/1000)),c=$('#clock');if(c){c.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');c.parentElement.classList.toggle('warn',s<60)}if(!s)finish()}
 function render(){const {qs,i,answers,variant}=quiz,q=qs[i],done=Object.keys(answers).length;
 const previousAudio=app.querySelector('#listening-player');
-app.innerHTML='<section><div class="qtop"><div class="bar" role="progressbar" aria-valuenow="'+done+'" aria-valuemax="'+qs.length+'"><i style="width:'+done/qs.length*100+'%"></i></div><span class="pill">⏱ <span id="clock"></span></span></div><small>'+esc(quiz.bank)+' · '+(i+1)+'/'+qs.length+'</small>'+(variant?'<h3>'+esc(variant.title)+'</h3>':'')+(variant?.passage||q.passage?'<div class="passage">'+esc(variant?.passage||q.passage)+'</div>':'')+(variant?.audio?'<div id="listening-slot"></div>':'')+(q.audio?'<audio controls src="'+esc(q.audio)+'"></audio>':'')+'<h2 class="q">'+esc(q.q)+'</h2><div class="opts">'+q.o.map((x,j)=>'<button class="secondary choice '+(answers[i]===j?'active':'')+'" data-answer="'+j+'"><span class="k">'+(j+1)+'</span>'+esc(x)+'</button>').join('')+'</div><div class="actions"><button id="prev" class="secondary" '+(!i?'disabled':'')+'>Oldingi</button><button id="next" '+(i===qs.length-1?'disabled':'')+'>Keyingi</button><button id="finish" class="gold">Yakunlash</button></div></section>';
+app.innerHTML='<section><div class="qtop"><div class="bar" role="progressbar" aria-valuenow="'+done+'" aria-valuemax="'+qs.length+'"><i style="width:'+done/qs.length*100+'%"></i></div><span class="pill">⏱ <span id="clock"></span></span></div><small>'+esc(quiz.bank)+' · '+(i+1)+'/'+qs.length+'</small>'+(variant?'<h3>'+esc(variant.title)+'</h3>':'')+(variant?.passage||q.passage?'<div class="passage">'+esc(variant?.passage||q.passage)+'</div>':'')+(variant?.audio?'<div id="listening-slot"></div>':'')+(q.audio?'<audio controls src="'+esc(q.audio)+'"></audio>':'')+'<h2 class="q">'+esc(q.q)+'</h2>'+helperMarkup()+'<div class="opts">'+q.o.map((x,j)=>'<button class="secondary choice '+(answers[i]===j?'active':'')+'" data-answer="'+j+'"><span class="k">'+(j+1)+'</span>'+esc(x)+'</button>').join('')+'</div><div class="actions"><button id="prev" class="secondary" '+(!i?'disabled':'')+'>Oldingi</button><button id="next" '+(i===qs.length-1?'disabled':'')+'>Keyingi</button><button id="finish" class="gold">Yakunlash</button></div></section>';
 if(variant?.audio){
  const player=previousAudio||document.createElement('audio');
  if(!previousAudio){player.id='listening-player';player.controls=true;player.preload='metadata';player.src=variant.audio;player.setAttribute('aria-label',variant.title);}
  $('#listening-slot').append(player);
 }
-app.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>choose(+b.dataset.answer));$('#prev').onclick=()=>{quiz.i--;render()};$('#next').onclick=()=>{quiz.i++;render()};$('#finish').onclick=finish;tick()}
+app.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>choose(+b.dataset.answer));$('#prev').onclick=()=>{quiz.i--;render()};$('#next').onclick=()=>{quiz.i++;render()};$('#finish').onclick=finish;reactToQuestion();tick()}
+function reactToQuestion(){
+ const {qs,i,answers,checked}=quiz;
+ if(!Object.hasOwn(answers,i)){
+  helperReact(app,'focus','Savolni o‘qib, bir variantni tanla.');
+  return;
+ }
+ if(!Object.hasOwn(checked,i)){
+  helperReact(app,'focus','Javob tanlandi. Xohlasang, hozir tekshir yoki keyingi savolga o‘t.',()=>{
+   checked[i]=answers[i];
+   reactToQuestion();
+  });
+  return;
+ }
+ if(checked[i]===qs[i].a)helperReact(app,'happy','To‘g‘ri topding! Keyingi savolga o‘tishing mumkin.');
+ else helperReact(app,'encourage','Bu safar xato chiqdi. Savolni yana o‘qib, boshqa javobni sinab ko‘r.');
+}
 function choose(answer){
+ if(quiz.answers[quiz.i]!==answer)delete quiz.checked[quiz.i];
  quiz.answers[quiz.i]=answer;
  for(const button of app.querySelectorAll('[data-answer]')){
   const active=Number(button.dataset.answer)===answer;
@@ -335,10 +354,12 @@ function choose(answer){
  const progress=app.querySelector('[role="progressbar"]');
  progress.setAttribute('aria-valuenow',done);
  progress.querySelector('i').style.width=done/quiz.qs.length*100+'%';
+ reactToQuestion();
 }
 function finish(){clearInterval(timer);const q=quiz;if(!q)return;quiz=null;const score=q.qs.filter((x,i)=>q.answers[i]===x.a).length,pct=Math.round(score/q.qs.length*100),C=2*Math.PI*54;
 try{localStorage.setItem('cefr-local-results',JSON.stringify([{bank:q.bank,score,total:q.qs.length,date:new Date().toLocaleDateString(),day:dayKey(new Date())},...read()].slice(0,100)))}catch{}
-app.innerHTML='<section class="result"><div class="ring" style="--c:'+C+';--o:'+C*(1-pct/100)+'"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="v" cx="60" cy="60" r="54"/></svg><b>'+pct+'%</b></div><h1>Natija: '+score+'/'+q.qs.length+'</h1><p>Norasmiy mashq bahosi · +'+score*10+' XP</p><p id="save-status" role="status">Natija qurilmadagi tarixga qo‘shildi.</p><button data-page="quiz">Yangi mashq</button></section>'+(q.variant?.script?'<details><summary>Audio matnini ochish</summary><p>'+esc(q.variant.script)+'</p></details>':'')+q.qs.map((x,i)=>{const a=q.answers[i],ok=a===x.a;return '<article class="rev '+(ok?'ok':'bad')+'"><b>'+(ok?'✓ ':'✗ ')+esc(x.q)+'</b>'+(ok?'':'<p>Sizning javobingiz: '+(a===undefined?'javob berilmagan':esc(x.o[a]))+'</p>')+'<p>To‘g‘ri: '+esc(x.o[x.a])+'</p><p>'+esc(x.why)+'</p></article>'}).join('')+'<button data-page="quiz">Yangi mashq</button>';enter();
+app.innerHTML='<section class="result">'+helperMarkup()+'<div class="ring" style="--c:'+C+';--o:'+C*(1-pct/100)+'"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="v" cx="60" cy="60" r="54"/></svg><b>'+pct+'%</b></div><h1>Natija: '+score+'/'+q.qs.length+'</h1><p>Norasmiy mashq bahosi · +'+score*10+' XP</p><p id="save-status" role="status">Natija qurilmadagi tarixga qo‘shildi.</p><button data-page="quiz">Yangi mashq</button></section>'+(q.variant?.script?'<details><summary>Audio matnini ochish</summary><p>'+esc(q.variant.script)+'</p></details>':'')+q.qs.map((x,i)=>{const a=q.answers[i],ok=a===x.a;return '<article class="rev '+(ok?'ok':'bad')+'"><b>'+(ok?'✓ ':'✗ ')+esc(x.q)+'</b>'+(ok?'':'<p>Sizning javobingiz: '+(a===undefined?'javob berilmagan':esc(x.o[a]))+'</p>')+'<p>To‘g‘ri: '+esc(x.o[x.a])+'</p><p>'+esc(x.why)+'</p></article>'}).join('')+'<button data-page="quiz">Yangi mashq</button>';enter();
+helperReact(app,pct>=70?'happy':'encourage',pct===100?'Ajoyib! Barcha javoblar to‘g‘ri.':pct>=70?'Yaxshi natija! Izohlarni o‘qib, bilimingni mustahkamla.':'Paket tugadi. Quyidagi izohlar qaysi mavzuni qayta mashq qilishni ko‘rsatadi.');
 const status=$('#save-status');
 void call('/api/results',{id:q.id,bank:q.bank,batch:q.batch,answers:q.answers})
 .then(()=>{status.textContent='Natija Google hisobingga saqlandi. ';const certificate=document.createElement('a');certificate.href='/certificate?attempt='+encodeURIComponent(q.id);certificate.textContent='Sertifikatni ochish';status.append(certificate)})
