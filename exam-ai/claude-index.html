@@ -251,6 +251,34 @@ nav button{min-height:44px}
  .qtop{flex-wrap:wrap}
  .practice-hero .actions{grid-template-columns:1fr}
 }
+/* Timed practice */
+.mock-hero{background:linear-gradient(130deg,#103c32,#166b55);border:0;color:#fff;padding:clamp(22px,5vw,44px);margin-bottom:16px}
+.mock-hero p{color:#d6efe5;max-width:56ch;margin-bottom:10px}
+.mock-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mock-card{display:flex;align-items:flex-start;flex-direction:column}
+.mock-card p,#mock-save{color:var(--mut);font-size:.9rem}
+.mock-card button{margin-top:auto}
+.mock-session-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mock-session-heading h1{margin-top:12px}
+.mock-time{flex:none;padding:9px 13px;background:var(--soft);border-radius:12px;text-align:center;color:var(--ink)}
+.mock-time span{display:block;font-size:.75rem;color:var(--mut)}
+.mock-time time{font:800 1.45rem/1.25 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.mock-time .is-low{color:var(--rd)}
+.mock-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:14px 0 20px}
+.mock-steps li{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;min-width:0;padding:9px 3px;font-size:clamp(.64rem,2.6vw,.86rem)}
+.mock-steps li[aria-current]{background:var(--soft);border-color:var(--p);font-weight:900}
+.mock-steps span{font-variant-numeric:tabular-nums}
+.mock-session fieldset{min-width:0}
+.mock-session legend{padding-inline:4px;overflow-wrap:anywhere}
+.mock-session fieldset label{cursor:pointer}
+.mock-session fieldset label:has(:checked){background:var(--soft);border-radius:8px}
+.mock-session textarea{min-height:170px}
+@media(max-width:520px){
+ .mock-library{grid-template-columns:1fr}
+ .mock-steps li{flex-direction:column;gap:2px}
+ .mock-session-heading h1{font-size:1.45rem}
+ .mock-time{padding:7px 9px}
+}
 </style>
 <a class="skip-link" href="#app">Asosiy mazmunga o‘tish</a>
 <header><div class="brand"><i>E</i><div>Exam AI <span>Ta’lim markazi</span></div></div>
