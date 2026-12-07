@@ -10,7 +10,7 @@ for (const [route, name, type] of [['/','claude-index.html','text/html; charset=
 const feature = require('./features.cjs');
 const manualOrders = require('./manual-orders.cjs');
 const {database,rpc} = require('./database.cjs');
-const {banksFor, canPlayAudio, summary} = require('./practice-data.cjs');
+const {banksFor, questionsFor, canPlayAudio, summary} = require('./practice-data.cjs');
 const freeChallenge = banksFor('free');
 const practiceBanks = Object.fromEntries(['go','premium'].map(plan=>[plan,JSON.stringify(banksFor(plan))]));
 const photos = new Map(uiFs.readdirSync(uiPath.join(__dirname,'photos')).filter(name=>/^\d+\.webp$/.test(name)).map(name=>[
@@ -88,7 +88,8 @@ async function validate(token, nonce) {
   return {sub:claims.sub,email:claims.email_verified===true&&typeof claims.email==='string'?claims.email.toLowerCase():null,name:typeof claims.name==='string'?claims.name.slice(0,100):'Google foydalanuvchisi'};
 }
 http.createServer(async (req,res)=>{
-  const path=new URL(req.url,'http://localhost').pathname;
+  const url=new URL(req.url,'http://localhost');
+  const path=url.pathname;
   const cookies=Object.fromEntries((req.headers.cookie||'').split(';').map(x=>x.trim().split('=')));
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
@@ -141,7 +142,7 @@ http.createServer(async (req,res)=>{
     }catch{return send(503,{error:'Hisobni o‘chirish xizmati vaqtincha mavjud emas.'});}
   }
   const orderRoute=['/api/orders','/api/admin/orders','/api/order-prices'].includes(path);
-  const accountApi=(orderRoute&&path!=='/api/order-prices')||['/api/ziyo-chat','/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks'].includes(path)||audioFiles.has(path);
+  const accountApi=(orderRoute&&path!=='/api/order-prices')||['/api/ziyo-chat','/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks','/api/bank-package'].includes(path)||audioFiles.has(path);
   let accountRow;
   if(accountApi&&session){
     if(session.generation){
@@ -223,7 +224,7 @@ http.createServer(async (req,res)=>{
   if (req.method === 'GET' && path === '/api/challenge/free') return send(200,freeChallenge);
   if (req.method === 'GET' && path === '/api/catalog') return send(200, summary);
   let plan;
-  const practiceRead = ['GET','HEAD'].includes(req.method) && (path === '/api/banks' || audioFiles.has(path));
+  const practiceRead = ['GET','HEAD'].includes(req.method) && (path === '/api/banks' || path === '/api/bank-package' || audioFiles.has(path));
   const practiceWrite = req.method === 'POST' && ['/api/results','/api/evaluate'].includes(path);
   if (practiceRead || practiceWrite) {
     if (practiceWrite && (!origin || req.headers.origin !== origin)) return send(403,{});
@@ -231,6 +232,13 @@ http.createServer(async (req,res)=>{
     const permissions=permissionsFor(session,accountRow);
     if (!permissions.allowed) return send(403,{error:'Mashqlarni ochish uchun faol Go yoki Premium obunasi kerak.'});
     plan=permissions.plan;
+    if(path==='/api/bank-package'){
+      const bank=url.searchParams.get('bank');
+      const batch=url.searchParams.get('batch');
+      if(!bank||!/^\d{1,4}$/.test(batch??''))return send(400,{error:'Paket ma’lumoti noto‘g‘ri.'});
+      const questions=questionsFor(bank,Number(batch),plan);
+      return questions.length?send(200,{questions}):send(404,{error:'Bu paket ochiq emas.'});
+    }
     if (path === '/api/banks') {
       res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
       return res.end(req.method === 'HEAD' ? undefined : practiceBanks[plan]);
