@@ -46,7 +46,15 @@ function availableCount(entries, plan) {
   return plan==='premium' ? count : plan==='go' ? Math.min(count,Math.max(1,Math.floor(count/2))) : 0;
 }
 
+function largeAvailable(plan) {
+  return plan==='premium'?challenge.largePacksPerBank
+    :plan==='go'?Math.floor(challenge.largePacksPerBank/2):0;
+}
+
 function questionsFor(bank, batch, plan) {
+  if(challenge.largeBankIndex.has(bank)){
+    return batch<largeAvailable(plan)?challenge.largeQuestions(bank,batch):[];
+  }
   if (!Object.hasOwn(banks, bank) || !Number.isInteger(batch) || batch < 0) return [];
   if (batch>=availableCount(banks[bank],plan)) return [];
   if (banks[bank][0]?.questions) return banks[bank][batch].questions;
@@ -54,10 +62,21 @@ function questionsFor(bank, batch, plan) {
 }
 
 function banksFor(plan) {
-  return Object.fromEntries(Object.entries(banks).flatMap(([bank,entries])=>{
+  const entriesByBank=Object.entries(banks).flatMap(([bank,entries])=>{
     const count=availableCount(entries,plan);
     return count ? [[bank,entries.slice(0,entries[0]?.questions?count:count*20)]] : [];
-  }));
+  });
+  const count=largeAvailable(plan);
+  if(count){
+    const descriptors=Array.from({length:count},(_,index)=>({
+      title:(index+1)+'-paket · '+(index<largeAvailable('go')?'Go':'Premium'),
+      questions:[],
+      questionCount:challenge.largePackSize,
+      onDemand:true
+    }));
+    for(const bank of challenge.largeBanks)entriesByBank.push([bank,descriptors]);
+  }
+  return Object.fromEntries(entriesByBank);
 }
 
 const audioAccess=Object.values(banks).flatMap(entries=>entries.flatMap((entry,index)=>entry.audio?[{
@@ -68,4 +87,4 @@ function canPlayAudio(path,plan) {
 }
 
 const counts = Object.values(banks).map(entries => entries.reduce((sum, entry) => sum + (entry.questions?.length || 1), 0));
-module.exports = {banks, languages, questionsFor, banksFor, canPlayAudio, summary: {languages, total: counts.reduce((a, b) => a + b, 0), bankCount: counts.length}};
+module.exports = {banks, languages, questionsFor, banksFor, canPlayAudio, summary: {languages, total: counts.reduce((a, b) => a + b, 0)+challenge.largeBanks.length*challenge.largePacksPerBank*challenge.largePackSize, bankCount: counts.length+challenge.largeBanks.length}};
