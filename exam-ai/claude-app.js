@@ -918,13 +918,19 @@ const mockKey=id=>'exam-ai-mock-v1-'+id;
 function readMock(id){
  try{
   const value=JSON.parse(localStorage.getItem(mockKey(id)));
-  if(Number.isInteger(value?.step)&&value.step>=0&&value.step<=4&&Array.isArray(value.answers)&&Array.isArray(value.text)&&value.assessments)return value;
+  if(Number.isInteger(value?.step)&&value.step>=0&&value.step<=4&&Number.isFinite(value.deadline)&&value.answers?.length===2&&value.answers.every(Array.isArray)&&Array.isArray(value.text)&&value.assessments&&typeof value.assessments==='object')return value;
  }catch{}
  return null;
 }
 function showMock(id){
  if(!Object.hasOwn(mockPapers,id)){
-  app.innerHTML='<section><h1>To‘rt bo‘limli sinovlar</h1><p>Vaqt cheklangan mashq. Javoblar shu brauzerda saqlanadi. Yakunda natija va javob izohlarini ko‘rasiz.</p><div class="grid">'+Object.entries(mockPapers).map(([key,paper])=>'<article><h2>'+esc(paper.title)+'</h2><button type="button" data-mock-paper="'+key+'">'+(readMock(key)?'Sinovga qaytish':'Boshlash')+'</button></article>').join('')+'</div></section>';
+  app.innerHTML=`<section class="mock-hero"><h1>Imtihon sinovlari</h1><p>Listening, Reading, Writing va Speaking mashqlarini vaqt bilan ishlang. Yakunda javoblaringizni izohlari bilan ko‘ring.</p></section>
+   <div class="mock-library">${Object.entries(mockPapers).map(([key,paper])=>{
+    const saved=readMock(key);
+    const status=saved?.step===4?'Yakunlangan':saved?mockSteps[saved.step]+' · davom etmoqda':'4 bo‘lim · qisqa mashq';
+    const action=saved?.step===4?'Natijani ochish':saved?'Davom ettirish':'Boshlash';
+    return `<section class="mock-card"><h2>${esc(paper.title.split(' · ')[0])}</h2><p>${esc(status)}</p><button type="button" data-mock-paper="${key}">${action}</button></section>`;
+   }).join('')}</div>`;
   for(const button of app.querySelectorAll('[data-mock-paper]')){
    button.onclick=()=>{showMock(button.dataset.mockPaper);jumpToApp();};
   }
@@ -949,7 +955,7 @@ function showMock(id){
  function render(){
   stop();
   if(!state){
-   app.innerHTML='<section><button class="secondary" data-page="mock">Sinovlar</button><h1>'+esc(paper.title)+'</h1><p>Listening va Reading bo‘limida 4 tadan savol, Writing va Speaking uchun alohida topshiriqlar bor. Har bo‘limning vaqti alohida hisoblanadi.</p><button id="mock-start">Vaqtni boshlash</button></section>';
+   app.innerHTML='<section class="mock-intro"><button class="secondary" data-page="mock">Sinovlar</button><h1>'+esc(paper.title)+'</h1><p>Listening va Reading bo‘limida 4 tadan savol, Writing va Speaking uchun alohida topshiriqlar bor. Har bo‘limning vaqti alohida hisoblanadi.</p><button id="mock-start">Vaqtni boshlash</button></section>';
    $('#mock-start').onclick=()=>{
     state={step:0,deadline:Date.now()+mockMinutes[0]*60000,answers:[[],[]],text:['','',''],assessments:{},played:false};
     save();render();jumpToApp();
@@ -972,14 +978,14 @@ function showMock(id){
     const data=state.assessments[index];
     return '<article><h3>'+name+'</h3><p>'+esc(data?.feedback||'AI bahosi olinmagan.')+'</p>'+(Number.isInteger(data?.total)?'<b>'+data.total+'/100</b>':'')+'</article>';
    }).join('');
-   app.innerHTML='<section><h1>Sinov natijasi</h1><p>Bu qisqa mashq natijasi. Listening va Reading to‘g‘ri javoblar sonida, AI baholari mashq ballida ko‘rsatiladi.</p><button class="secondary" data-page="mock">Boshqa sinov</button></section>'+reports.join('')+'<section><h2>Writing va Speaking</h2>'+feedback+'</section><section><h2>Keyingi mashq</h2><p>'+esc(missed.includes('Listening')?'Audiodagi vaqt, shart va istisnolarni alohida yozib mashq qiling.':missed.includes('Reading')?'Har bir javob uchun matndagi dalilni belgilang.':'Yozma va og‘zaki javobda har asosiy fikrga sabab yoki misol qo‘shing.')+'</p><button data-page="ziyo">Ziyo bilan mashq</button> <button class="secondary" id="mock-restart">Qayta ishlash</button></section>';
+   app.innerHTML='<section class="mock-hero"><h1>Sinov natijasi</h1><p>Bu qisqa mashq natijasi. Listening va Reading to‘g‘ri javoblar sonida, AI baholari mashq ballida ko‘rsatiladi.</p><button class="secondary" data-page="mock">Boshqa sinov</button></section>'+reports.join('')+'<section><h2>Writing va Speaking</h2>'+feedback+'</section><section><h2>Keyingi mashq</h2><p>'+esc(missed.includes('Listening')?'Audiodagi vaqt, shart va istisnolarni alohida yozib mashq qiling.':missed.includes('Reading')?'Har bir javob uchun matndagi dalilni belgilang.':'Yozma va og‘zaki javobda har asosiy fikrga sabab yoki misol qo‘shing.')+'</p><button data-page="ziyo">Ziyo bilan mashq</button> <button class="secondary" id="mock-restart">Qayta ishlash</button></section>';
    $('#mock-restart').onclick=()=>{state=null;try{localStorage.removeItem(mockKey(id));}catch{}render();jumpToApp();};
    return;
   }
   const step=state.step;
   const items=step===0?paper.listen:paper.read;
   const tasks=step===2?paper.writing:[paper.speaking];
-  app.innerHTML='<section><button class="secondary" data-page="mock">Sinovlar</button><h1>'+esc(paper.title)+'</h1><p>'+mockSteps.map((name,index)=>index===step?'<strong>'+name+'</strong>':name).join(' · ')+'</p><h2>'+(step+1)+'/4 · '+mockSteps[step]+'</h2><p id="mock-clock"></p><p id="mock-save" role="status"></p>'+
+  app.innerHTML='<section class="mock-session"><div class="mock-session-heading"><div><button class="secondary" data-page="mock">Sinovlar</button><h1>'+esc(paper.title.split(' · ')[0])+'</h1></div><div class="mock-time"><span>Qolgan vaqt</span><time id="mock-clock" role="timer"></time></div></div><ol class="mock-steps" aria-label="Sinov bo‘limlari">'+mockSteps.map((name,index)=>'<li'+(index===step?' aria-current="step"':'')+'><span>'+(index+1)+'</span>'+name+'</li>').join('')+'</ol><h2>'+(step+1)+'/4 · '+mockSteps[step]+'</h2><p id="mock-save" role="status"></p>'+
    (step===0?'<button id="mock-listen" '+(state.played?'disabled':'')+'>Audioni eshitish</button><p id="mock-audio-status" role="status">'+(state.played?'Audio ijrosi boshlangan.':'Audio qurilmadagi diktor orqali bir marta ijro etiladi.')+'</p>':'')+
    (step===1?'<div class="passage">'+esc(paper.reading)+'</div>':'')+
    (step<2?items.map(([q,options],slot)=>'<fieldset style="margin:14px 0;border:1px solid var(--line);border-radius:12px"><legend>'+ (slot+1)+'. '+esc(q)+'</legend>'+options.map((option,index)=>'<label style="padding:6px"><input type="radio" name="mock-q'+slot+'" data-mock-question="'+slot+'" value="'+index+'" '+(state.answers[step][slot]===index?'checked':'')+'> '+esc(option)+'</label>').join('')+'</fieldset>').join(''):
@@ -994,7 +1000,10 @@ function showMock(id){
   const gradeButtons=[...app.querySelectorAll('[data-mock-grade]')];
   const textFields=[...app.querySelectorAll('[data-mock-text]')];
   const storageStatus=$('#mock-save');
-  const persist=()=>{if(!save())storageStatus.textContent='Qurilmada saqlash imkoni yo‘q. Sahifani ochiq qoldiring.';};
+  const persist=()=>{storageStatus.textContent=save()
+   ?'Javoblar shu qurilmada saqlanadi.'
+   :'Qurilmada saqlash imkoni yo‘q. Sahifani ochiq qoldiring.';};
+  persist();
   function advance(){
    state.step++;
    state.deadline=Date.now()+(mockMinutes[state.step]??0)*60000;
@@ -1022,7 +1031,9 @@ function showMock(id){
   const tick=()=>{
    const left=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));
    clock.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+   clock.classList.toggle('is-low',left<=60);
    if(!left){
+    if(request)return;
     if(recorder?.busy()){
      recorder.stop('Sinov vaqti tugadi.');
      return;
@@ -1090,7 +1101,7 @@ function showMock(id){
     if(request===controller)feedback.textContent=controller.signal.reason==='timeout'?'Baholash vaqti tugadi. Qayta urinib ko‘ring.':error.message;
    }finally{
     clearTimeout(timeout);
-    if(request===controller){request=null;recorder?.lock(false);syncControls();}
+    if(request===controller){request=null;recorder?.lock(false);syncControls();tick();}
    }
   };
  }
