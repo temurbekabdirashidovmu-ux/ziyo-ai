@@ -228,9 +228,33 @@ footer{text-align:center;padding:20px;color:var(--mut)}
 #evaluate-controls output{margin-top:12px}
 #score-box .crit{grid-template-columns:minmax(84px,148px) minmax(56px,1fr) 48px}
 @media(prefers-reduced-motion:reduce){.recorder-meter i{transition:none}}
+main a,footer a{color:var(--ink);text-underline-offset:.2em}
+.skip-link{position:fixed;top:12px;left:12px;z-index:40;padding:10px 16px;border-radius:10px;background:var(--card);color:var(--ink);transform:translateY(-160%)}
+.skip-link:focus{transform:none}
+#app{scroll-margin-top:88px;min-width:0}
+#app:focus{outline:none}
+#skill-material{max-width:100%;overflow-x:auto}
+.actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.actions :is(button,a){min-width:0;overflow-wrap:anywhere}
+.account a{margin-inline-start:auto;font-size:.85rem;color:var(--mut)}
+nav button{min-height:44px}
+@media(max-width:760px){
+ body{padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+ nav button{min-width:0;justify-content:center;overflow-wrap:anywhere}
+ .actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .actions button{padding-inline:10px}
+}
+@media(max-width:380px){
+ main{padding-inline:12px}
+ section{padding:15px}
+ .grid,.stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+ .qtop{flex-wrap:wrap}
+ .practice-hero .actions{grid-template-columns:1fr}
+}
 </style>
+<a class="skip-link" href="#app">Asosiy mazmunga o‘tish</a>
 <header><div class="brand"><i>E</i><div>Exam AI <span>Ta’lim markazi</span></div></div>
 <nav aria-label="Asosiy menyu"><button data-page="home"><i>🏠</i>Bosh sahifa</button><button data-page="quiz"><i>📝</i>Testlar</button><button data-page="skills"><i>🎤</i>Speaking / Writing</button><button data-page="history"><i>📊</i>Natijalar</button><button data-page="ziyo"><i aria-hidden="true">🤖</i>Ziyo</button><button data-page="plans"><i>⭐</i>Obunalar</button></nav>
 <button id="theme" aria-label="Yorug‘ / qorong‘i rejim">◐</button></header>
-<main><section class="account"><div id="google-login"></div><p id="google-status" role="status"></p><p id="access-status"></p><button id="install-app" type="button" hidden>Ilovani o‘rnatish</button><a href="/privacy#account-deletion">Hisobni o‘chirish</a><button id="admin-entry" type="button" data-page="admin" hidden>Hisoblarni boshqarish</button></section><div id="app"></div><script type="module" src="/google.js"></script></main>
+<main><section class="account"><div id="google-login"></div><p id="google-status" role="status"></p><p id="access-status"></p><button id="install-app" type="button" hidden>Ilovani o‘rnatish</button><a href="/privacy#account-deletion">Hisobni o‘chirish</a><button id="admin-entry" type="button" data-page="admin" hidden>Hisoblarni boshqarish</button></section><div id="app" tabindex="-1"></div><script type="module" src="/google.js"></script></main>
 <footer><button class="secondary" data-page="sources">Rasmiy namunalar</button> · Exam AI · Mustaqil mashq platformasi · <a href="/privacy">Maxfiylik va foydalanish</a></footer><script type="module" src="/app.js"></script><script defer src="/install.js"></script></html>
