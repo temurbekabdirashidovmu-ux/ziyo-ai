@@ -187,3 +187,39 @@ module.exports={
 for (const [bank, questions] of Object.entries(advanced)) {
   (module.exports[bank] ??= []).push(advancedPack(bank, questions));
 }
+
+const examReading = [
+  {
+    title:'IELTS Reading · Evidence and limitations',
+    passage:'In 2023 a small town began lending power meters through its libraries. Residents could borrow a meter for two weeks to measure the electricity used by individual appliances. The project’s first report described a fall in energy consumption among households that returned a questionnaire. However, borrowers chose whether to respond, and the researchers had no data from households that borrowed a meter but did not respond. The report also noted that electricity prices rose during the trial. A second project will recruit households before they borrow equipment and assign half of them to a waiting list. Both groups will submit meter readings on the same dates. The researchers will also check whether households retain new habits after returning the equipment.',
+    rows:[
+      ['Library visitors could borrow a meter for a fortnight.','True',['False','Not Given'],'The passage specifies a two-week loan.'],
+      ['The first report included consumption figures for all borrowers.','False',['True','Not Given'],'The team lacked data from borrowers who did not return the questionnaire.'],
+      ['The price increase was announced before the first loan.','Not Given',['True','False'],'The passage says prices rose during the trial. It gives no announcement date.'],
+      ['What was a weakness of the first report?','Respondents may have differed from borrowers who did not respond.',['The two libraries used meters made by the same company.','The questions were sent before the loans began.','Researchers measured appliances instead of the prices households paid.'],'Borrowers chose whether to respond, so respondents may be a selective subset.'],
+      ['Why will both groups submit readings on the same dates?','To make their results easier to compare under the same timing conditions.',['To ensure the members of both groups borrow a meter immediately.','To determine when electricity prices were first announced.','To encourage only households already saving energy to enrol.'],'Equal reporting dates reduce differences caused by the time of measurement.'],
+      ['What future outcome concerns the researchers?','Whether behavioural changes persist after the loan.',['Whether libraries can sell meters at a profit.','Whether the waiting list will prevent questionnaires from being printed.','Whether appliances can be identified from their model numbers.'],'The last sentence explicitly addresses whether households keep the habits after the equipment is returned.']
+    ]
+  },
+  {
+    title:'Nemis Multilevel · Bedingungen und Schlussfolgerungen',
+    passage:'Ab September testet ein Verkehrsverbund ein günstigeres Monatsticket. Die Ermäßigung gilt zunächst nur für Fahrgäste, die ihr Abonnement online abschließen und ihren Wohnsitz in einer der drei beteiligten Gemeinden haben. Wer bereits ein Abo besitzt, kann erst nach Ablauf des aktuellen Vertrags in den neuen Tarif wechseln. Parallel erweitert der Verbund den Abendfahrplan in zwei dieser Gemeinden. Nach drei Monaten will er die Fahrgastzahlen vergleichen. Die Auswertung soll dabei berücksichtigen, dass ein Anstieg in den Abendstunden auch auf die zusätzlichen Verbindungen zurückgehen könnte.',
+    rows:[
+      ['Welche Voraussetzungen gelten für die Ermäßigung?','Online-Abschluss und Wohnsitz in einer beteiligten Gemeinde.',['Ein bestehendes Abo und eine häufige Nutzung am Abend.','Ein Online-Abschluss unabhängig vom Wohnsitz.','Ein persönlicher Vertragsabschluss und ein Wohnsitz in einer Nachbargemeinde.'],'Beide Voraussetzungen stehen im zweiten Satz.'],
+      ['Wann können Personen mit einem bestehenden Vertrag wechseln?','Wenn der aktuelle Vertrag abgelaufen ist.',['Sofort nach der ersten Fahrt am Abend.','Sobald die erste Monatsrate bezahlt ist.','Erst nachdem die Ergebnisse des Versuchs veröffentlicht wurden.'],'Der Text bindet den Wechsel an das Vertragsende.'],
+      ['Was passiert gleichzeitig in zwei Gemeinden?','Es werden zusätzliche Abendverbindungen angeboten.',['Der günstigere Tarif wird abgeschafft.','Die Fahrgastzahlen werden nicht mehr erfasst.','Abonnements können nur noch bar bezahlt werden.'],'Der Verbund erweitert dort den Abendfahrplan.'],
+      ['Welche Schlussfolgerung wäre verfrüht?','Ein Anstieg am Abend wäre allein auf den Ticketpreis zurückzuführen.',['Das Projekt läuft zunächst in ausgewählten Gemeinden.','Der Fahrplan ändert sich nicht in allen beteiligten Gemeinden.','Die Fahrgastzahlen sollen nach drei Monaten verglichen werden.'],'Ein dichterer Fahrplan ist eine alternative Erklärung für einen möglichen Anstieg.'],
+      ['Warum ist der Abendfahrplan für die Auswertung relevant?','Er könnte das Fahrverhalten unabhängig vom Preis verändern.',['Er bestimmt, wann bestehende Abonnements enden.','Er zeigt, wie viele Personen online bezahlen können.','Er entscheidet, welche Gemeinde zum Pilotprojekt gehört.'],'Mehr Verbindungen können Fahrten attraktiver machen, selbst wenn der Tarif gleich bliebe.'],
+      ['Über welche Information schweigt der Text?','Um wie viele Euro das Ticket günstiger wird.',['Wie viele Gemeinden beim Tarifversuch mitmachen.','Wie lange der Verbund bis zur Auswertung wartet.','Ob die Abendverbindungen in allen beteiligten Gemeinden erweitert werden.'],'Der Text nennt Gemeinden und Auswertungszeitpunkt, aber keinen Preisunterschied.']
+    ]
+  }
+];
+module.exports['Imtihon uslubi · Matn va dalil'] = examReading.map(({title,passage,rows})=>({
+  title,passage,
+  questions:rows.map(([q,answer,wrong,why],index)=>{
+    const o=wrong.slice();
+    const a=(index*5+1)%(o.length+1);
+    o.splice(a,0,answer);
+    return {q,o,a,why};
+  })
+}));
