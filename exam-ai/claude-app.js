@@ -2767,16 +2767,44 @@ function ieltsCriteriaMean(result){
  return Array.isArray(bands)&&bands.length===4&&bands.every(value=>Number.isFinite(value)&&value>=0&&value<=9&&Number.isInteger(value*2))
   ?bands.reduce((sum,value)=>sum+value,0)/4:null;
 }
-function mockIeltsComparison(assessments,teacher){
+function mockIeltsPairs(assessments,teacher){
  const first=ieltsCriteriaMean(assessments[0]),second=ieltsCriteriaMean(assessments[1]);
  const speech=ieltsCriteriaMean(assessments[2]);
  return [['Writing',first===null||second===null?null:(first+second*2)/3,teacher[2]],['Speaking',speech,teacher[3]]]
-  .map(([label,estimate,verified])=>{
-   if(estimate===null)return label+' · AI bandi olinmagan.';
-   const band=Math.round(estimate*2)/2;
-   const difference=Number.isFinite(verified)?' · ustoz '+verified.toFixed(1)+' · farq '+Math.abs(band-verified).toFixed(1):' · solishtirish uchun ustoz bandini kiriting.';
-   return label+' · AI taxmini '+band.toFixed(1)+difference;
-  }).join('\n');
+  .map(([skill,estimate,reference])=>({skill,ai:estimate===null?null:Math.round(estimate*2)/2,reference}));
+}
+function mockIeltsComparison(pairs){
+ return pairs.map(({skill,ai,reference})=>{
+  if(ai===null)return skill+' · AI bandi olinmagan.';
+  const difference=Number.isFinite(reference)?' · ustoz '+reference.toFixed(1)+' · farq '+Math.abs(ai-reference).toFixed(1):' · solishtirish uchun ustoz bandini kiriting.';
+  return skill+' · AI taxmini '+ai.toFixed(1)+difference;
+ }).join('\n');
+}
+const mockIeltsHistoryKey='exam-ai-ielts-band-comparisons-v1';
+function readMockIeltsHistory(){
+ try{
+  const history=JSON.parse(localStorage.getItem(mockIeltsHistoryKey));
+  if(Array.isArray(history))return history.filter(item=>item&&typeof item.id==='string'&&['Writing','Speaking'].includes(item.skill)&&[item.ai,item.reference].every(band=>Number.isFinite(band)&&band>=0&&band<=9&&Number.isInteger(band*2)));
+ }catch{}
+ return [];
+}
+function saveMockIeltsPairs(id,pairs){
+ const history=readMockIeltsHistory().filter(item=>item.id!==id);
+ for(const {skill,ai,reference} of pairs){
+  if(Number.isFinite(ai)&&Number.isFinite(reference))history.push({id,skill,ai,reference});
+ }
+ try{localStorage.setItem(mockIeltsHistoryKey,JSON.stringify(history.slice(-200)));return true;}
+ catch{return false;}
+}
+function mockIeltsHistoryMarkup(history){
+ return ['Writing','Speaking'].map(skill=>{
+  const sample=history.filter(item=>item.skill===skill);
+  if(!sample.length)return '<p>'+skill+' · hozircha juft baho yo‘q.</p>';
+  const differences=sample.map(({ai,reference})=>ai-reference);
+  const mean=differences.reduce((total,diff)=>total+Math.abs(diff),0)/sample.length;
+  const close=differences.filter(diff=>Math.abs(diff)<=.5).length;
+  return '<p><strong>'+skill+'</strong> · '+sample.length+' ta taqqoslash · o‘rtacha farq '+mean.toFixed(2)+' band · 0,5 band ichida '+close+'/'+sample.length+'</p>';
+ }).join('');
 }
 function mockIeltsCriteriaMarkup(data,slot){
  if(ieltsCriteriaMean(data)===null)return '';
@@ -2793,20 +2821,26 @@ function renderIeltsBandReport(container,state,save){
    return '<option value="'+band+'" '+(band===values[index]?'selected':'')+'>'+band.toFixed(1)+'</option>';
   }).join('');
   return '<label>'+label+'<select data-reference-band><option value="">Bandni tanlang</option>'+options+'</select></label>';
- }).join('')+'</div><p data-overall-band role="status"></p><h3>AI va ustoz bahosi</h3><p>Bir xil javobga ustoz bergan bandni kiriting. AI baholari kalibrlanmagan mashq taxminlaridir.</p><p data-band-comparison role="status" style="white-space:pre-line"></p><p data-band-storage role="status"></p><p><a href="https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail" target="_blank" rel="noopener">IELTS hisoblash qoidalari</a></p>';
+ }).join('')+'</div><p data-overall-band role="status"></p><h3>AI va ustoz bahosi</h3><p>Bir xil javobga ustoz bergan bandni kiriting. AI baholari kalibrlanmagan mashq taxminlaridir.</p><p data-band-comparison role="status" style="white-space:pre-line"></p><p data-band-storage role="status"></p><details><summary>Taqqoslash tarixi</summary><p>Hisob faqat shu brauzerda kiritilgan juft baholarga asoslanadi.</p><div data-band-history></div></details><p><a href="https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail" target="_blank" rel="noopener">IELTS hisoblash qoidalari</a></p><p><a href="https://ielts.org/cdn/computer-delivered-sample-tests-academic-writing/ielts-academic-writing-example-responses-to-parts-1-and-2-with-band-scores-and-examiner-comments.pdf" target="_blank" rel="noopener">IELTS ekspertlari baholagan Writing namunalari</a></p>';
  const fields=[...container.querySelectorAll('[data-reference-band]')];
  const output=container.querySelector('[data-overall-band]');
  const comparison=container.querySelector('[data-band-comparison]');
  const storageStatus=container.querySelector('[data-band-storage]');
+ const history=container.querySelector('[data-band-history]');
  function update(){
   const selected=fields.map(field=>field.value===''?null:Number(field.value));
   const band=overallIeltsBand(selected);
-  comparison.textContent=mockIeltsComparison(state.assessments,selected);
+  const pairs=mockIeltsPairs(state.assessments,selected);
+  comparison.textContent=mockIeltsComparison(pairs);
+  history.innerHTML=mockIeltsHistoryMarkup(readMockIeltsHistory());
   output.textContent=band===null?'Hisoblash uchun to‘rtta bandni tanlang.':'Hisoblangan Overall Band · '+band.toFixed(1)+' / 9';
  }
  for(const field of fields)field.onchange=()=>{
   state.referenceBands=fields.map(field=>field.value===''?null:Number(field.value));
-  storageStatus.textContent=save()?'Bandlar shu brauzerda saqlandi.':'Bandlarni shu brauzerda saqlab bo‘lmadi.';
+  state.comparisonId??=crypto.randomUUID();
+  const persisted=save();
+  const recorded=persisted&&saveMockIeltsPairs(state.comparisonId,mockIeltsPairs(state.assessments,state.referenceBands));
+  storageStatus.textContent=recorded?'Bandlar shu brauzerda saqlandi.':'Bandlarni yoki taqqoslash tarixini brauzerda saqlab bo‘lmadi.';
   update();
  };
  update();
