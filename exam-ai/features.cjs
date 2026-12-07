@@ -50,7 +50,7 @@ async function provider(path, body, {conversational=false, retry=false}={}) {
       generationConfig:{
         temperature:body.audio?0:0.2,
         ...(conversational?{maxOutputTokens:body.max_tokens}:{
-          responseMimeType:'application/json',responseSchema:body.audio?audioEvaluationSchema:evaluationSchema,maxOutputTokens:3500,...fastThinking
+          responseMimeType:'application/json',responseSchema:evaluationResponseSchema(body),maxOutputTokens:3500,...fastThinking
         })
       },
       contents,
@@ -102,6 +102,18 @@ const audioEvaluationSchema={
     practiceExample:{type:'STRING'}
   }
 };
+function evaluationResponseSchema(body){
+  const schema=body.audio?audioEvaluationSchema:evaluationSchema;
+  if(!body.ieltsBands)return schema;
+  return {...schema,required:[...schema.required,'ieltsBands'],properties:{...schema.properties,ieltsBands:{
+    type:'ARRAY',items:{type:'NUMBER',minimum:0,maximum:9},maxItems:4
+  }}};
+}
+const ieltsRubric={
+  Writing:'Estimate IELTS Writing criteria independently in this order: Task Achievement or Task Response, Coherence and Cohesion, Lexical Resource, Grammatical Range and Accuracy. Account for the specific task type and how completely it was addressed.',
+  Speaking:'Estimate IELTS Speaking criteria independently from the recording in this order: Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy, Pronunciation. Judge pronunciation by intelligibility, stress and rhythm. Avoid penalizing accent alone.'
+};
+const bandInstruction='Set ieltsBands to separate estimates using only half or whole bands from 0 to 9. Use 5 for partial control, 6 for generally effective use with noticeable limitations, 7 for consistently effective use with occasional lapses, and 8 for very strong sustained performance. Return an empty array when the sample is too short or the evidence is insufficient. These are uncalibrated practice estimates, independent of the 25-point practice rubric. Do not convert the 25-point scores.';
 const audioRubric=[
   'Listen to the actual speech and score task fulfillment, grammar, vocabulary, then pronunciation and fluency combined.',
   'Score task fulfillment by relevance and development, grammar by control and range, vocabulary by precision and range, and pronunciation and fluency by intelligibility and continuity.',
@@ -121,7 +133,7 @@ const speakingTaskRubric=[
   'For Speaking, use 0–5 for an unrelated answer or one that does not attempt the task, 6–10 for a minimal relevant attempt, 11–15 for partial fulfillment, 16–20 for a relevant and developed answer, and 21–25 for a fully developed answer that addresses the requested points.',
   'Score grammar, vocabulary, and the final criterion independently of relevance. Explain any missed task requirements in the feedback.'
 ].join(' ');
-function evaluationResult(content, basis, mode){
+function evaluationResult(content, basis, mode, includeBands){
   if(typeof content!=='string')throw Error('Empty assessment');
   const data=JSON.parse(content.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''));
   const feedback=typeof data?.feedback==='string'?data.feedback.trim().slice(0,6000):'';
@@ -142,7 +154,9 @@ function evaluationResult(content, basis, mode){
   const total=mode==='Speaking'
     ? Math.round((2*task+grammar+vocabulary+delivery)*100/125)
     : task+grammar+vocabulary+delivery;
-  return {feedback:disclosure+feedback+(audioNotes?'\n\n'+audioNotes:''),scores:scores.map((score,index)=>({label:criteria[index],score})),total,basis};
+  const ieltsBands=includeBands&&Array.isArray(data.ieltsBands)&&data.ieltsBands.length===4&&data.ieltsBands.every(value=>Number.isFinite(value)&&value>=0&&value<=9&&Number.isInteger(value*2))
+    ?{ieltsBands:data.ieltsBands}:{};
+  return {...ieltsBands,feedback:disclosure+feedback+(audioNotes?'\n\n'+audioNotes:''),scores:scores.map((score,index)=>({label:criteria[index],score})),total,basis};
 }
 
 const active = new Set();
@@ -227,8 +241,9 @@ module.exports = async function feature(req,path,session,send,plan) {
       const rubric=basis==='audio'
         ? audioRubric
         : 'Score task fulfillment, grammar, vocabulary, then coherence. Evaluate only the provided text. Do not make claims about pronunciation or spoken fluency.';
-      const request={model:aiModel,...(nativeAudio?{audio:nativeAudio}:{}),messages:[
-        {role:'system',content:[evaluationInstruction,rubric,input.mode==='Speaking'?speakingTaskRubric:''].filter(Boolean).join(' ')},
+      const includeBands=input.ieltsBands===true&&input.format==='IELTS'&&input.language==='English'&&(basis==='writing'||basis==='audio');
+      const request={model:aiModel,...(includeBands?{ieltsBands:true}:{}),...(nativeAudio?{audio:nativeAudio}:{}),messages:[
+        {role:'system',content:[evaluationInstruction,rubric,input.mode==='Speaking'?speakingTaskRubric:'',includeBands?ieltsRubric[input.mode]+' '+bandInstruction:''].filter(Boolean).join(' ')},
         {role:'user',content:JSON.stringify({
           language:input.language,level:input.level,mode:input.mode,basis,
           topic:typeof input.topic==='string'?input.topic.slice(0,1500):language[input.mode==='Speaking'?2:3],
@@ -241,7 +256,7 @@ module.exports = async function feature(req,path,session,send,plan) {
         const result=await provider('chat/completions',request,{retry});
         usedModel=result.model;
         try{
-          return evaluationResult(result.choices?.[0]?.message?.content,basis,input.mode);
+          return evaluationResult(result.choices?.[0]?.message?.content,basis,input.mode,includeBands);
         }catch(error){
           error.canRetryAudio=result.canRetryAudio;
           throw error;
