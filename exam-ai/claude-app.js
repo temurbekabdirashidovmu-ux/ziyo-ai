@@ -2713,6 +2713,35 @@ function readMock(id){
  }catch{}
  return null;
 }
+function overallIeltsBand(values){
+ if(values.length!==4||!values.every(value=>Number.isFinite(value)&&value>=0&&value<=9&&Number.isInteger(value*2)))return null;
+ return Math.round(values.reduce((total,value)=>total+value,0)/2)/2;
+}
+function renderIeltsBandReport(container,state,save){
+ if(!container)return;
+ const values=Array.isArray(state.referenceBands)?state.referenceBands:[];
+ const labels=['Listening','Reading','Writing','Speaking'];
+ container.innerHTML='<h2>IELTS Overall Band hisoblagichi</h2><p>Listening va Reading uchun kalibrlangan sinovdan olingan bandni, Writing va Speaking uchun ustoz bergan bandni kiriting.</p><div class="grid">'+labels.map((label,index)=>{
+  const options=Array.from({length:19},(_,i)=>{
+   const band=i/2;
+   return '<option value="'+band+'" '+(band===values[index]?'selected':'')+'>'+band.toFixed(1)+'</option>';
+  }).join('');
+  return '<label>'+label+'<select data-reference-band><option value="">Bandni tanlang</option>'+options+'</select></label>';
+ }).join('')+'</div><p data-overall-band role="status"></p><p data-band-storage role="status"></p><p><a href="https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail" target="_blank" rel="noopener">IELTS hisoblash qoidalari</a></p>';
+ const fields=[...container.querySelectorAll('[data-reference-band]')];
+ const output=container.querySelector('[data-overall-band]');
+ const storageStatus=container.querySelector('[data-band-storage]');
+ function update(){
+  const band=overallIeltsBand(fields.map(field=>field.value===''?null:Number(field.value)));
+  output.textContent=band===null?'Hisoblash uchun to‘rtta bandni tanlang.':'Hisoblangan Overall Band · '+band.toFixed(1)+' / 9';
+ }
+ for(const field of fields)field.onchange=()=>{
+  state.referenceBands=fields.map(field=>field.value===''?null:Number(field.value));
+  storageStatus.textContent=save()?'Bandlar shu brauzerda saqlandi.':'Bandlarni shu brauzerda saqlab bo‘lmadi.';
+  update();
+ };
+ update();
+}
 function showMock(id){
  if(!Object.hasOwn(mockPapers,id)){
   app.innerHTML=`<section class="mock-hero"><h1>Imtihon sinovlari</h1><p>Listening, Reading, Writing va Speaking mashqlarini vaqt bilan ishlang. Yakunda javoblaringizni izohlari bilan ko‘ring.</p></section>
@@ -2770,9 +2799,10 @@ function showMock(id){
    });
    const feedback=['Writing 1','Writing 2','Speaking'].map((name,index)=>{
     const data=state.assessments[index];
-    return '<article><h3>'+name+'</h3><p>'+esc(data?.feedback||'AI bahosi olinmagan.')+'</p>'+(Number.isInteger(data?.total)?'<b>'+data.total+'/100</b>':'')+'</article>';
+    return '<article><h3>'+name+'</h3><p>'+esc(data?.feedback||'AI bahosi olinmagan.')+'</p>'+(Number.isInteger(data?.total)?'<b>'+data.total+'/100</b>':'')+(state.text[index]?.trim()?'<details><summary>Yozilgan javobni ko‘rish</summary><p style="white-space:pre-wrap">'+esc(state.text[index])+'</p></details>':'')+'</article>';
    }).join('');
-   app.innerHTML='<section class="mock-hero"><h1>Sinov natijasi</h1><p>Listening va Reading natijalari to‘g‘ri javoblar sonida ko‘rsatiladi. IELTS tayanch nuqtalari rasmiy jadvaldan olingan. Bu sinov savollari alohida kalibrlanmagan. Writing va Speaking baholari mashq ballidir.</p><button class="secondary" data-page="mock">Boshqa sinov</button></section>'+reports.join('')+'<section><h2>Writing va Speaking</h2>'+feedback+'</section><section><h2>Keyingi mashq</h2><p>'+esc(missed.includes('Listening')?'Audiodagi vaqt, shart va istisnolarni alohida yozib mashq qiling.':missed.includes('Reading')?'Har bir javob uchun matndagi dalilni belgilang.':'Yozma va og‘zaki javobda har asosiy fikrga sabab yoki misol qo‘shing.')+'</p><button data-page="ziyo">Ziyo bilan mashq</button> <button class="secondary" id="mock-restart">Qayta ishlash</button></section>';
+   app.innerHTML='<section class="mock-hero"><h1>Sinov natijasi</h1><p>Listening va Reading natijalari to‘g‘ri javoblar sonida ko‘rsatiladi. IELTS tayanch nuqtalari rasmiy jadvaldan olingan. Bu sinov savollari alohida kalibrlanmagan. Writing va Speaking baholari mashq ballidir.</p><button class="secondary" data-page="mock">Boshqa sinov</button></section>'+reports.join('')+'<section><h2>Writing va Speaking</h2>'+feedback+'</section>'+(id==='ielts'?'<section id="mock-band-report"></section>':'')+'<section><h2>Keyingi mashq</h2><p>'+esc(missed.includes('Listening')?'Audiodagi vaqt, shart va istisnolarni alohida yozib mashq qiling.':missed.includes('Reading')?'Har bir javob uchun matndagi dalilni belgilang.':'Yozma va og‘zaki javobda har asosiy fikrga sabab yoki misol qo‘shing.')+'</p><button data-page="ziyo">Ziyo bilan mashq</button> <button class="secondary" id="mock-restart">Qayta ishlash</button></section>';
+   renderIeltsBandReport($('#mock-band-report'),state,save);
    $('#mock-restart').onclick=()=>{state=null;try{localStorage.removeItem(mockKey(id));}catch{}render();jumpToApp();};
    return;
   }
