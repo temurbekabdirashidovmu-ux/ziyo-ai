@@ -2757,6 +2757,32 @@ function overallIeltsBand(values){
  if(values.length!==4||!values.every(value=>Number.isFinite(value)&&value>=0&&value<=9&&Number.isInteger(value*2)))return null;
  return Math.round(values.reduce((total,value)=>total+value,0)/2)/2;
 }
+const mockIeltsCriteria=[
+ ['Topshiriqni bajarish','Fikrlar izchilligi','Lug‘at boyligi','Grammatika'],
+ ['Topshiriqqa javob','Fikrlar izchilligi','Lug‘at boyligi','Grammatika'],
+ ['Ravonlik va izchillik','Lug‘at boyligi','Grammatika','Talaffuz']
+];
+function ieltsCriteriaMean(result){
+ const bands=result?.ieltsBands;
+ return Array.isArray(bands)&&bands.length===4&&bands.every(value=>Number.isFinite(value)&&value>=0&&value<=9&&Number.isInteger(value*2))
+  ?bands.reduce((sum,value)=>sum+value,0)/4:null;
+}
+function mockIeltsComparison(assessments,teacher){
+ const first=ieltsCriteriaMean(assessments[0]),second=ieltsCriteriaMean(assessments[1]);
+ const speech=ieltsCriteriaMean(assessments[2]);
+ return [['Writing',first===null||second===null?null:(first+second*2)/3,teacher[2]],['Speaking',speech,teacher[3]]]
+  .map(([label,estimate,verified])=>{
+   if(estimate===null)return label+' · AI bandi olinmagan.';
+   const band=Math.round(estimate*2)/2;
+   const difference=Number.isFinite(verified)?' · ustoz '+verified.toFixed(1)+' · farq '+Math.abs(band-verified).toFixed(1):' · solishtirish uchun ustoz bandini kiriting.';
+   return label+' · AI taxmini '+band.toFixed(1)+difference;
+  }).join('\n');
+}
+function mockIeltsCriteriaMarkup(data,slot){
+ if(ieltsCriteriaMean(data)===null)return '';
+ return '<details><summary>AI bandlari · mezonlar bo‘yicha</summary><ul>'+mockIeltsCriteria[slot].map((label,index)=>
+  '<li>'+esc(label)+' · '+data.ieltsBands[index].toFixed(1)+'</li>').join('')+'</ul></details>';
+}
 function renderIeltsBandReport(container,state,save){
  if(!container)return;
  const values=Array.isArray(state.referenceBands)?state.referenceBands:[];
@@ -2767,12 +2793,15 @@ function renderIeltsBandReport(container,state,save){
    return '<option value="'+band+'" '+(band===values[index]?'selected':'')+'>'+band.toFixed(1)+'</option>';
   }).join('');
   return '<label>'+label+'<select data-reference-band><option value="">Bandni tanlang</option>'+options+'</select></label>';
- }).join('')+'</div><p data-overall-band role="status"></p><p data-band-storage role="status"></p><p><a href="https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail" target="_blank" rel="noopener">IELTS hisoblash qoidalari</a></p>';
+ }).join('')+'</div><p data-overall-band role="status"></p><h3>AI va ustoz bahosi</h3><p>Bir xil javobga ustoz bergan bandni kiriting. AI baholari kalibrlanmagan mashq taxminlaridir.</p><p data-band-comparison role="status" style="white-space:pre-line"></p><p data-band-storage role="status"></p><p><a href="https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail" target="_blank" rel="noopener">IELTS hisoblash qoidalari</a></p>';
  const fields=[...container.querySelectorAll('[data-reference-band]')];
  const output=container.querySelector('[data-overall-band]');
+ const comparison=container.querySelector('[data-band-comparison]');
  const storageStatus=container.querySelector('[data-band-storage]');
  function update(){
-  const band=overallIeltsBand(fields.map(field=>field.value===''?null:Number(field.value)));
+  const selected=fields.map(field=>field.value===''?null:Number(field.value));
+  const band=overallIeltsBand(selected);
+  comparison.textContent=mockIeltsComparison(state.assessments,selected);
   output.textContent=band===null?'Hisoblash uchun to‘rtta bandni tanlang.':'Hisoblangan Overall Band · '+band.toFixed(1)+' / 9';
  }
  for(const field of fields)field.onchange=()=>{
@@ -2839,7 +2868,7 @@ function showMock(id){
    });
    const feedback=['Writing 1','Writing 2','Speaking'].map((name,index)=>{
     const data=state.assessments[index];
-    return '<article><h3>'+name+'</h3><p>'+esc(data?.feedback||'AI bahosi olinmagan.')+'</p>'+(Number.isInteger(data?.total)?'<b>'+data.total+'/100</b>':'')+(state.text[index]?.trim()?'<details><summary>Yozilgan javobni ko‘rish</summary><p style="white-space:pre-wrap">'+esc(state.text[index])+'</p></details>':'')+'</article>';
+    return '<article><h3>'+name+'</h3><p>'+esc(data?.feedback||'AI bahosi olinmagan.')+'</p>'+(Number.isInteger(data?.total)?'<b>'+data.total+'/100</b>':'')+(id==='ielts'?mockIeltsCriteriaMarkup(data,index):'')+(state.text[index]?.trim()?'<details><summary>Yozilgan javobni ko‘rish</summary><p style="white-space:pre-wrap">'+esc(state.text[index])+'</p></details>':'')+'</article>';
    }).join('');
    app.innerHTML='<section class="mock-hero"><h1>Sinov natijasi</h1><p>Listening va Reading natijalari to‘g‘ri javoblar sonida ko‘rsatiladi. IELTS tayanch nuqtalari rasmiy jadvaldan olingan. Bu sinov savollari alohida kalibrlanmagan. Writing va Speaking baholari mashq ballidir.</p><button class="secondary" data-page="mock">Boshqa sinov</button></section>'+reports.join('')+'<section><h2>Writing va Speaking</h2>'+feedback+'</section>'+(id==='ielts'?'<section id="mock-band-report"></section>':'')+'<section><h2>Keyingi mashq</h2><p>'+esc(missed.includes('Listening')?'Audiodagi vaqt, shart va istisnolarni alohida yozib mashq qiling.':missed.includes('Reading')?'Har bir javob uchun matndagi dalilni belgilang.':'Yozma va og‘zaki javobda har asosiy fikrga sabab yoki misol qo‘shing.')+'</p><button data-page="ziyo">Ziyo bilan mashq</button> <button class="secondary" id="mock-restart">Qayta ishlash</button></section>';
    renderIeltsBandReport($('#mock-band-report'),state,save);
@@ -2974,7 +3003,7 @@ function showMock(id){
     controller.signal.throwIfAborted();
     if(!audio.audio&&(state.text[slot]??'').trim().length<3)throw Error('Javob yozing yoki audio yozuvini tayyorlang.');
     const response=await fetch('/api/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({
-     ...audio,language:paper.language,format:paper.format,level:paper.level,mode:mockSteps[step],
+     ...audio,ieltsBands:id==='ielts',language:paper.language,format:paper.format,level:paper.level,mode:mockSteps[step],
      part:step===2?'Task '+(slot+1):'Parts 1–3',topic:step===2?paper.writing[slot]:paper.speaking,answer:state.text[slot]??''
     })});
     const data=await response.json();
