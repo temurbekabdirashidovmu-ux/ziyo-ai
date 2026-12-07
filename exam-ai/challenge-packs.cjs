@@ -77,3 +77,26 @@ const expandedPacks=Array.from({length:152},(_,index)=>{
  return {title:(index+1)+'-paket · '+(index<76?'Go':'Premium'),questions};
 });
 Object.assign(module.exports,{expandedBank,expandedPacks});
+
+const largePackSize=20;
+const largePacksPerBank=500;
+const largeBanks=Array.from({length:9},(_,index)=>'Kengaytirilgan mashqlar · '+(index+1)+'-to‘plam');
+const largeBankIndex=new Map(largeBanks.map((name,index)=>[name,index]));
+function largeQuestions(bank,batch){
+ const collection=largeBankIndex.get(bank);
+ if(collection===undefined||!Number.isInteger(batch)||batch<0||batch>=largePacksPerBank)return [];
+ const sequence=collection*largePacksPerBank+batch;
+ const n=1200+sequence*2;
+ return Array.from({length:largePackSize},(_,slot)=>{
+  const family=(sequence*11+slot*7)%allSubjects.length;
+  const [topic,make]=allSubjects[family];
+  const [q,answer,wrong,why]=make(n);
+  const a=((sequence*17+slot*137+family*31)%37)%4;
+  const o=wrong.map(String);
+  o.splice(a,0,String(answer));
+  if(o.length!==4||new Set(o).size!==4)throw Error('Duplicate options: '+q);
+  const explanation=why.replace(/\bn\b/g,String(n)).replace(/\b(\d+)n\b/g,(_,coefficient)=>coefficient+' × '+n);
+  return {q,o,a,why:explanation,topic};
+ });
+}
+Object.assign(module.exports,{largeBanks,largeBankIndex,largeQuestions,largePacksPerBank,largePackSize});
