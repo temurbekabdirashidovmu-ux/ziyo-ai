@@ -24,7 +24,12 @@ for(const [bank,packs] of Object.entries({...require('./science-practice.cjs'),.
 
 for(const [bank,packs] of Object.entries(require('./remaining-practice.cjs'))){
   const original=banks[bank];
-  banks[bank]=[...(original[0]?.questions?original:[{title:'Asosiy savollar',questions:original}]),...packs];
+  const existing=original[0]?.questions?original
+    :Array.from({length:Math.ceil(original.length/20)},(_,index)=>({
+      title:original.length<=20?'Asosiy savollar':(index+1)+'-paket',
+      questions:original.slice(index*20,index*20+20)
+    }));
+  banks[bank]=[...existing,...packs];
 }
 
 function packageCount(entries) {
