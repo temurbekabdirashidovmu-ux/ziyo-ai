@@ -332,9 +332,12 @@ function renderEvaluation(data){
  box.replaceChildren();
  const rows=data?.scores||[];
  if(!rows.length)return;
+ const total=Number.isInteger(data.total)?data.total:rows.reduce((sum,row)=>sum+row.score,0);
+ const weighting=data.basis!=='writing'&&Number.isInteger(data.total)
+  ? '<p>Jami ballda topshiriqqa moslik 40%, qolgan mezonlar 20% dan hisoblanadi.</p>':'';
  box.innerHTML='<h3>AI mashq bahosi</h3>'+rows.map(({label,score})=>
   '<div class="crit"><span>'+esc(label)+'</span><div class="bar" aria-hidden="true"><i style="width:'+score*4+'%"></i></div><b>'+score+'/25</b></div>'
- ).join('')+'<p><b>Jami · '+rows.reduce((total,row)=>total+row.score,0)+'/'+rows.length*25+'</b></p>';
+ ).join('')+'<p><b>Jami · '+total+'/'+rows.length*25+'</b></p>'+weighting;
 }
 microphone=speakingRecorder(voice,syncEvaluation);
 answer.addEventListener('input',()=>{if(result)renderEvaluation();});
