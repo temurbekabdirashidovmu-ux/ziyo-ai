@@ -320,7 +320,7 @@ function syncEvaluation(){
  const file=microphone?.snapshot()?.file;
  if(file!==lastAudioFile){
   lastAudioFile=file;
-  if(result)renderEvaluation();
+  if(!evaluationController)renderEvaluation();
  }
  for(const control of taskControls)control.disabled=busy;
  $('#skill-prev').disabled=busy||questionIndex===0;
@@ -340,7 +340,7 @@ function renderEvaluation(data){
  ).join('')+'<p><b>Jami · '+total+'/'+rows.length*25+'</b></p>'+weighting;
 }
 microphone=speakingRecorder(voice,syncEvaluation);
-answer.addEventListener('input',()=>{if(result)renderEvaluation();});
+answer.addEventListener('input',()=>{if(!evaluationController)renderEvaluation();});
 stopMic=()=>microphone.stop('Mashq vaqti tugadi.');
 function saveDraft(){
  if(!activeTask)return;
@@ -376,6 +376,10 @@ closeEvaluation=()=>{
 clearDraft();
 evalButton.onclick=async()=>{
  if(evaluationController||microphone.busy())return;
+ if(!navigator.onLine){
+  evalOutput.textContent='Internet aloqasi uzilgan. Ulangach, shu javobni qayta yuboring.';
+  return;
+ }
  const controller=new AbortController();
  evaluationController=controller;
  microphone.lock(true);
@@ -390,6 +394,7 @@ evalButton.onclick=async()=>{
    format:$('#exam-format').value,part:$('#skill-part').value
   };
   if(voiceMode())Object.assign(payload,await microphone.payload());
+  controller.signal.throwIfAborted();
   if(!payload.audio&&payload.answer.length<3)throw Error('Javob yozing yoki audio tanlang.');
   const response=await fetch('/api/evaluate',{
    method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
