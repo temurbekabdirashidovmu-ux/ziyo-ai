@@ -11,6 +11,7 @@ const feature = require('./features.cjs');
 const manualOrders = require('./manual-orders.cjs');
 const {database,rpc} = require('./database.cjs');
 const {banksFor, canPlayAudio, summary} = require('./practice-data.cjs');
+const freeChallenge = banksFor('free');
 const practiceBanks = Object.fromEntries(['go','premium'].map(plan=>[plan,JSON.stringify(banksFor(plan))]));
 const photos = new Map(uiFs.readdirSync(uiPath.join(__dirname,'photos')).filter(name=>/^\d+\.webp$/.test(name)).map(name=>[
   '/photos/'+name,uiFs.readFileSync(uiPath.join(__dirname,'photos',name))
@@ -219,6 +220,7 @@ http.createServer(async (req,res)=>{
       return send(200,{ok:true});
     }catch{return send(503,{error:'Account database unavailable'});}
   }
+  if (req.method === 'GET' && path === '/api/challenge/free') return send(200,freeChallenge);
   if (req.method === 'GET' && path === '/api/catalog') return send(200, summary);
   let plan;
   const practiceRead = ['GET','HEAD'].includes(req.method) && (path === '/api/banks' || audioFiles.has(path));
