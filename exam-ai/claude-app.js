@@ -180,12 +180,18 @@ helperReact(app,'ready',profile?.nickname?'Salom, '+profile.nickname+'! '+(recom
 if(recommendation)$('#learning-start').onclick=()=>page(recommendation.page,recommendation);
 }
 if(p==='review'){
- const session=nextReview(banks);
+ const loading=document.createElement('section');
+ loading.textContent='Takrorlash savollari yuklanmoqda…';
+ app.replaceChildren(loading);
+ let session;
+ try{session=await nextReview(banks,loadBankPackage);}
+ catch(error){if(version===pageVersion)loading.textContent=error.message;return;}
+ if(version!==pageVersion)return;
  if(session)startQuiz(session);
  else app.innerHTML='<section><h2>Takrorlash</h2><p>Hozir ochiq paketlaringda takrorlashga tayyor savol yo‘q.</p><button data-page="quiz">Mashqlarga qaytish</button></section>';
 }
 if(p==='quiz'){
- app.innerHTML='<section><h2>Testlarni tanlang</h2><button class="secondary" data-page="sources">Rasmiy namunalar</button><label>Yo‘nalish<select id="bank">'+Object.entries(banks).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.reduce((sum,x)=>sum+(x.questions?.length||1),0)+')</option>').join('')+'</select></label><label>Variant<select id="batch"></select></label><p id="batch-info"></p><p id="batch-source" hidden><a target="_blank" rel="noopener">UZBMB spetsifikatsiyasi</a></p><button id="start">Boshlash</button></section>';
+ app.innerHTML='<section><h2>Testlarni tanlang</h2><button class="secondary" data-page="sources">Rasmiy namunalar</button><label>Yo‘nalish<select id="bank">'+Object.entries(banks).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(k)+' ('+v.reduce((sum,x)=>sum+(x.questionCount??x.questions?.length??1),0)+')</option>').join('')+'</select></label><label>Variant<select id="batch"></select></label><p id="batch-info"></p><p id="batch-source" hidden><a target="_blank" rel="noopener">UZBMB spetsifikatsiyasi</a></p><button id="start">Boshlash</button></section>';
  const update=()=>{
   const items=banks[$('#bank').value];
   const variants=items[0]?.questions?items.map(item=>item.title):Array.from({length:Math.ceil(items.length/20)},(_,i)=>(i+1)+'-paket');
@@ -203,10 +209,21 @@ if(p==='quiz'){
  if(recommendation?.bank&&Object.hasOwn(banks,recommendation.bank))$('#bank').value=recommendation.bank;
  $('#bank').onchange();
  if(recommendation?.level===2&&$('#batch').options.length>1){$('#batch').selectedIndex=Math.floor($('#batch').options.length/2);updateSource();}
- $('#start').onclick=()=>{
+ const start=$('#start');
+ start.onclick=async()=>{
   const bank=$('#bank').value,batch=+$('#batch').value,items=banks[bank];
-  const variant=items[batch]?.questions?items[batch]:null,qs=variant?.questions||items.slice(batch*20,batch*20+20);
-  startQuiz({bank,batch,qs,variant});
+  let variant=items[batch]?.questions?items[batch]:null;
+  if(variant?.onDemand){
+   start.disabled=true;
+   const status=$('#batch-info');
+   status.textContent='Paket yuklanmoqda…';
+   try{variant={...variant,questions:await loadBankPackage(bank,batch)};}
+   catch(error){if(version===pageVersion)status.textContent=error.message;return;}
+   finally{start.disabled=false;}
+   if(version!==pageVersion||$('#bank').value!==bank||Number($('#batch').value)!==batch)return;
+  }
+  const qs=variant?.questions||items.slice(batch*20,batch*20+20);
+  if(qs.length)startQuiz({bank,batch,qs,variant});
  };
 }
 if(p==='skills'){app.innerHTML='<section><h2>Speaking / Writing</h2><label>Til<select id="lang">'+languages.map(l=>'<option>'+esc(l[1])+'</option>').join('')+'</select></label><label>Rejim<select id="skill-regime"><option value="AUTO">Imtihon — avtomatik CEFR</option><option value="practice">Mashq — darajani tanlash</option></select></label><label id="target-level" hidden>Daraja<select id="level">'+['A1','A2','B1','B2','C1','C2'].map(l=>'<option>'+l+'</option>').join('')+'</select></label><label>Format<select id="exam-format"><option>Multilevel</option><option value="IELTS">IELTS Academic</option><option value="Goethe">Goethe-Zertifikat B2</option><option value="TELC">telc Deutsch B2</option><option>Umumiy mashq</option></select></label><label>Ko‘nikma<select id="mode"><option>Speaking</option><option>Writing</option></select></label><label>Qism<select id="skill-part"></select></label><div class="actions"><button id="new-variant" class="secondary">Yangi variant</button><button id="start-skill" class="secondary">Taymerni boshlash</button><span id="skill-clock"></span><button id="skill-prev" class="secondary">Oldingi savol</button><button id="skill-next" class="secondary">Keyingi savol</button></div><h3 id="topic"></h3><div id="skill-material"></div><p id="skill-note" hidden></p><div id="skill-pictures" style="display:flex;gap:12px;flex-wrap:wrap"></div><p id="skill-limit"></p><textarea id="answer" rows="7" maxlength="6000" placeholder="Javobingizni yozing"></textarea><small id="wc"></small><div id="evaluate-controls"><div id="voice" class="speaking-recorder">'+recorderMarkup+'</div><p>Norasmiy baholash. Javobni yuborishda shaxsiy ma’lumotlarni yozma.</p><button>AI bilan baholash</button><output role="status" style="display:block;white-space:pre-wrap"></output></div><div id="score-box"></div></section>';
@@ -639,6 +656,11 @@ function showWeekly(packId,plans,synced){
  enter();
  app.querySelector('h1').focus({preventScroll:true});
  jumpToApp();
+}
+async function loadBankPackage(bank,batch){
+ const query=new URLSearchParams({bank,batch});
+ const data=await call('/api/bank-package?'+query);
+ return data.questions;
 }
 function startQuiz(session){
  const started=Date.now();
