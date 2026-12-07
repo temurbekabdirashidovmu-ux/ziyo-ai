@@ -117,7 +117,11 @@ const evaluationInstruction=[
   'Return only a JSON object with status, feedback and scores. For enough evidence, set status to "scored" and return four integer scores between 0 and 25 in the exact order specified. For silence, unusable audio, or too little assessable answer, set status to "insufficient", return scores:[], and explain how to retry.',
   'Write feedback in under 150 words with concrete examples from the answer, corrections, and one next practice step. In a partner task assess only the recorded learner and say partner interaction is unavailable when there is no partner.'
 ].join(' ');
-function evaluationResult(content, basis){
+const speakingTaskRubric=[
+  'For Speaking, use 0–5 for an unrelated answer or one that does not attempt the task, 6–10 for a minimal relevant attempt, 11–15 for partial fulfillment, 16–20 for a relevant and developed answer, and 21–25 for a fully developed answer that addresses the requested points.',
+  'Score grammar, vocabulary, and the final criterion independently of relevance. Explain any missed task requirements in the feedback.'
+].join(' ');
+function evaluationResult(content, basis, mode){
   if(typeof content!=='string')throw Error('Empty assessment');
   const data=JSON.parse(content.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''));
   const feedback=typeof data?.feedback==='string'?data.feedback.trim().slice(0,6000):'';
@@ -134,7 +138,11 @@ function evaluationResult(content, basis){
     typeof data.practiceExample==='string'&&data.practiceExample.trim()?'Mashq uchun yangi namuna · '+data.practiceExample.trim().slice(0,400):''
   ].filter(Boolean).join('\n'):'';
   const criteria=['Topshiriq','Grammatika','Lug‘at',basis==='audio'?'Talaffuz va ravonlik':'Izchillik'];
-  return {feedback:disclosure+feedback+(audioNotes?'\n\n'+audioNotes:''),scores:scores.map((score,index)=>({label:criteria[index],score})),basis};
+  const [task,grammar,vocabulary,delivery]=scores;
+  const total=mode==='Speaking'
+    ? Math.round((2*task+grammar+vocabulary+delivery)*100/125)
+    : task+grammar+vocabulary+delivery;
+  return {feedback:disclosure+feedback+(audioNotes?'\n\n'+audioNotes:''),scores:scores.map((score,index)=>({label:criteria[index],score})),total,basis};
 }
 
 const active = new Set();
@@ -220,7 +228,7 @@ module.exports = async function feature(req,path,session,send,plan) {
         ? audioRubric
         : 'Score task fulfillment, grammar, vocabulary, then coherence. Evaluate only the provided text. Do not make claims about pronunciation or spoken fluency.';
       const request={model:aiModel,...(nativeAudio?{audio:nativeAudio}:{}),messages:[
-        {role:'system',content:evaluationInstruction+' '+rubric},
+        {role:'system',content:[evaluationInstruction,rubric,input.mode==='Speaking'?speakingTaskRubric:''].filter(Boolean).join(' ')},
         {role:'user',content:JSON.stringify({
           language:input.language,level:input.level,mode:input.mode,basis,
           topic:typeof input.topic==='string'?input.topic.slice(0,1500):language[input.mode==='Speaking'?2:3],
@@ -233,7 +241,7 @@ module.exports = async function feature(req,path,session,send,plan) {
         const result=await provider('chat/completions',request,{retry});
         usedModel=result.model;
         try{
-          return evaluationResult(result.choices?.[0]?.message?.content,basis);
+          return evaluationResult(result.choices?.[0]?.message?.content,basis,input.mode);
         }catch(error){
           error.canRetryAudio=result.canRetryAudio;
           throw error;
