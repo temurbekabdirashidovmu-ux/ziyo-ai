@@ -869,20 +869,6 @@ document.addEventListener('click',event=>{
 const mockPapers={
  ielts:{
   title:'IELTS Academic · 4 bo‘limli sinov',language:'English',format:'IELTS',level:'AUTO',
-  listening:'The university repair workshop will take place in the science building this Saturday. Although the doors open at nine, the safety briefing starts at nine thirty and everyone must attend. Bring one broken household item small enough to carry. The workshop provides tools, but participants should bring any batteries their item needs. Registration closes on Thursday, unless all twelve places are booked earlier.',
-  reading:'A coastal town installed sensors to detect when public waste bins were nearly full. During the first month, the collection teams kept their existing routes while the researchers compared predicted and actual fill levels. Only after the sensors were calibrated did the town change its routes. Fuel use then fell, but the researchers cautioned that the trial took place outside the tourist season. They proposed repeating the trial in summer before expanding the system.',
-  listen:[
-   ['When does the compulsory briefing begin?',['09:00','09:30','10:00','12:00'],1,'Opening time and briefing time are different. The briefing starts at 09:30.'],
-   ['What may participants need to supply?',['Tools','A safety kit','Batteries','A workbench'],2,'The workshop supplies tools. Batteries for the item are the participant’s responsibility.'],
-   ['What could make registration close before Thursday?',['Too few registrations','A change of venue','A delayed briefing','All twelve places being taken'],3,'“Unless all twelve places are booked earlier” gives the condition.'],
-   ['Which item fits the workshop rules?',['A broken portable radio','A working laptop','A large broken refrigerator','Two working lamps'],0,'The rule is one broken household item small enough to carry.']
-  ],
-  read:[
-   ['Why did the teams initially keep their routes?',['To increase fuel use','To check sensor readings against real conditions','To attract tourists','To remove the sensors'],1,'The researchers first compared predictions with actual fill levels.'],
-   ['Which happened immediately before the route change?',['Summer started','Fuel use was measured for the final report','The sensors were calibrated','Other towns introduced the system'],2,'The passage says routes changed only after calibration.'],
-   ['Why is it too early to generalise the result?',['The trial excluded the tourist season','The sensors were never installed','Tourists refused to use the bins','The revised routes increased fuel use'],0,'Summer can involve different levels and patterns of waste.'],
-   ['What is proposed as the next step?',['Remove the bins','Expand the system immediately','Return to the original routes permanently','Repeat the trial in summer'],3,'The final sentence proposes another trial before expansion.']
-  ],
   writing:[
    'Task 1. A college survey reports transport choices in 2020 and 2025: bus 40% → 34%, car 28% → 20%, bicycle 12% → 24%, walking 20% → 22%. Summarise the main features and make relevant comparisons. Write at least 150 words.',
    'Task 2. Some cities are replacing car parking with spaces for walking and cycling. To what extent do you agree or disagree? Explain your position with reasons and examples. Write at least 250 words.'
@@ -891,20 +877,6 @@ const mockPapers={
  },
  german:{
   title:'Nemis Multilevel · 4 bo‘limli sinov',language:'German',format:'Multilevel',level:'AUTO',
-  listening:'Guten Tag. Der Sprachabend findet dieses Mal im zweiten Stock der Stadtbibliothek statt. Der Raum im Erdgeschoss wird renoviert. Der Einlass ist ab achtzehn Uhr möglich, das Programm beginnt um halb sieben. Wer am Gespräch teilnehmen möchte, muss sich spätestens am Mittwoch online anmelden. Für Besucherinnen und Besucher, die nur zuhören möchten, ist keine Anmeldung nötig.',
-  reading:'Eine Schule hat ein Leihsystem für Fahrräder eingeführt. Zunächst durften nur Lernende teilnehmen, die mindestens zwei Kilometer von der Schule entfernt wohnten. Weil nach den ersten Wochen mehrere Räder regelmäßig ungenutzt blieben, öffnete die Schule das Angebot auch für kürzere Wege. Seitdem werden mehr Räder ausgeliehen. Ob dadurch weniger Eltern ihre Kinder mit dem Auto bringen, soll eine Befragung am Ende des Halbjahrs klären.',
-  listen:[
-   ['Wo findet der Sprachabend statt?',['Im Erdgeschoss','Im ersten Stock','Im zweiten Stock','In der Schule'],2,'Der neue Veranstaltungsort liegt im zweiten Stock der Stadtbibliothek.'],
-   ['Wann beginnt das Programm?',['18:00','18:30','19:00','19:30'],1,'„Halb sieben“ bedeutet 18:30. Ab 18 Uhr ist nur der Einlass.'],
-   ['Wer braucht keine Anmeldung?',['Personen, die nur zuhören','Alle, die online teilnehmen','Personen, die am Gespräch teilnehmen','Alle, die vor 18 Uhr kommen'],0,'Die Anmeldung gilt für Personen, die am Gespräch teilnehmen möchten.'],
-   ['Warum wird der Raum im Erdgeschoss nicht genutzt?',['Er ist zu klein','Die Bibliothek ist geschlossen','Der Abend wurde abgesagt','Der Raum wird renoviert'],3,'Die Renovierung ist der Grund für den Raumwechsel.']
-  ],
-  read:[
-   ['Warum wurde das Angebot erweitert?',['Weil Fahrräder häufig übrig blieben','Weil der Unterricht später begann','Weil die Schule umgezogen war','Weil alle Räder bereits vergeben waren'],0,'Mehrere Räder blieben regelmäßig ungenutzt. Deshalb wurde der Kreis der Teilnehmenden erweitert.'],
-   ['Wer durfte am Anfang teilnehmen?',['Alle Eltern','Nur Lernende aus genau zwei Kilometern Entfernung','Lernende mit einem Schulweg von mindestens zwei Kilometern','Nur Lernende, die zu Fuß zur Schule kamen'],2,'„Mindestens“ schließt zwei Kilometer und längere Wege ein.'],
-   ['Welche Wirkung wurde bereits beobachtet?',['Weniger Autos vor der Schule','Mehr ausgeliehene Räder','Kürzere Schulwege','Weniger Teilnehmende'],1,'Der Text belegt bisher nur den Anstieg der Ausleihen.'],
-   ['Was soll die spätere Befragung klären?',['Wie viel ein Fahrrad kostet','Wann das System gestartet wurde','Wie viele Räder repariert werden müssen','Ob weniger Kinder mit dem Auto gebracht werden'],3,'Diese Wirkung ist noch offen und wird am Halbjahresende untersucht.']
-  ],
   writing:[
    'Eine Freundin möchte einen Sprachkurs besuchen. Schreiben Sie ihr, welchen Kurs Sie empfehlen, warum er passt und wann Sie gemeinsam hingehen können.',
    'Schreiben Sie einen Forumsbeitrag über kostenlose öffentliche Verkehrsmittel. Nennen Sie einen Vorteil und einen Nachteil, begründen Sie Ihre Meinung und machen Sie einen konkreten Vorschlag.'
@@ -913,12 +885,1831 @@ const mockPapers={
  }
 };
 const mockSteps=['Listening','Reading','Writing','Speaking'];
-const mockMinutes=[8,10,35,10];
-const mockKey=id=>'exam-ai-mock-v1-'+id;
+const mockFullGroups={
+ "ielts": [
+  [
+   [
+    "This is a message from Riverside Library about a reading workshop. We had planned to use the upstairs study room, but the speaker needs a projector. Please go to the main hall instead. The session now starts at 10 rather than 9. Arrive 15 minutes early. We have 16 places, so book in advance.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the main hall",
+       "the upstairs study room",
+       "the reception desk",
+       "the outdoor stage"
+      ],
+      0,
+      "The updated venue is the main hall."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "9:00",
+       "11:00",
+       "12:00",
+       "10:00"
+      ],
+      3,
+      "The original time was replaced by 10:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "the session was cancelled",
+       "no one booked a place",
+       "the speaker needs a projector",
+       "the organiser moved to another town"
+      ],
+      2,
+      "The reason given is that the speaker needs a projector."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "10",
+       "15",
+       "20",
+       "25"
+      ],
+      1,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Bring their own projector",
+       "Book a place in advance",
+       "Call after the session",
+       "Wait at the original venue"
+      ],
+      1,
+      "There are only 16 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "This is a message from West Park Centre about a bicycle repair session. We had planned to use the courtyard, but heavy rain is expected. Please go to the covered garage instead. The session now starts at 11 rather than 9. Arrive 15 minutes early. We have 19 places, so book in advance.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the courtyard",
+       "the reception desk",
+       "the covered garage",
+       "the outdoor stage"
+      ],
+      2,
+      "The updated venue is the covered garage."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "11:00",
+       "9:00",
+       "12:00",
+       "13:00"
+      ],
+      0,
+      "The original time was replaced by 11:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "the session was cancelled",
+       "no one booked a place",
+       "the organiser moved to another town",
+       "heavy rain is expected"
+      ],
+      3,
+      "The reason given is that heavy rain is expected."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "10",
+       "20",
+       "15",
+       "25"
+      ],
+      2,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Bring their own projector",
+       "Book a place in advance",
+       "Call after the session",
+       "Wait at the original venue"
+      ],
+      1,
+      "There are only 19 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "This is a message from Central Station about a travel information session. We had planned to use the ticket hall, but a rail group needs the ticket hall. Please go to the waiting room instead. The session now starts at 10 rather than 9. Arrive 15 minutes early. We have 22 places, so book in advance.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the ticket hall",
+       "the waiting room",
+       "the reception desk",
+       "the outdoor stage"
+      ],
+      1,
+      "The updated venue is the waiting room."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "9:00",
+       "11:00",
+       "10:00",
+       "12:00"
+      ],
+      2,
+      "The original time was replaced by 10:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "a rail group needs the ticket hall",
+       "the session was cancelled",
+       "no one booked a place",
+       "the organiser moved to another town"
+      ],
+      0,
+      "The reason given is that a rail group needs the ticket hall."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "10",
+       "20",
+       "25",
+       "15"
+      ],
+      3,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Bring their own projector",
+       "Call after the session",
+       "Book a place in advance",
+       "Wait at the original venue"
+      ],
+      2,
+      "There are only 22 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "This is a message from Maple Community Centre about a language exchange. We had planned to use the café, but the café closes early. Please go to the small hall instead. The session now starts at 11 rather than 9. Arrive 15 minutes early. We have 25 places, so book in advance.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the small hall",
+       "the café",
+       "the reception desk",
+       "the outdoor stage"
+      ],
+      0,
+      "The updated venue is the small hall."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "9:00",
+       "11:00",
+       "12:00",
+       "13:00"
+      ],
+      1,
+      "The original time was replaced by 11:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "the session was cancelled",
+       "no one booked a place",
+       "the café closes early",
+       "the organiser moved to another town"
+      ],
+      2,
+      "The reason given is that the café closes early."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "15",
+       "10",
+       "20",
+       "25"
+      ],
+      0,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Bring their own projector",
+       "Call after the session",
+       "Wait at the original venue",
+       "Book a place in advance"
+      ],
+      3,
+      "There are only 25 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "This is a message from Museum of Transport about a model railway workshop. We had planned to use the old workshop, but the workshop has no heating. Please go to the education room instead. The session now starts at 10 rather than 9. Arrive 15 minutes early. We have 28 places, so book in advance.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the old workshop",
+       "the reception desk",
+       "the outdoor stage",
+       "the education room"
+      ],
+      3,
+      "The updated venue is the education room."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "10:00",
+       "9:00",
+       "11:00",
+       "12:00"
+      ],
+      0,
+      "The original time was replaced by 10:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "the session was cancelled",
+       "the workshop has no heating",
+       "no one booked a place",
+       "the organiser moved to another town"
+      ],
+      1,
+      "The reason given is that the workshop has no heating."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "10",
+       "20",
+       "15",
+       "25"
+      ],
+      2,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Book a place in advance",
+       "Bring their own projector",
+       "Call after the session",
+       "Wait at the original venue"
+      ],
+      0,
+      "There are only 28 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "This is a message from Buswell Community Hub about a book exchange. We had planned to use room three, but more books have been donated. Please go to room seven instead. The session now starts at 11 rather than 9. Arrive 15 minutes early. We have 31 places, so book in advance.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "room three",
+       "the reception desk",
+       "the outdoor stage",
+       "room seven"
+      ],
+      3,
+      "The updated venue is room seven."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "9:00",
+       "12:00",
+       "13:00",
+       "11:00"
+      ],
+      3,
+      "The original time was replaced by 11:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "more books have been donated",
+       "the session was cancelled",
+       "no one booked a place",
+       "the organiser moved to another town"
+      ],
+      0,
+      "The reason given is that more books have been donated."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "10",
+       "15",
+       "20",
+       "25"
+      ],
+      1,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Bring their own projector",
+       "Call after the session",
+       "Book a place in advance",
+       "Wait at the original venue"
+      ],
+      2,
+      "There are only 31 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "This is a message from Brookside College about a university advice session. We had planned to use the staff room, but the event is open to more students. Please go to the assembly hall instead. The session now starts at 10 rather than 9. Arrive 15 minutes early. We have 34 places, so book in advance.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the assembly hall",
+       "the staff room",
+       "the reception desk",
+       "the outdoor stage"
+      ],
+      0,
+      "The updated venue is the assembly hall."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "9:00",
+       "11:00",
+       "12:00",
+       "10:00"
+      ],
+      3,
+      "The original time was replaced by 10:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "the session was cancelled",
+       "no one booked a place",
+       "the organiser moved to another town",
+       "the event is open to more students"
+      ],
+      3,
+      "The reason given is that the event is open to more students."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "15",
+       "10",
+       "20",
+       "25"
+      ],
+      0,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Bring their own projector",
+       "Book a place in advance",
+       "Call after the session",
+       "Wait at the original venue"
+      ],
+      1,
+      "There are only 34 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "This is a message from Bridgewater Hall about a choir rehearsal. We had planned to use the main hall, but the main hall is being decorated. Please go to the music room instead. The session now starts at 11 rather than 9. Arrive 15 minutes early. We have 37 places, so book in advance.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the main hall",
+       "the music room",
+       "the reception desk",
+       "the outdoor stage"
+      ],
+      1,
+      "The updated venue is the music room."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "11:00",
+       "9:00",
+       "12:00",
+       "13:00"
+      ],
+      0,
+      "The original time was replaced by 11:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "the session was cancelled",
+       "no one booked a place",
+       "the organiser moved to another town",
+       "the main hall is being decorated"
+      ],
+      3,
+      "The reason given is that the main hall is being decorated."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "10",
+       "20",
+       "25",
+       "15"
+      ],
+      3,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Book a place in advance",
+       "Bring their own projector",
+       "Call after the session",
+       "Wait at the original venue"
+      ],
+      0,
+      "There are only 37 places, so advance booking is required."
+     ]
+    ]
+   ]
+  ],
+  [
+   [
+    "A reading workshop at Riverside Library was first advertised for 9:00 in the upstairs study room. Because the speaker needs a projector, it will take place in the main hall at 10:00. Participants should arrive 15 minutes early to sign in. The organisers have set a limit of 16 places and ask everyone to book beforehand. The new arrangements apply only to this session.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the main hall",
+       "the upstairs study room",
+       "the reception desk",
+       "the outdoor stage"
+      ],
+      0,
+      "The updated venue is the main hall."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "9:00",
+       "11:00",
+       "12:00",
+       "10:00"
+      ],
+      3,
+      "The original time was replaced by 10:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "the session was cancelled",
+       "no one booked a place",
+       "the speaker needs a projector",
+       "the organiser moved to another town"
+      ],
+      2,
+      "The reason given is that the speaker needs a projector."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "10",
+       "15",
+       "20",
+       "25"
+      ],
+      1,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Bring their own projector",
+       "Book a place in advance",
+       "Call after the session",
+       "Wait at the original venue"
+      ],
+      1,
+      "There are only 16 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "A bicycle repair session at West Park Centre was first advertised for 9:00 in the courtyard. Because heavy rain is expected, it will take place in the covered garage at 11:00. Participants should arrive 15 minutes early to sign in. The organisers have set a limit of 19 places and ask everyone to book beforehand. The new arrangements apply only to this session.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the courtyard",
+       "the reception desk",
+       "the covered garage",
+       "the outdoor stage"
+      ],
+      2,
+      "The updated venue is the covered garage."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "11:00",
+       "9:00",
+       "12:00",
+       "13:00"
+      ],
+      0,
+      "The original time was replaced by 11:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "the session was cancelled",
+       "no one booked a place",
+       "the organiser moved to another town",
+       "heavy rain is expected"
+      ],
+      3,
+      "The reason given is that heavy rain is expected."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "10",
+       "20",
+       "15",
+       "25"
+      ],
+      2,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Bring their own projector",
+       "Book a place in advance",
+       "Call after the session",
+       "Wait at the original venue"
+      ],
+      1,
+      "There are only 19 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "A travel information session at Central Station was first advertised for 9:00 in the ticket hall. Because a rail group needs the ticket hall, it will take place in the waiting room at 10:00. Participants should arrive 15 minutes early to sign in. The organisers have set a limit of 22 places and ask everyone to book beforehand. The new arrangements apply only to this session.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the ticket hall",
+       "the waiting room",
+       "the reception desk",
+       "the outdoor stage"
+      ],
+      1,
+      "The updated venue is the waiting room."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "9:00",
+       "11:00",
+       "10:00",
+       "12:00"
+      ],
+      2,
+      "The original time was replaced by 10:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "a rail group needs the ticket hall",
+       "the session was cancelled",
+       "no one booked a place",
+       "the organiser moved to another town"
+      ],
+      0,
+      "The reason given is that a rail group needs the ticket hall."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "10",
+       "20",
+       "25",
+       "15"
+      ],
+      3,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Bring their own projector",
+       "Call after the session",
+       "Book a place in advance",
+       "Wait at the original venue"
+      ],
+      2,
+      "There are only 22 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "A language exchange at Maple Community Centre was first advertised for 9:00 in the café. Because the café closes early, it will take place in the small hall at 11:00. Participants should arrive 15 minutes early to sign in. The organisers have set a limit of 25 places and ask everyone to book beforehand. The new arrangements apply only to this session.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the small hall",
+       "the café",
+       "the reception desk",
+       "the outdoor stage"
+      ],
+      0,
+      "The updated venue is the small hall."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "9:00",
+       "11:00",
+       "12:00",
+       "13:00"
+      ],
+      1,
+      "The original time was replaced by 11:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "the session was cancelled",
+       "no one booked a place",
+       "the café closes early",
+       "the organiser moved to another town"
+      ],
+      2,
+      "The reason given is that the café closes early."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "15",
+       "10",
+       "20",
+       "25"
+      ],
+      0,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Bring their own projector",
+       "Call after the session",
+       "Wait at the original venue",
+       "Book a place in advance"
+      ],
+      3,
+      "There are only 25 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "A model railway workshop at Museum of Transport was first advertised for 9:00 in the old workshop. Because the workshop has no heating, it will take place in the education room at 10:00. Participants should arrive 15 minutes early to sign in. The organisers have set a limit of 28 places and ask everyone to book beforehand. The new arrangements apply only to this session.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the old workshop",
+       "the reception desk",
+       "the outdoor stage",
+       "the education room"
+      ],
+      3,
+      "The updated venue is the education room."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "10:00",
+       "9:00",
+       "11:00",
+       "12:00"
+      ],
+      0,
+      "The original time was replaced by 10:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "the session was cancelled",
+       "the workshop has no heating",
+       "no one booked a place",
+       "the organiser moved to another town"
+      ],
+      1,
+      "The reason given is that the workshop has no heating."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "10",
+       "20",
+       "15",
+       "25"
+      ],
+      2,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Book a place in advance",
+       "Bring their own projector",
+       "Call after the session",
+       "Wait at the original venue"
+      ],
+      0,
+      "There are only 28 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "A book exchange at Buswell Community Hub was first advertised for 9:00 in room three. Because more books have been donated, it will take place in room seven at 11:00. Participants should arrive 15 minutes early to sign in. The organisers have set a limit of 31 places and ask everyone to book beforehand. The new arrangements apply only to this session.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "room three",
+       "the reception desk",
+       "the outdoor stage",
+       "room seven"
+      ],
+      3,
+      "The updated venue is room seven."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "9:00",
+       "12:00",
+       "13:00",
+       "11:00"
+      ],
+      3,
+      "The original time was replaced by 11:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "more books have been donated",
+       "the session was cancelled",
+       "no one booked a place",
+       "the organiser moved to another town"
+      ],
+      0,
+      "The reason given is that more books have been donated."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "10",
+       "15",
+       "20",
+       "25"
+      ],
+      1,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Bring their own projector",
+       "Call after the session",
+       "Book a place in advance",
+       "Wait at the original venue"
+      ],
+      2,
+      "There are only 31 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "A university advice session at Brookside College was first advertised for 9:00 in the staff room. Because the event is open to more students, it will take place in the assembly hall at 10:00. Participants should arrive 15 minutes early to sign in. The organisers have set a limit of 34 places and ask everyone to book beforehand. The new arrangements apply only to this session.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the assembly hall",
+       "the staff room",
+       "the reception desk",
+       "the outdoor stage"
+      ],
+      0,
+      "The updated venue is the assembly hall."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "9:00",
+       "11:00",
+       "12:00",
+       "10:00"
+      ],
+      3,
+      "The original time was replaced by 10:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "the session was cancelled",
+       "no one booked a place",
+       "the organiser moved to another town",
+       "the event is open to more students"
+      ],
+      3,
+      "The reason given is that the event is open to more students."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "15",
+       "10",
+       "20",
+       "25"
+      ],
+      0,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Bring their own projector",
+       "Book a place in advance",
+       "Call after the session",
+       "Wait at the original venue"
+      ],
+      1,
+      "There are only 34 places, so advance booking is required."
+     ]
+    ]
+   ],
+   [
+    "A choir rehearsal at Bridgewater Hall was first advertised for 9:00 in the main hall. Because the main hall is being decorated, it will take place in the music room at 11:00. Participants should arrive 15 minutes early to sign in. The organisers have set a limit of 37 places and ask everyone to book beforehand. The new arrangements apply only to this session.",
+    [
+     [
+      "Where should participants go?",
+      [
+       "the main hall",
+       "the music room",
+       "the reception desk",
+       "the outdoor stage"
+      ],
+      1,
+      "The updated venue is the music room."
+     ],
+     [
+      "What is the new start time?",
+      [
+       "11:00",
+       "9:00",
+       "12:00",
+       "13:00"
+      ],
+      0,
+      "The original time was replaced by 11:00."
+     ],
+     [
+      "Why was the arrangement changed?",
+      [
+       "the session was cancelled",
+       "no one booked a place",
+       "the organiser moved to another town",
+       "the main hall is being decorated"
+      ],
+      3,
+      "The reason given is that the main hall is being decorated."
+     ],
+     [
+      "How many minutes before the start should participants arrive?",
+      [
+       "10",
+       "20",
+       "25",
+       "15"
+      ],
+      3,
+      "Participants should arrive 15 minutes early."
+     ],
+     [
+      "What should participants do before the session?",
+      [
+       "Book a place in advance",
+       "Bring their own projector",
+       "Call after the session",
+       "Wait at the original venue"
+      ],
+      0,
+      "There are only 37 places, so advance booking is required."
+     ]
+    ]
+   ]
+  ]
+ ],
+ "german": [
+  [
+   [
+    "Eine Mitteilung zum nächsten Termin: Ursprünglich war der Freitag vorgesehen. Wir treffen uns stattdessen am Samstag um 18:30 Uhr. Treffpunkt ist: Bibliothek. Die Änderung ist nötig, weil Folgendes gilt: Raum wird renoviert. Bitte bringen Sie einen Ausweis mit. Kommen Sie zehn Minuten vor Beginn.",
+    [
+     [
+      "Wie lautet der neue Treffpunkt?",
+      [
+       "Bibliothek",
+       "Stadtmuseum",
+       "Sporthalle",
+       "Hauptpost"
+      ],
+      0,
+      "Der Treffpunkt wird in der Mitteilung ausdrücklich genannt."
+     ],
+     [
+      "An welchem Tag findet der Termin jetzt statt?",
+      [
+       "Freitag",
+       "Samstag",
+       "Sonntag",
+       "Kein neuer Termin"
+      ],
+      1,
+      "„Stattdessen“ leitet den neuen Tag ein."
+     ],
+     [
+      "Wann beginnt der Termin?",
+      [
+       "18:00",
+       "19:00",
+       "18:30",
+       "12:30"
+      ],
+      2,
+      "Die genannte Uhrzeit ist der Beginn, nicht die Ankunftszeit."
+     ],
+     [
+      "Warum wurde der Termin geändert?",
+      [
+       "Zug fällt aus",
+       "Leitung ist krank",
+       "Angebot ist zu teuer",
+       "Raum wird renoviert"
+      ],
+      3,
+      "Die Mitteilung nennt den Grund nach „weil“ ausdrücklich."
+     ],
+     [
+      "Was sollen Teilnehmende mitbringen?",
+      [
+       "einen Laptop",
+       "einen Ausweis",
+       "ein Handtuch",
+       "einen Schlüssel"
+      ],
+      1,
+      "Auf „Bitte bringen Sie … mit“ folgt der gesuchte Gegenstand."
+     ]
+    ]
+   ],
+   [
+    "Eine Mitteilung zum nächsten Termin: Ursprünglich war der Montag vorgesehen. Wir treffen uns stattdessen am Dienstag um 16:15 Uhr. Treffpunkt ist: Jugendzentrum. Die Änderung ist nötig, weil Folgendes gilt: Heizung wird repariert. Bitte bringen Sie eine Schere mit. Kommen Sie zehn Minuten vor Beginn.",
+    [
+     [
+      "Wie lautet der neue Treffpunkt?",
+      [
+       "Rathaus",
+       "Jugendzentrum",
+       "Kino",
+       "Hauptpost"
+      ],
+      1,
+      "Der Treffpunkt wird in der Mitteilung ausdrücklich genannt."
+     ],
+     [
+      "An welchem Tag findet der Termin jetzt statt?",
+      [
+       "Montag",
+       "Mittwoch",
+       "Dienstag",
+       "Kein neuer Termin"
+      ],
+      2,
+      "„Stattdessen“ leitet den neuen Tag ein."
+     ],
+     [
+      "Wann beginnt der Termin?",
+      [
+       "16:00",
+       "16:30",
+       "12:30",
+       "16:15"
+      ],
+      3,
+      "Die genannte Uhrzeit ist der Beginn, nicht die Ankunftszeit."
+     ],
+     [
+      "Warum wurde der Termin geändert?",
+      [
+       "Heizung wird repariert",
+       "Kurs ist ausgebucht",
+       "Bus fährt später",
+       "Angebot ist zu teuer"
+      ],
+      0,
+      "Die Mitteilung nennt den Grund nach „weil“ ausdrücklich."
+     ],
+     [
+      "Was sollen Teilnehmende mitbringen?",
+      [
+       "ein Wörterbuch",
+       "eine Eintrittskarte",
+       "eine Schere",
+       "einen Schlüssel"
+      ],
+      2,
+      "Auf „Bitte bringen Sie … mit“ folgt der gesuchte Gegenstand."
+     ]
+    ]
+   ],
+   [
+    "Eine Mitteilung zum nächsten Termin: Ursprünglich war der Freitag vorgesehen. Wir treffen uns stattdessen am Donnerstag um 08:45 Uhr. Treffpunkt ist: Bahnhof. Die Änderung ist nötig, weil Folgendes gilt: Straße ist gesperrt. Bitte bringen Sie eine Trinkflasche mit. Kommen Sie zehn Minuten vor Beginn.",
+    [
+     [
+      "Wie lautet der neue Treffpunkt?",
+      [
+       "Marktplatz",
+       "Schulhof",
+       "Bahnhof",
+       "Hauptpost"
+      ],
+      2,
+      "Der Treffpunkt wird in der Mitteilung ausdrücklich genannt."
+     ],
+     [
+      "An welchem Tag findet der Termin jetzt statt?",
+      [
+       "Freitag",
+       "Mittwoch",
+       "Kein neuer Termin",
+       "Donnerstag"
+      ],
+      3,
+      "„Stattdessen“ leitet den neuen Tag ein."
+     ],
+     [
+      "Wann beginnt der Termin?",
+      [
+       "08:45",
+       "08:15",
+       "09:00",
+       "12:30"
+      ],
+      0,
+      "Die genannte Uhrzeit ist der Beginn, nicht die Ankunftszeit."
+     ],
+     [
+      "Warum wurde der Termin geändert?",
+      [
+       "Eintritt ist kostenlos",
+       "Straße ist gesperrt",
+       "Wetter wird wärmer",
+       "Angebot ist zu teuer"
+      ],
+      1,
+      "Die Mitteilung nennt den Grund nach „weil“ ausdrücklich."
+     ],
+     [
+      "Was sollen Teilnehmende mitbringen?",
+      [
+       "einen Drucker",
+       "eine Lampe",
+       "einen Schlüssel",
+       "eine Trinkflasche"
+      ],
+      3,
+      "Auf „Bitte bringen Sie … mit“ folgt der gesuchte Gegenstand."
+     ]
+    ]
+   ],
+   [
+    "Eine Mitteilung zum nächsten Termin: Ursprünglich war der Dienstag vorgesehen. Wir treffen uns stattdessen am Mittwoch um 17:20 Uhr. Treffpunkt ist: Musikschule. Die Änderung ist nötig, weil Folgendes gilt: Bühne ist besetzt. Bitte bringen Sie Notenpapier mit. Kommen Sie zehn Minuten vor Beginn.",
+    [
+     [
+      "Wie lautet der neue Treffpunkt?",
+      [
+       "Bäckerei",
+       "Bürgerbüro",
+       "Hauptpost",
+       "Musikschule"
+      ],
+      3,
+      "Der Treffpunkt wird in der Mitteilung ausdrücklich genannt."
+     ],
+     [
+      "An welchem Tag findet der Termin jetzt statt?",
+      [
+       "Mittwoch",
+       "Dienstag",
+       "Donnerstag",
+       "Kein neuer Termin"
+      ],
+      0,
+      "„Stattdessen“ leitet den neuen Tag ein."
+     ],
+     [
+      "Wann beginnt der Termin?",
+      [
+       "17:00",
+       "17:20",
+       "17:40",
+       "12:30"
+      ],
+      1,
+      "Die genannte Uhrzeit ist der Beginn, nicht die Ankunftszeit."
+     ],
+     [
+      "Warum wurde der Termin geändert?",
+      [
+       "Tickets sind ausverkauft",
+       "Lehrerin ist im Urlaub",
+       "Bühne ist besetzt",
+       "Angebot ist zu teuer"
+      ],
+      2,
+      "Die Mitteilung nennt den Grund nach „weil“ ausdrücklich."
+     ],
+     [
+      "Was sollen Teilnehmende mitbringen?",
+      [
+       "Notenpapier",
+       "Sportschuhe",
+       "einen Stadtplan",
+       "einen Schlüssel"
+      ],
+      0,
+      "Auf „Bitte bringen Sie … mit“ folgt der gesuchte Gegenstand."
+     ]
+    ]
+   ],
+   [
+    "Eine Mitteilung zum nächsten Termin: Ursprünglich war der Samstag vorgesehen. Wir treffen uns stattdessen am Sonntag um 10:10 Uhr. Treffpunkt ist: Schwimmbad. Die Änderung ist nötig, weil Folgendes gilt: Haupteingang ist geschlossen. Bitte bringen Sie eine Badekappe mit. Kommen Sie zehn Minuten vor Beginn.",
+    [
+     [
+      "Wie lautet der neue Treffpunkt?",
+      [
+       "Schwimmbad",
+       "Theater",
+       "Vereinshaus",
+       "Hauptpost"
+      ],
+      0,
+      "Der Treffpunkt wird in der Mitteilung ausdrücklich genannt."
+     ],
+     [
+      "An welchem Tag findet der Termin jetzt statt?",
+      [
+       "Samstag",
+       "Sonntag",
+       "Montag",
+       "Kein neuer Termin"
+      ],
+      1,
+      "„Stattdessen“ leitet den neuen Tag ein."
+     ],
+     [
+      "Wann beginnt der Termin?",
+      [
+       "10:00",
+       "10:20",
+       "10:10",
+       "12:30"
+      ],
+      2,
+      "Die genannte Uhrzeit ist der Beginn, nicht die Ankunftszeit."
+     ],
+     [
+      "Warum wurde der Termin geändert?",
+      [
+       "Trainer kommt später",
+       "Gruppe ist zu klein",
+       "Angebot ist zu teuer",
+       "Haupteingang ist geschlossen"
+      ],
+      3,
+      "Die Mitteilung nennt den Grund nach „weil“ ausdrücklich."
+     ],
+     [
+      "Was sollen Teilnehmende mitbringen?",
+      [
+       "einen Regenschirm",
+       "eine Badekappe",
+       "ein Foto",
+       "einen Schlüssel"
+      ],
+      1,
+      "Auf „Bitte bringen Sie … mit“ folgt der gesuchte Gegenstand."
+     ]
+    ]
+   ],
+   [
+    "Eine Mitteilung zum nächsten Termin: Ursprünglich war der Mittwoch vorgesehen. Wir treffen uns stattdessen am Freitag um 14:40 Uhr. Treffpunkt ist: Volkshochschule. Die Änderung ist nötig, weil Folgendes gilt: Beamer ist defekt. Bitte bringen Sie einen Kopfhörer mit. Kommen Sie zehn Minuten vor Beginn.",
+    [
+     [
+      "Wie lautet der neue Treffpunkt?",
+      [
+       "Universität",
+       "Volkshochschule",
+       "Berufsschule",
+       "Hauptpost"
+      ],
+      1,
+      "Der Treffpunkt wird in der Mitteilung ausdrücklich genannt."
+     ],
+     [
+      "An welchem Tag findet der Termin jetzt statt?",
+      [
+       "Mittwoch",
+       "Donnerstag",
+       "Freitag",
+       "Kein neuer Termin"
+      ],
+      2,
+      "„Stattdessen“ leitet den neuen Tag ein."
+     ],
+     [
+      "Wann beginnt der Termin?",
+      [
+       "14:15",
+       "15:00",
+       "12:30",
+       "14:40"
+      ],
+      3,
+      "Die genannte Uhrzeit ist der Beginn, nicht die Ankunftszeit."
+     ],
+     [
+      "Warum wurde der Termin geändert?",
+      [
+       "Beamer ist defekt",
+       "Gebühr hat sich erhöht",
+       "Kopien fehlen",
+       "Angebot ist zu teuer"
+      ],
+      0,
+      "Die Mitteilung nennt den Grund nach „weil“ ausdrücklich."
+     ],
+     [
+      "Was sollen Teilnehmende mitbringen?",
+      [
+       "eine Wasserwaage",
+       "einen Helm",
+       "einen Kopfhörer",
+       "einen Schlüssel"
+      ],
+      2,
+      "Auf „Bitte bringen Sie … mit“ folgt der gesuchte Gegenstand."
+     ]
+    ]
+   ],
+   [
+    "Eine Mitteilung zum nächsten Termin: Ursprünglich war der Dienstag vorgesehen. Wir treffen uns stattdessen am Montag um 11:25 Uhr. Treffpunkt ist: Gemeinschaftsgarten. Die Änderung ist nötig, weil Folgendes gilt: Wasserleitung wird geprüft. Bitte bringen Sie Gartenhandschuhe mit. Kommen Sie zehn Minuten vor Beginn.",
+    [
+     [
+      "Wie lautet der neue Treffpunkt?",
+      [
+       "Parkhaus",
+       "Kulturhaus",
+       "Gemeinschaftsgarten",
+       "Hauptpost"
+      ],
+      2,
+      "Der Treffpunkt wird in der Mitteilung ausdrücklich genannt."
+     ],
+     [
+      "An welchem Tag findet der Termin jetzt statt?",
+      [
+       "Dienstag",
+       "Sonntag",
+       "Kein neuer Termin",
+       "Montag"
+      ],
+      3,
+      "„Stattdessen“ leitet den neuen Tag ein."
+     ],
+     [
+      "Wann beginnt der Termin?",
+      [
+       "11:25",
+       "11:00",
+       "12:00",
+       "12:30"
+      ],
+      0,
+      "Die genannte Uhrzeit ist der Beginn, nicht die Ankunftszeit."
+     ],
+     [
+      "Warum wurde der Termin geändert?",
+      [
+       "Anmeldung war zu spät",
+       "Wasserleitung wird geprüft",
+       "Pflanzen sind angekommen",
+       "Angebot ist zu teuer"
+      ],
+      1,
+      "Die Mitteilung nennt den Grund nach „weil“ ausdrücklich."
+     ],
+     [
+      "Was sollen Teilnehmende mitbringen?",
+      [
+       "einen Taschenrechner",
+       "eine Landkarte",
+       "einen Schlüssel",
+       "Gartenhandschuhe"
+      ],
+      3,
+      "Auf „Bitte bringen Sie … mit“ folgt der gesuchte Gegenstand."
+     ]
+    ]
+   ]
+  ],
+  [
+   [
+    "Die Stadt stellte an drei Schulen kostenlose Wasserspender auf. Im ersten Monat sank der Verkauf von Einwegflaschen. Wie viel Müll vermieden wurde, blieb offen: Die Schulen erfassten nur ihre eigenen Verkäufe. Für die nächste Auswertung sollen die Abfallbehälter untersucht werden.",
+    [
+     [
+      "Welche Beobachtung wird ausdrücklich genannt?",
+      [
+       "Einwegflaschen wurden seltener verkauft.",
+       "Die gesamte Müllmenge sank nachweislich.",
+       "Alle Schulen der Stadt bekamen Spender.",
+       "Das Vorhaben wurde nach einem Tag beendet."
+      ],
+      0,
+      "Der Text nennt diese Beobachtung als bereits vorliegendes Ergebnis."
+     ],
+     [
+      "Welche Folgemaßnahme entspricht am ehesten dem Text?",
+      [
+       "Die Spender wieder entfernen.",
+       "Den Flaschenpreis senken.",
+       "Die Abfallbehälter untersuchen.",
+       "Die Teilnehmenden grundsätzlich ausschließen."
+      ],
+      2,
+      "Die Handlung folgt aus dem letzten Teil des Textes."
+     ],
+     [
+      "Welche Aussage ist am besten belegt?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Das Ergebnis bezieht sich auf das beschriebene Angebot.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      1,
+      "Die Ergebnisse lassen keine universelle Schlussfolgerung zu."
+     ],
+     [
+      "Welche Schlussfolgerung würde die Ergebnisse auf andere Einrichtungen übertragen?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Maßnahme muss in jeder anderen Einrichtung genauso funktionieren.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      2,
+      "Der Text berichtet nur über das konkrete Projekt."
+     ],
+     [
+      "Wie ist der Text hauptsächlich aufgebaut?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik.",
+       "Er beschreibt ein Vorhaben und berichtet, was bisher beobachtet wurde."
+      ],
+      3,
+      "Der Text stellt das Vorhaben zuerst vor und berichtet dann über Beobachtungen."
+     ]
+    ]
+   ],
+   [
+    "Eine Bibliothek öffnete im Sommer länger. Unter der Woche nutzten Lernende das neue Angebot, samstags blieben die zusätzlichen Stunden wenig besucht. Die Leitung möchte daher im Herbst nur werktags länger öffnen. Ob die Kosten dadurch sinken, wird erst später berechnet.",
+    [
+     [
+      "Welche Beobachtung wird ausdrücklich genannt?",
+      [
+       "Die Kosten sind bereits gesunken.",
+       "Unter der Woche wurde das Angebot genutzt.",
+       "Samstags kamen die meisten Besucher.",
+       "Das Vorhaben wurde nach einem Tag beendet."
+      ],
+      1,
+      "Der Text nennt diese Beobachtung als bereits vorliegendes Ergebnis."
+     ],
+     [
+      "Welche Folgemaßnahme entspricht am ehesten dem Text?",
+      [
+       "Die Bibliothek völlig schließen.",
+       "Jeden Samstag länger öffnen.",
+       "Die Teilnehmenden grundsätzlich ausschließen.",
+       "Die Öffnungszeiten abhängig vom Wochentag gestalten."
+      ],
+      3,
+      "Die Handlung folgt aus dem letzten Teil des Textes."
+     ],
+     [
+      "Welche Aussage ist am besten belegt?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Das Ergebnis bezieht sich auf das beschriebene Angebot.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      2,
+      "Die Ergebnisse lassen keine universelle Schlussfolgerung zu."
+     ],
+     [
+      "Welche Schlussfolgerung würde die Ergebnisse auf andere Einrichtungen übertragen?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik.",
+       "Die Maßnahme muss in jeder anderen Einrichtung genauso funktionieren."
+      ],
+      3,
+      "Der Text berichtet nur über das konkrete Projekt."
+     ],
+     [
+      "Wie ist der Text hauptsächlich aufgebaut?",
+      [
+       "Er beschreibt ein Vorhaben und berichtet, was bisher beobachtet wurde.",
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      0,
+      "Der Text stellt das Vorhaben zuerst vor und berichtet dann über Beobachtungen."
+     ]
+    ]
+   ],
+   [
+    "Eine Schule testete digitale Hausaufgaben in zwei Klassen. Die Rückgabe gelang schneller, jedoch meldeten einige Familien Probleme mit dem Internetzugang. Für die nächste Phase sollen alle Aufgaben auch auf Papier verfügbar sein. Die Leistungen wurden noch nicht verglichen.",
+    [
+     [
+      "Welche Beobachtung wird ausdrücklich genannt?",
+      [
+       "Die Leistungen verbesserten sich bei allen.",
+       "Die gesamte Schule stellte gleichzeitig um.",
+       "Die Rückgabe wurde schneller.",
+       "Das Vorhaben wurde nach einem Tag beendet."
+      ],
+      2,
+      "Der Text nennt diese Beobachtung als bereits vorliegendes Ergebnis."
+     ],
+     [
+      "Welche Folgemaßnahme entspricht am ehesten dem Text?",
+      [
+       "Eine Papierfassung anbieten.",
+       "Aufgaben nur noch online stellen.",
+       "Die Internetprobleme ignorieren.",
+       "Die Teilnehmenden grundsätzlich ausschließen."
+      ],
+      0,
+      "Die Handlung folgt aus dem letzten Teil des Textes."
+     ],
+     [
+      "Welche Aussage ist am besten belegt?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik.",
+       "Das Ergebnis bezieht sich auf das beschriebene Angebot."
+      ],
+      3,
+      "Die Ergebnisse lassen keine universelle Schlussfolgerung zu."
+     ],
+     [
+      "Welche Schlussfolgerung würde die Ergebnisse auf andere Einrichtungen übertragen?",
+      [
+       "Die Maßnahme muss in jeder anderen Einrichtung genauso funktionieren.",
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      0,
+      "Der Text berichtet nur über das konkrete Projekt."
+     ],
+     [
+      "Wie ist der Text hauptsächlich aufgebaut?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Er beschreibt ein Vorhaben und berichtet, was bisher beobachtet wurde.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      1,
+      "Der Text stellt das Vorhaben zuerst vor und berichtet dann über Beobachtungen."
+     ]
+    ]
+   ],
+   [
+    "Ein Betrieb bot ein Jobticket an. Mehr Beschäftigte fuhren an Werktagen mit dem Bus. Einige Schichten enden aber nach der letzten Verbindung, sodass die Teilnahme dort niedrig blieb. Der Betrieb will mit dem Verkehrsunternehmen über spätere Fahrten sprechen.",
+    [
+     [
+      "Welche Beobachtung wird ausdrücklich genannt?",
+      [
+       "Alle Schichten profitierten gleich stark.",
+       "Der Bus fuhr bereits länger.",
+       "Das Vorhaben wurde nach einem Tag beendet.",
+       "An Werktagen nutzten mehr Beschäftigte den Bus."
+      ],
+      3,
+      "Der Text nennt diese Beobachtung als bereits vorliegendes Ergebnis."
+     ],
+     [
+      "Welche Folgemaßnahme entspricht am ehesten dem Text?",
+      [
+       "Das Jobticket abschaffen.",
+       "Spätere Busverbindungen besprechen.",
+       "Alle Schichten nachts beenden.",
+       "Die Teilnehmenden grundsätzlich ausschließen."
+      ],
+      1,
+      "Die Handlung folgt aus dem letzten Teil des Textes."
+     ],
+     [
+      "Welche Aussage ist am besten belegt?",
+      [
+       "Das Ergebnis bezieht sich auf das beschriebene Angebot.",
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      0,
+      "Die Ergebnisse lassen keine universelle Schlussfolgerung zu."
+     ],
+     [
+      "Welche Schlussfolgerung würde die Ergebnisse auf andere Einrichtungen übertragen?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Die Maßnahme muss in jeder anderen Einrichtung genauso funktionieren.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      1,
+      "Der Text berichtet nur über das konkrete Projekt."
+     ],
+     [
+      "Wie ist der Text hauptsächlich aufgebaut?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Er beschreibt ein Vorhaben und berichtet, was bisher beobachtet wurde.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      2,
+      "Der Text stellt das Vorhaben zuerst vor und berichtet dann über Beobachtungen."
+     ]
+    ]
+   ],
+   [
+    "Ein Museum führte ein kostenloses Abendprogramm ein. Die Besucherzahl stieg, aber viele Personen kamen nur einmal. Das Museum möchte durch eine Befragung erfahren, wie sich regelmäßige Besuche fördern lassen. Über zusätzliche Öffnungstage wurde noch nicht entschieden.",
+    [
+     [
+      "Welche Beobachtung wird ausdrücklich genannt?",
+      [
+       "Die Besucherzahl stieg.",
+       "Die meisten kamen regelmäßig.",
+       "Zusätzliche Tage wurden beschlossen.",
+       "Das Vorhaben wurde nach einem Tag beendet."
+      ],
+      0,
+      "Der Text nennt diese Beobachtung als bereits vorliegendes Ergebnis."
+     ],
+     [
+      "Welche Folgemaßnahme entspricht am ehesten dem Text?",
+      [
+       "Eintrittspreise erhöhen.",
+       "Das Programm sofort ausweiten.",
+       "Die Besucher befragen.",
+       "Die Teilnehmenden grundsätzlich ausschließen."
+      ],
+      2,
+      "Die Handlung folgt aus dem letzten Teil des Textes."
+     ],
+     [
+      "Welche Aussage ist am besten belegt?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Das Ergebnis bezieht sich auf das beschriebene Angebot.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      1,
+      "Die Ergebnisse lassen keine universelle Schlussfolgerung zu."
+     ],
+     [
+      "Welche Schlussfolgerung würde die Ergebnisse auf andere Einrichtungen übertragen?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Maßnahme muss in jeder anderen Einrichtung genauso funktionieren.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      2,
+      "Der Text berichtet nur über das konkrete Projekt."
+     ],
+     [
+      "Wie ist der Text hauptsächlich aufgebaut?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik.",
+       "Er beschreibt ein Vorhaben und berichtet, was bisher beobachtet wurde."
+      ],
+      3,
+      "Der Text stellt das Vorhaben zuerst vor und berichtet dann über Beobachtungen."
+     ]
+    ]
+   ],
+   [
+    "Ein Verein verlieh Laptops an Jugendliche. Vor den Prüfungen waren alle Geräte ausgeliehen. In den Ferien fiel die Nachfrage stark. Der Verein plant, die Leihdauer während der Prüfungsphase zu begrenzen, damit mehr Personen Zugang erhalten.",
+    [
+     [
+      "Welche Beobachtung wird ausdrücklich genannt?",
+      [
+       "In den Ferien stieg die Nachfrage.",
+       "Vor den Prüfungen waren alle Geräte ausgeliehen.",
+       "Der Verein verkaufte die Geräte.",
+       "Das Vorhaben wurde nach einem Tag beendet."
+      ],
+      1,
+      "Der Text nennt diese Beobachtung als bereits vorliegendes Ergebnis."
+     ],
+     [
+      "Welche Folgemaßnahme entspricht am ehesten dem Text?",
+      [
+       "Die Geräte nur in den Ferien verleihen.",
+       "Die Zahl der Geräte halbieren.",
+       "Die Teilnehmenden grundsätzlich ausschließen.",
+       "Die Leihdauer vor Prüfungen begrenzen."
+      ],
+      3,
+      "Die Handlung folgt aus dem letzten Teil des Textes."
+     ],
+     [
+      "Welche Aussage ist am besten belegt?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Das Ergebnis bezieht sich auf das beschriebene Angebot.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      2,
+      "Die Ergebnisse lassen keine universelle Schlussfolgerung zu."
+     ],
+     [
+      "Welche Schlussfolgerung würde die Ergebnisse auf andere Einrichtungen übertragen?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik.",
+       "Die Maßnahme muss in jeder anderen Einrichtung genauso funktionieren."
+      ],
+      3,
+      "Der Text berichtet nur über das konkrete Projekt."
+     ],
+     [
+      "Wie ist der Text hauptsächlich aufgebaut?",
+      [
+       "Er beschreibt ein Vorhaben und berichtet, was bisher beobachtet wurde.",
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      0,
+      "Der Text stellt das Vorhaben zuerst vor und berichtet dann über Beobachtungen."
+     ]
+    ]
+   ],
+   [
+    "Eine Kantine testete kleinere Standardportionen. Die Menge der verbliebenen Speisen ging zurück. Wer mehr wollte, durfte kostenlos nachnehmen. Ob das Modell auch in anderen Kantinen funktioniert, hängt laut Projektteam von deren Abläufen ab.",
+    [
+     [
+      "Welche Beobachtung wird ausdrücklich genannt?",
+      [
+       "Nachschlag kostete extra.",
+       "Andere Kantinen übernahmen das Modell bereits.",
+       "Es blieben weniger Speisen übrig.",
+       "Das Vorhaben wurde nach einem Tag beendet."
+      ],
+      2,
+      "Der Text nennt diese Beobachtung als bereits vorliegendes Ergebnis."
+     ],
+     [
+      "Welche Folgemaßnahme entspricht am ehesten dem Text?",
+      [
+       "Die Bedingungen anderer Kantinen prüfen.",
+       "Kostenlosen Nachschlag streichen.",
+       "Die Ergebnisse überall als garantiert betrachten.",
+       "Die Teilnehmenden grundsätzlich ausschließen."
+      ],
+      0,
+      "Die Handlung folgt aus dem letzten Teil des Textes."
+     ],
+     [
+      "Welche Aussage ist am besten belegt?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik.",
+       "Das Ergebnis bezieht sich auf das beschriebene Angebot."
+      ],
+      3,
+      "Die Ergebnisse lassen keine universelle Schlussfolgerung zu."
+     ],
+     [
+      "Welche Schlussfolgerung würde die Ergebnisse auf andere Einrichtungen übertragen?",
+      [
+       "Die Maßnahme muss in jeder anderen Einrichtung genauso funktionieren.",
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      0,
+      "Der Text berichtet nur über das konkrete Projekt."
+     ],
+     [
+      "Wie ist der Text hauptsächlich aufgebaut?",
+      [
+       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
+       "Er beschreibt ein Vorhaben und berichtet, was bisher beobachtet wurde.",
+       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
+       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+      ],
+      1,
+      "Der Text stellt das Vorhaben zuerst vor und berichtet dann über Beobachtungen."
+     ]
+    ]
+   ]
+  ]
+ ]
+};
+const mockMinutes={ielts:[30,60,60,14],german:[45,60,60,15]};
+function mockBandReference(step,score){
+ const limits=[step===0?16:15,23,30,35];
+ const reached=limits.filter(limit=>score>=limit).length;
+ return reached?'IELTS mezon jadvalidagi erishilgan tayanch nuqta: Band '+(4+reached):'IELTS mezon jadvalidagi Band 5 tayanchidan past';
+}
+const mockKey=id=>'exam-ai-mock-v2-'+id;
 function readMock(id){
  try{
   const value=JSON.parse(localStorage.getItem(mockKey(id)));
-  if(Number.isInteger(value?.step)&&value.step>=0&&value.step<=4&&Number.isFinite(value.deadline)&&value.answers?.length===2&&value.answers.every(Array.isArray)&&Array.isArray(value.text)&&value.assessments&&typeof value.assessments==='object')return value;
+  if(Number.isInteger(value?.step)&&value.step>=0&&value.step<=4&&Number.isFinite(value.deadline)&&value.answers?.length===2&&value.answers.every(Array.isArray)&&Array.isArray(value.played)&&Array.isArray(value.text)&&value.assessments&&typeof value.assessments==='object')return value;
  }catch{}
  return null;
 }
@@ -927,7 +2718,7 @@ function showMock(id){
   app.innerHTML=`<section class="mock-hero"><h1>Imtihon sinovlari</h1><p>Listening, Reading, Writing va Speaking mashqlarini vaqt bilan ishlang. Yakunda javoblaringizni izohlari bilan ko‘ring.</p></section>
    <div class="mock-library">${Object.entries(mockPapers).map(([key,paper])=>{
     const saved=readMock(key);
-    const status=saved?.step===4?'Yakunlangan':saved?mockSteps[saved.step]+' · davom etmoqda':'4 bo‘lim · qisqa mashq';
+    const status=saved?.step===4?'Yakunlangan':saved?mockSteps[saved.step]+' · davom etmoqda':'4 bo‘lim · '+(key==='ielts'?80:70)+' ta Listening va Reading savoli';
     const action=saved?.step===4?'Natijani ochish':saved?'Davom ettirish':'Boshlash';
     return `<section class="mock-card"><h2>${esc(paper.title.split(' · ')[0])}</h2><p>${esc(status)}</p><button type="button" data-mock-paper="${key}">${action}</button></section>`;
    }).join('')}</div>`;
@@ -937,6 +2728,9 @@ function showMock(id){
   return;
  }
  const paper=mockPapers[id];
+ const groups=mockFullGroups[id];
+ const questionSets=groups.map(section=>section.flatMap(([,items])=>items));
+ const minutes=mockMinutes[id];
  let state=readMock(id);
  let timer,recorder,request,narration;
  function save(){
@@ -955,16 +2749,16 @@ function showMock(id){
  function render(){
   stop();
   if(!state){
-   app.innerHTML='<section class="mock-intro"><button class="secondary" data-page="mock">Sinovlar</button><h1>'+esc(paper.title)+'</h1><p>Listening va Reading bo‘limida 4 tadan savol, Writing va Speaking uchun alohida topshiriqlar bor. Har bo‘limning vaqti alohida hisoblanadi.</p><button id="mock-start">Vaqtni boshlash</button></section>';
+   app.innerHTML='<section class="mock-intro"><button class="secondary" data-page="mock">Sinovlar</button><h1>'+esc(paper.title)+'</h1><p>Listening va Reading bo‘limida '+questionSets[0].length+' tadan savol, Writing va Speaking uchun alohida topshiriqlar bor. Har bo‘limning vaqti alohida hisoblanadi.</p><button id="mock-start">Vaqtni boshlash</button></section>';
    $('#mock-start').onclick=()=>{
-    state={step:0,deadline:Date.now()+mockMinutes[0]*60000,answers:[[],[]],text:['','',''],assessments:{},played:false};
+    state={step:0,deadline:Date.now()+minutes[0]*60000,answers:[[],[]],text:['','',''],assessments:{},played:[]};
     save();render();jumpToApp();
    };
    return;
   }
   if(state.step===4){
    const missed=[];
-   const reports=[paper.listen,paper.read].map((items,index)=>{
+   const reports=questionSets.map((items,index)=>{
     let correct=0;
     const details=items.map(([q,options,answer,why],slot)=>{
      const chosen=state.answers[index][slot];
@@ -972,23 +2766,31 @@ function showMock(id){
      else missed.push(mockSteps[index]);
      return '<article><b>'+esc(q)+'</b><p>Sizning javobingiz · '+esc(options[chosen]??'Belgilanmagan')+'</p><p>To‘g‘ri javob · '+esc(options[answer])+'</p><p>'+esc(why)+'</p></article>';
     }).join('');
-    return '<section><h2>'+mockSteps[index]+' · '+correct+'/'+items.length+'</h2><details><summary>Javoblar va izohlar</summary>'+details+'</details></section>';
+    return '<section><h2>'+mockSteps[index]+' · '+correct+'/'+items.length+'</h2>'+(id==='ielts'?'<p>'+mockBandReference(index,correct)+'</p>':'')+'<details><summary>Javoblar va izohlar</summary>'+details+'</details></section>';
    });
    const feedback=['Writing 1','Writing 2','Speaking'].map((name,index)=>{
     const data=state.assessments[index];
     return '<article><h3>'+name+'</h3><p>'+esc(data?.feedback||'AI bahosi olinmagan.')+'</p>'+(Number.isInteger(data?.total)?'<b>'+data.total+'/100</b>':'')+'</article>';
    }).join('');
-   app.innerHTML='<section class="mock-hero"><h1>Sinov natijasi</h1><p>Bu qisqa mashq natijasi. Listening va Reading to‘g‘ri javoblar sonida, AI baholari mashq ballida ko‘rsatiladi.</p><button class="secondary" data-page="mock">Boshqa sinov</button></section>'+reports.join('')+'<section><h2>Writing va Speaking</h2>'+feedback+'</section><section><h2>Keyingi mashq</h2><p>'+esc(missed.includes('Listening')?'Audiodagi vaqt, shart va istisnolarni alohida yozib mashq qiling.':missed.includes('Reading')?'Har bir javob uchun matndagi dalilni belgilang.':'Yozma va og‘zaki javobda har asosiy fikrga sabab yoki misol qo‘shing.')+'</p><button data-page="ziyo">Ziyo bilan mashq</button> <button class="secondary" id="mock-restart">Qayta ishlash</button></section>';
+   app.innerHTML='<section class="mock-hero"><h1>Sinov natijasi</h1><p>Listening va Reading natijalari to‘g‘ri javoblar sonida ko‘rsatiladi. IELTS tayanch nuqtalari rasmiy jadvaldan olingan. Bu sinov savollari alohida kalibrlanmagan. Writing va Speaking baholari mashq ballidir.</p><button class="secondary" data-page="mock">Boshqa sinov</button></section>'+reports.join('')+'<section><h2>Writing va Speaking</h2>'+feedback+'</section><section><h2>Keyingi mashq</h2><p>'+esc(missed.includes('Listening')?'Audiodagi vaqt, shart va istisnolarni alohida yozib mashq qiling.':missed.includes('Reading')?'Har bir javob uchun matndagi dalilni belgilang.':'Yozma va og‘zaki javobda har asosiy fikrga sabab yoki misol qo‘shing.')+'</p><button data-page="ziyo">Ziyo bilan mashq</button> <button class="secondary" id="mock-restart">Qayta ishlash</button></section>';
    $('#mock-restart').onclick=()=>{state=null;try{localStorage.removeItem(mockKey(id));}catch{}render();jumpToApp();};
    return;
   }
   const step=state.step;
-  const items=step===0?paper.listen:paper.read;
+  let questionOffset=0;
   const tasks=step===2?paper.writing:[paper.speaking];
   app.innerHTML='<section class="mock-session"><div class="mock-session-heading"><div><button class="secondary" data-page="mock">Sinovlar</button><h1>'+esc(paper.title.split(' · ')[0])+'</h1></div><div class="mock-time"><span>Qolgan vaqt</span><time id="mock-clock" role="timer"></time></div></div><ol class="mock-steps" aria-label="Sinov bo‘limlari">'+mockSteps.map((name,index)=>'<li'+(index===step?' aria-current="step"':'')+'><span>'+(index+1)+'</span>'+name+'</li>').join('')+'</ol><h2>'+(step+1)+'/4 · '+mockSteps[step]+'</h2><p id="mock-save" role="status"></p>'+
-   (step===0?'<button id="mock-listen" '+(state.played?'disabled':'')+'>Audioni eshitish</button><p id="mock-audio-status" role="status">'+(state.played?'Audio ijrosi boshlangan.':'Audio qurilmadagi diktor orqali bir marta ijro etiladi.')+'</p>':'')+
-   (step===1?'<div class="passage">'+esc(paper.reading)+'</div>':'')+
-   (step<2?items.map(([q,options],slot)=>'<fieldset style="margin:14px 0;border:1px solid var(--line);border-radius:12px"><legend>'+ (slot+1)+'. '+esc(q)+'</legend>'+options.map((option,index)=>'<label style="padding:6px"><input type="radio" name="mock-q'+slot+'" data-mock-question="'+slot+'" value="'+index+'" '+(state.answers[step][slot]===index?'checked':'')+'> '+esc(option)+'</label>').join('')+'</fieldset>').join(''):
+   (step<2?groups[step].map(([material,items],group)=>{
+    const played=Number(state.played[group])||0,maxPlays=id==='german'?2:1;
+    const intro=step===0
+     ?'<button type="button" data-mock-listen="'+group+'" '+(played>=maxPlays?'disabled':'')+'>Audioni eshitish</button><p role="status" data-mock-audio-status="'+group+'">'+played+'/'+maxPlays+' ijro</p>'
+     :'<div class="passage">'+esc(material)+'</div>';
+    const questions=items.map(([q,options])=>{
+     const slot=questionOffset++;
+     return '<fieldset style="margin:14px 0;border:1px solid var(--line);border-radius:12px"><legend>'+(slot+1)+'. '+esc(q)+'</legend>'+options.map((option,index)=>'<label style="padding:6px"><input type="radio" name="mock-q'+slot+'" data-mock-question="'+slot+'" value="'+index+'" '+(state.answers[step][slot]===index?'checked':'')+'> '+esc(option)+'</label>').join('')+'</fieldset>';
+    }).join('');
+    return '<article><h3>'+(group+1)+'-matn</h3>'+intro+questions+'</article>';
+   }).join(''):
    tasks.map((task,index)=>{
     const slot=step===2?index:2;
     return '<article><p style="white-space:pre-line">'+esc(task)+'</p>'+ (step===3?'<div id="mock-recorder" class="speaking-recorder">'+recorderMarkup+'</div>':'')+
@@ -1006,7 +2808,7 @@ function showMock(id){
   persist();
   function advance(){
    state.step++;
-   state.deadline=Date.now()+(mockMinutes[state.step]??0)*60000;
+   state.deadline=Date.now()+(minutes[state.step]??0)*60000;
    persist();render();jumpToApp();
   }
   function syncControls(){
@@ -1045,26 +2847,39 @@ function showMock(id){
   tick();
   if(state.step!==step)return;
   if(step===0){
-   const listen=$('#mock-listen');
-   const status=$('#mock-audio-status');
-   if(!window.speechSynthesis){
-    listen.disabled=true;
-    status.textContent='Bu brauzerda audio diktor yo‘q. Boshqa brauzerda oching.';
-   }else listen.onclick=()=>{
-    narration=new SpeechSynthesisUtterance(paper.listening);
-    narration.lang=paper.language==='German'?'de-DE':'en-GB';
-    const voice=window.speechSynthesis.getVoices().find(voice=>voice.lang.toLowerCase().startsWith(narration.lang.slice(0,2)));
-    if(voice)narration.voice=voice;
-    narration.rate=.92;
-    narration.onstart=()=>{state.played=true;persist();status.textContent='Audio ijro etilmoqda.';};
-    narration.onend=()=>{status.textContent='Audio tugadi.';};
-    narration.onerror=()=>{
-     if(state.step!==step||!listen.isConnected)return;
-     state.played=false;persist();listen.disabled=false;status.textContent='Audio ijro etilmadi. Qayta urinib ko‘ring.';
-    };
-    listen.disabled=true;
-    window.speechSynthesis.speak(narration);
+   const buttons=[...app.querySelectorAll('[data-mock-listen]')];
+   const maxPlays=id==='german'?2:1;
+   const syncAudio=()=>{
+    for(const button of buttons)button.disabled=!window.speechSynthesis||Boolean(narration)||(Number(state.played[button.dataset.mockListen])||0)>=maxPlays;
    };
+   syncAudio();
+   for(const listen of buttons){
+    const group=Number(listen.dataset.mockListen);
+    const status=app.querySelector('[data-mock-audio-status="'+group+'"]');
+    if(!window.speechSynthesis)status.textContent='Bu brauzerda audio diktor mavjud emas.';
+    listen.onclick=()=>{
+     const spoken=new SpeechSynthesisUtterance(groups[0][group][0]);
+     narration=spoken;
+     spoken.lang=paper.language==='German'?'de-DE':'en-GB';
+     const voice=window.speechSynthesis.getVoices().find(voice=>voice.lang.toLowerCase().startsWith(spoken.lang.slice(0,2)));
+     if(voice)spoken.voice=voice;
+     spoken.rate=.92;
+     spoken.onend=()=>{
+      if(narration!==spoken)return;
+      narration=null;
+      state.played[group]=(Number(state.played[group])||0)+1;
+      persist();syncAudio();
+      status.textContent=state.played[group]+'/'+maxPlays+' ijro';
+     };
+     spoken.onerror=()=>{
+      if(narration!==spoken)return;
+      narration=null;syncAudio();
+      status.textContent='Audio ijro etilmadi. Qayta urinib ko‘ring.';
+     };
+     syncAudio();
+     window.speechSynthesis.speak(spoken);
+    };
+   }
   }
   for(const input of app.querySelectorAll('[data-mock-question]'))input.onchange=()=>{
    state.answers[step][Number(input.dataset.mockQuestion)]=Number(input.value);
