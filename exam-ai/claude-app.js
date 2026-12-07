@@ -97,6 +97,24 @@ if(p==='weekly'){
  }
  return;
 }
+if(p==='challenge'){
+ app.innerHTML='<section><h1>1000 savol · 50 paket</h1><p>Har paketda 20 ta savol va javob izohlari bor. Matematika, fizika, IELTS Reading va nemis Multilevel topshiriqlari aralash beriladi.</p><div class="demo-plan-grid"><div><h2>Oddiy</h2><p>10 paket · 200 savol · bepul</p></div><div><h2>Go</h2><p>30 paket · 600 savol</p></div><div><h2>Premium</h2><p>50 paket · 1000 savol</p></div></div><button class="secondary" id="challenge-paid">Go yoki Premium paketlarini ochish</button></section><section><h2>Oddiy paketlar</h2><div id="challenge-free" role="status">Yuklanmoqda…</div></section>';
+ $('#challenge-paid').onclick=()=>{void page('quiz',{bank:'1000 savol · Aralash mashq'});jumpToApp();};
+ const panel=$('#challenge-free');
+ try{
+  const collection=await call('/api/challenge/free');
+  if(pageVersion!==version)return;
+  const [bank,packs]=Object.entries(collection)[0];
+  panel.removeAttribute('role');
+  panel.className='grid';
+  panel.innerHTML=packs.map((pack,index)=>'<button type="button" class="secondary" data-challenge-pack="'+index+'">'+esc(pack.title)+'</button>').join('');
+  for(const button of panel.querySelectorAll('[data-challenge-pack]'))button.onclick=()=>{
+   const pack=packs[Number(button.dataset.challengePack)];
+   startQuiz({bank,title:pack.title,qs:pack.questions,demo:true,challenge:true});
+  };
+ }catch(error){if(pageVersion===version)panel.textContent=error.message||'Paketlarni ochib bo‘lmadi.';}
+ return;
+}
 if(p==='mock'){showMock();return;}
 if(p==='demo'){
  const pack=freePacks.find(pack=>pack.packId===recommendation?.packId);
@@ -120,7 +138,7 @@ app.innerHTML=`<section class="hero practice-hero">
  <div class="practice-hero-copy">
   <h1>Imtihon uchun <span>bepul testlar.</span></h1>
   <p>5 yo‘nalishda 25 ta savol. Har bir javobning izohini ko‘ring va xato qilgan mavzularingizni takrorlang.</p>
-  <div class="actions"><button data-page="demo">Bepul testni tanlash <span aria-hidden="true">↗</span></button><button type="button" class="secondary" data-page="mock">IELTS va Multilevel sinovlari</button></div>
+  <div class="actions"><button data-page="demo">Bepul testni tanlash <span aria-hidden="true">↗</span></button><button type="button" class="secondary" data-page="mock">IELTS va Multilevel sinovlari</button><button type="button" class="secondary" data-page="challenge">1000 savol · 50 paket</button></div>
   <p class="practice-meta">Hisob ochmasdan mashq qiling</p>
  </div>
  <div class="daily-practice">
@@ -636,7 +654,7 @@ if(quiz.demo){
  const changePack=document.createElement('button');
  changePack.className='secondary demo-back';
  changePack.textContent=quiz.weeklyDay?'7 kunlik reja':'Bepul testlar';
- changePack.dataset.page=quiz.weeklyDay?'weekly':'demo';
+ changePack.dataset.page=quiz.challenge?'challenge':quiz.weeklyDay?'weekly':'demo';
  if(quiz.weeklyDay)changePack.dataset.packId=quiz.packId;
  app.querySelector('.demo-quiz').prepend(changePack);
 }
@@ -729,11 +747,11 @@ function showDemoResult(q,score){
   ${weeklyMessage?`<p role="status">${esc(weeklyMessage)}</p>`:''}
   ${q.weeklySync?'<p role="status" id="weekly-save-status"></p><button type="button" class="secondary" id="weekly-retry-save" hidden>Qayta saqlash</button>':''}
   ${topics.length?`<div class="demo-topics"><h2>Takrorlash uchun mavzular</h2><ul>${topics.map(topic=>`<li>${esc(topic)}</li>`).join('')}</ul></div>`:''}
-  <div class="actions">${missed.length?'<button type="button" id="demo-retry">Xatolarni qayta ishlash</button>':''}<button class="secondary" data-page="demo">Boshqa testni tanlash</button><button class="secondary" data-demo-offer hidden>Tariflarni solishtirish</button></div>
-  ${!q.retry?`<div class="weekly-prompt">
+  <div class="actions">${missed.length?'<button type="button" id="demo-retry">Xatolarni qayta ishlash</button>':''}<button class="secondary" data-page="${q.challenge?'challenge':'demo'}">Boshqa testni tanlash</button><button class="secondary" data-demo-offer hidden>Tariflarni solishtirish</button></div>
+  ${!q.retry&&!q.challenge?`<div class="weekly-prompt">
     <a class="weekly-entry" href="${weeklyPath(q.packId)}" data-weekly-pack="${q.packId}">${q.weeklyDay?'7 kunlik rejaga qaytish':'Shu fan bo‘yicha 7 kunlik reja'} <span aria-hidden="true">↗</span></a>
   </div>`:''}
-  ${q.retry||q.weeklyDay?'':`<div class="practice-share">
+  ${q.retry||q.weeklyDay||q.challenge?'':`<div class="practice-share">
    <button class="secondary" type="button" id="share-demo">Test havolasini ulashish</button>
    <p id="share-status" role="status" hidden></p>
    <input id="share-link" type="url" aria-label="Test havolasi" value="${esc(new URL(packPath(q.packId),location.origin).href)}" readonly hidden>
@@ -750,7 +768,7 @@ function showDemoResult(q,score){
   <button data-page="plans">Go va Premium narxlarini ko‘rish <span aria-hidden="true">↗</span></button>
  </section>`;
  if(missed.length){
-  const pack=freePacks.find(pack=>pack.packId===q.packId);
+  const pack=q.challenge?{bank:q.bank,title:q.title,demo:true,challenge:true}:freePacks.find(pack=>pack.packId===q.packId);
   $('#demo-retry').onclick=()=>startQuiz({...pack,retry:true,qs:missed});
  }
  if(q.weeklySync){
@@ -769,7 +787,7 @@ function showDemoResult(q,score){
   retry.onclick=()=>void save();
   void save();
  }
- if(!q.retry&&!q.weeklyDay)$('#share-demo').onclick=()=>void shareDemo(q.title);
+ if(!q.retry&&!q.weeklyDay&&!q.challenge)$('#share-demo').onclick=()=>void shareDemo(q.title);
  helperReact(app,score===total?'celebrate':'happy',score===total?'Barakalla, barcha javoblaring to‘g‘ri!':'Har bir izohda javobni qanday topish ko‘rsatilgan.');
  const offer=$('#demo-offer');
  const offerShortcut=app.querySelector('[data-demo-offer]');
@@ -842,20 +860,22 @@ document.addEventListener('click',event=>{
   void page('weekly',{packId:button.dataset.packId});
   return;
  }
- if(destination==='home'||destination==='demo'||destination==='ziyo'||destination==='mock'){
+ if(destination==='home'||destination==='demo'||destination==='ziyo'||destination==='mock'||destination==='challenge'){
   const url=new URL(location.href);
   url.searchParams.delete('plan');
   url.searchParams.delete('ziyo');
   url.searchParams.delete('demo');
   url.searchParams.delete('mock');
+  url.searchParams.delete('challenge');
   if(destination==='demo')url.searchParams.set('demo','1');
   if(destination==='ziyo')url.searchParams.set('ziyo','1');
   if(destination==='mock')url.searchParams.set('mock','1');
+  if(destination==='challenge')url.searchParams.set('challenge','1');
   if(url.href!==location.href)history.replaceState(null,'',url);
  }
  const previousVersion=pageVersion;
  void page(destination);
- if(pageVersion!==previousVersion&&(button.closest('nav')||destination==='plans'||destination==='mock')){
+ if(pageVersion!==previousVersion&&(button.closest('nav')||destination==='plans'||destination==='mock'||destination==='challenge')){
   if(destination==='home')window.scrollTo({top:0,behavior:'instant'});
   else jumpToApp();
   app.focus({preventScroll:true});
@@ -2957,5 +2977,5 @@ function showMock(id){
 
 const params=new URLSearchParams(location.search);
 const demoParam=params.get('demo'),planParam=params.get('plan');
-void page(planParam?'weekly':demoParam?'demo':params.get('ziyo')==='1'?'ziyo':params.get('mock')==='1'?'mock':'home', {packId:planParam||demoParam});
+void page(planParam?'weekly':demoParam?'demo':params.get('ziyo')==='1'?'ziyo':params.get('mock')==='1'?'mock':params.get('challenge')==='1'?'challenge':'home', {packId:planParam||demoParam});
 void catalogRequest.then(renderHomeCatalog).catch(()=>{});
