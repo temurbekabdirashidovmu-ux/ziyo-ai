@@ -1309,62 +1309,62 @@ const mockFullGroups={
     ]
    ],
    [
-    "This is a message from Bridgewater Hall about a choir rehearsal. We had planned to use the main hall, but the main hall is being decorated. Please go to the music room instead. The session now starts at 11 rather than 9. Arrive 15 minutes early. We have 37 places, so book in advance.",
+    "Maya: The council wants the trial to begin on 12 May, when the cycle counter arrives. Leo: We can install it then, but the first usable week starts on Monday the nineteenth. The market moves into the square for three days in between. Maya: We should still record those readings. Leo: Certainly, but keep them in a separate file. A busy market is useful for testing whether the device can distinguish bicycles from pushchairs, though it is a poor baseline for weekday commuting. Maya: What about volunteers? Leo: We initially wanted them to count every afternoon. Instead, ask them to repeat two one-hour observations at the same times on different days. That will help us check whether the device is consistent. Maya: And if rain cancels one? Leo: Reschedule for the same hour next week. Changing the hour would make the comparison harder.",
     [
      [
-      "Where should participants go?",
+      "When should the regular baseline week begin?",
       [
-       "the main hall",
-       "the music room",
-       "the reception desk",
-       "the outdoor stage"
+       "12 May",
+       "Three days before the market",
+       "19 May",
+       "The day the device arrives"
+      ],
+      2,
+      "The device arrives on 12 May, but Leo reserves the week beginning 19 May for normal observations."
+     ],
+     [
+      "Why should market readings be kept separately?",
+      [
+       "The market conditions differ from typical commuting conditions.",
+       "The counter cannot store data collected over three days.",
+       "The council does not accept measurements from public events.",
+       "The volunteers will use a different counter at the market."
+      ],
+      0,
+      "The market can test classification, but its traffic does not represent normal weekday commuting."
+     ],
+     [
+      "What is the revised plan for volunteers?",
+      [
+       "Observe every afternoon until the market finishes.",
+       "Count two hours continuously on the same day.",
+       "Observe only when the electronic counter is unavailable.",
+       "Repeat matched one-hour observations on different days."
+      ],
+      3,
+      "Leo narrows the plan to two comparable shifts rather than an observation every afternoon."
+     ],
+     [
+      "What should stay the same if rain causes a postponement?",
+      [
+       "The day of the month",
+       "The hour of observation",
+       "The number of recorded bicycles",
+       "The weather conditions"
       ],
       1,
-      "The updated venue is the music room."
+      "They should reschedule for the same hour the following week."
      ],
      [
-      "What is the new start time?",
+      "What two things does the discussion treat as separate checks?",
       [
-       "11:00",
-       "9:00",
-       "12:00",
-       "13:00"
+       "The council’s budget and the market’s opening hours",
+       "The arrival date and the volunteers’ travel time",
+       "The device’s ability to classify traffic and its consistency across observations",
+       "The speed of installation and the length of the market"
       ],
-      0,
-      "The original time was replaced by 11:00."
-     ],
-     [
-      "Why was the arrangement changed?",
-      [
-       "the session was cancelled",
-       "no one booked a place",
-       "the organiser moved to another town",
-       "the main hall is being decorated"
-      ],
-      3,
-      "The reason given is that the main hall is being decorated."
-     ],
-     [
-      "How many minutes before the start should participants arrive?",
-      [
-       "10",
-       "20",
-       "25",
-       "15"
-      ],
-      3,
-      "Participants should arrive 15 minutes early."
-     ],
-     [
-      "What should participants do before the session?",
-      [
-       "Book a place in advance",
-       "Bring their own projector",
-       "Call after the session",
-       "Wait at the original venue"
-      ],
-      0,
-      "There are only 37 places, so advance booking is required."
+      2,
+      "Market readings test classification; repeated matched observations test consistency."
      ]
     ]
    ]
@@ -1791,62 +1791,61 @@ const mockFullGroups={
     ]
    ],
    [
-    "A choir rehearsal at Bridgewater Hall was first advertised for 9:00 in the main hall. Because the main hall is being decorated, it will take place in the music room at 11:00. Participants should arrive 15 minutes early to sign in. The organisers have set a limit of 37 places and ask everyone to book beforehand. The new arrangements apply only to this session.",
+    "Many towns have begun replacing bright streetlights with lamps that direct light downwards. Supporters claim that less light escapes into the sky while pedestrians retain enough illumination. But a decline in measured sky brightness does not by itself confirm that the same amount of light reaches the pavement. To investigate both effects, researchers compared three streets with redesigned lighting and three nearby streets that retained their original lamps. Measurements were taken at the same time of night on evenings without cloud. Sky brightness declined near all three redesigned streets. Pavement illumination remained comparable on two, but fell at crossings on the third, where trees shaded the new fixtures. After the council moved the affected lamps, measurements at the crossings recovered. The authors therefore recommend testing the installation as well as selecting the fixture. They did not measure changes in pedestrian behaviour or traffic collisions.",
     [
      [
-      "Where should participants go?",
+      "What does the opening paragraph distinguish?",
       [
-       "the main hall",
-       "the music room",
-       "the reception desk",
-       "the outdoor stage"
+       "The age of a lamp and the cost of replacing it",
+       "Light escaping into the sky and light reaching the pavement",
+       "The number of streets and the number of pedestrians",
+       "Cloud cover and the time of sunrise"
       ],
       1,
-      "The updated venue is the music room."
+      "Lower sky brightness and adequate pavement illumination are separate outcomes."
      ],
      [
-      "What is the new start time?",
+      "Why were streets with original lamps included?",
       [
-       "11:00",
-       "9:00",
-       "12:00",
-       "13:00"
+       "To compare a redesign with locations where lighting stayed the same",
+       "To identify where trees should be planted",
+       "To estimate the cost of repairing a fixture",
+       "To determine whether pedestrians prefer one street"
       ],
       0,
-      "The original time was replaced by 11:00."
+      "Unchanged locations provide a comparison for the redesigned streets."
      ],
      [
-      "Why was the arrangement changed?",
+      "The redesign initially maintained pavement illumination on every redesigned street.",
       [
-       "the session was cancelled",
-       "no one booked a place",
-       "the organiser moved to another town",
-       "the main hall is being decorated"
+       "True",
+       "False",
+       "Not given"
+      ],
+      1,
+      "Illumination fell at crossings on the third redesigned street before the lamps were moved."
+     ],
+     [
+      "Did the researchers establish whether the redesign reduced traffic collisions?",
+      [
+       "Yes, collisions decreased.",
+       "Yes, collisions stayed unchanged.",
+       "No, collision outcomes were outside the study.",
+       "No, collisions increased at all crossings."
+      ],
+      2,
+      "The last sentence says the researchers did not measure collisions."
+     ],
+     [
+      "What practical conclusion is best supported?",
+      [
+       "Trees should be removed whenever lighting changes.",
+       "Downward-facing fixtures should be avoided near crossings.",
+       "A lower reading in the sky proves the job is finished.",
+       "Fixture choice and positioning should both be checked on site."
       ],
       3,
-      "The reason given is that the main hall is being decorated."
-     ],
-     [
-      "How many minutes before the start should participants arrive?",
-      [
-       "10",
-       "20",
-       "25",
-       "15"
-      ],
-      3,
-      "Participants should arrive 15 minutes early."
-     ],
-     [
-      "What should participants do before the session?",
-      [
-       "Book a place in advance",
-       "Bring their own projector",
-       "Call after the session",
-       "Wait at the original venue"
-      ],
-      0,
-      "There are only 37 places, so advance booking is required."
+      "Repositioning the lamps restored crossing illumination, so installation details affect the outcome."
      ]
     ]
    ]
@@ -2215,62 +2214,62 @@ const mockFullGroups={
     ]
    ],
    [
-    "Eine Mitteilung zum nächsten Termin: Ursprünglich war der Dienstag vorgesehen. Wir treffen uns stattdessen am Montag um 11:25 Uhr. Treffpunkt ist: Gemeinschaftsgarten. Die Änderung ist nötig, weil Folgendes gilt: Wasserleitung wird geprüft. Bitte bringen Sie Gartenhandschuhe mit. Kommen Sie zehn Minuten vor Beginn.",
+    "Moderatorin: Der Verein wollte ursprünglich alle ausgeliehenen Geräte zum Monatsende zurückhaben. Frau König: Das gilt weiterhin für die Laptops, denn diese werden am ersten Montag des neuen Monats überprüft. Wer jedoch ein Tablet für die Ausstellung vorbereitet, kann es bis Mittwoch behalten. Voraussetzung ist eine kurze Nachricht bis Freitag. Moderatorin: Gilt das auch für Personen, die lediglich Fotos auf dem Tablet gespeichert haben? Frau König: Nein. Die Verlängerung gilt nur, wenn das Gerät tatsächlich bei der Ausstellung eingesetzt wird. Fotos können vorher auf einen privaten Datenträger kopiert werden. Am Mittwoch schließt die Rückgabestelle schon um vierzehn Uhr, bei Bedarf gibt es aber bis achtzehn Uhr ein Schließfach am Seiteneingang.",
     [
      [
-      "Wie lautet der neue Treffpunkt?",
+      "Für welche Geräte gilt die ursprüngliche Frist weiterhin?",
       [
-       "Parkhaus",
-       "Kulturhaus",
-       "Gemeinschaftsgarten",
-       "Hauptpost"
-      ],
-      2,
-      "Der Treffpunkt wird in der Mitteilung ausdrücklich genannt."
-     ],
-     [
-      "An welchem Tag findet der Termin jetzt statt?",
-      [
-       "Dienstag",
-       "Sonntag",
-       "Kein neuer Termin",
-       "Montag"
-      ],
-      3,
-      "„Stattdessen“ leitet den neuen Tag ein."
-     ],
-     [
-      "Wann beginnt der Termin?",
-      [
-       "11:25",
-       "11:00",
-       "12:00",
-       "12:30"
-      ],
-      0,
-      "Die genannte Uhrzeit ist der Beginn, nicht die Ankunftszeit."
-     ],
-     [
-      "Warum wurde der Termin geändert?",
-      [
-       "Anmeldung war zu spät",
-       "Wasserleitung wird geprüft",
-       "Pflanzen sind angekommen",
-       "Angebot ist zu teuer"
+       "Für alle Tablets",
+       "Für die Laptops",
+       "Nur für Geräte ohne Fotos",
+       "Für keine Geräte"
       ],
       1,
-      "Die Mitteilung nennt den Grund nach „weil“ ausdrücklich."
+      "Laptops werden am ersten Montag überprüft; deshalb bleibt ihre Frist unverändert."
      ],
      [
-      "Was sollen Teilnehmende mitbringen?",
+      "Wann kann ein Tablet bis Mittwoch behalten werden?",
       [
-       "einen Taschenrechner",
-       "eine Landkarte",
-       "einen Schlüssel",
-       "Gartenhandschuhe"
+       "Wenn es für die Ausstellung eingesetzt wird und man sich bis Freitag meldet.",
+       "Wenn man erst am Montag eine Verlängerung beantragt.",
+       "Wenn private Fotos darauf liegen.",
+       "Wenn es am ersten Montag überprüft wird."
+      ],
+      0,
+      "Die Ausnahme setzt sowohl den Einsatz bei der Ausstellung als auch eine rechtzeitige Nachricht voraus."
+     ],
+     [
+      "Wie sollen Teilnehmende mit privaten Fotos umgehen?",
+      [
+       "Dem Verein die Fotos schicken.",
+       "Die Fotos öffentlich zeigen.",
+       "Das Tablet ohne Rücksprache länger behalten.",
+       "Die Fotos vorher auf einen privaten Datenträger kopieren."
       ],
       3,
-      "Auf „Bitte bringen Sie … mit“ folgt der gesuchte Gegenstand."
+      "Das Kopieren ist als Alternative zur Verlängerung vorgesehen."
+     ],
+     [
+      "Wo kann man am Mittwoch um 16 Uhr ein Gerät zurückgeben?",
+      [
+       "An der regulären Rückgabestelle",
+       "Beim Ausstellungseingang",
+       "Im Schließfach am Seiteneingang",
+       "Erst am folgenden Montag"
+      ],
+      2,
+      "Die Rückgabestelle schließt um 14 Uhr; das Schließfach bleibt bis 18 Uhr verfügbar."
+     ],
+     [
+      "Worin bestand das Missverständnis der Moderatorin?",
+      [
+       "Sie setzte das Speichern von Fotos mit der Nutzung in der Ausstellung gleich.",
+       "Sie ging davon aus, dass die Ausstellung abgesagt worden war.",
+       "Sie dachte, dass das Schließfach bereits um 14 Uhr schließt.",
+       "Sie nahm an, dass nur Laptops ausgeliehen wurden."
+      ],
+      0,
+      "Ihre Nachfrage betrifft Fotos, während Frau König den tatsächlichen Einsatz des Tablets als Bedingung nennt."
      ]
     ]
    ]
@@ -2637,62 +2636,61 @@ const mockFullGroups={
     ]
    ],
    [
-    "Eine Kantine testete kleinere Standardportionen. Die Menge der verbliebenen Speisen ging zurück. Wer mehr wollte, durfte kostenlos nachnehmen. Ob das Modell auch in anderen Kantinen funktioniert, hängt laut Projektteam von deren Abläufen ab.",
+    "Eine Stadtbibliothek wollte herausfinden, ob längere Öffnungszeiten auch Menschen erreichen, die bisher selten kamen. In einer ersten Phase blieb die Bibliothek mittwochs bis einundzwanzig Uhr offen. Die Gesamtzahl der Besuche stieg, doch die meisten zusätzlichen Besuche stammten von Personen mit einem bestehenden Ausweis. Daraufhin organisierte das Team zusätzlich kurze Einführungen ohne Anmeldung. Im folgenden Monat stellten mehr Erstbesucher einen Antrag auf einen Ausweis. Allerdings fiel in diesen Zeitraum auch der Beginn des Semesters, in dem die Bibliothek gewöhnlich mehr Neuanmeldungen erhält. Die Leitung möchte das Angebot vorläufig beibehalten und im nächsten Frühjahr eine Vergleichsfiliale ohne Einführungen untersuchen.",
     [
      [
-      "Welche Beobachtung wird ausdrücklich genannt?",
+      "Warum reichte der anfängliche Besucherzuwachs als Nachweis für das Ziel der Bibliothek nicht aus?",
       [
-       "Nachschlag kostete extra.",
-       "Andere Kantinen übernahmen das Modell bereits.",
-       "Es blieben weniger Speisen übrig.",
-       "Das Vorhaben wurde nach einem Tag beendet."
+       "Er bestand vor allem aus zusätzlichen Besuchen bisheriger Nutzer.",
+       "Er wurde ausschließlich am Wochenende beobachtet.",
+       "Die Bibliothek hatte die Öffnungszeiten bereits wieder verkürzt.",
+       "Alle neuen Ausweise wurden noch vor dem Pilotprojekt ausgestellt."
+      ],
+      0,
+      "Das Ziel war, seltene oder neue Besucher zu erreichen, während überwiegend bestehende Nutzer häufiger kamen."
+     ],
+     [
+      "Welche Veränderung folgte auf die Einführung der Kurzführungen?",
+      [
+       "Die Zahl der Öffnungsstunden sank.",
+       "Weniger Personen hatten einen Ausweis.",
+       "Mehr Erstbesucher beantragten einen Ausweis.",
+       "Die Bibliothek verlangte eine Anmeldung zur Einführung."
       ],
       2,
-      "Der Text nennt diese Beobachtung als bereits vorliegendes Ergebnis."
+      "Der Text beschreibt mehr Ausweisanträge durch Erstbesucher im folgenden Monat."
      ],
      [
-      "Welche Folgemaßnahme entspricht am ehesten dem Text?",
+      "Welche alternative Erklärung nennt der Text für die Neuanmeldungen?",
       [
-       "Die Bedingungen anderer Kantinen prüfen.",
-       "Kostenlosen Nachschlag streichen.",
-       "Die Ergebnisse überall als garantiert betrachten.",
-       "Die Teilnehmenden grundsätzlich ausschließen."
-      ],
-      0,
-      "Die Handlung folgt aus dem letzten Teil des Textes."
-     ],
-     [
-      "Welche Aussage ist am besten belegt?",
-      [
-       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
-       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
-       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik.",
-       "Das Ergebnis bezieht sich auf das beschriebene Angebot."
-      ],
-      3,
-      "Die Ergebnisse lassen keine universelle Schlussfolgerung zu."
-     ],
-     [
-      "Welche Schlussfolgerung würde die Ergebnisse auf andere Einrichtungen übertragen?",
-      [
-       "Die Maßnahme muss in jeder anderen Einrichtung genauso funktionieren.",
-       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
-       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
-       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
-      ],
-      0,
-      "Der Text berichtet nur über das konkrete Projekt."
-     ],
-     [
-      "Wie ist der Text hauptsächlich aufgebaut?",
-      [
-       "Die Maßnahme wurde ausschließlich aus rechtlichen Gründen eingeführt.",
-       "Er beschreibt ein Vorhaben und berichtet, was bisher beobachtet wurde.",
-       "Der Text gibt eine Schritt-für-Schritt-Anleitung zur Anmeldung.",
-       "Die Beteiligten veröffentlichten bereits eine landesweite Statistik."
+       "Eine neue Gebühr für Bibliotheksausweise",
+       "Den Semesterbeginn",
+       "Die Schließung einer anderen Filiale",
+       "Eine Werbekampagne in den Schulen"
       ],
       1,
-      "Der Text stellt das Vorhaben zuerst vor und berichtet dann über Beobachtungen."
+      "Zu Semesterbeginn gibt es gewöhnlich ohnehin mehr Neuanmeldungen."
+     ],
+     [
+      "Die Leitung hat bereits beschlossen, die Einführungen dauerhaft in allen Filialen anzubieten.",
+      [
+       "Richtig",
+       "Falsch",
+       "Nicht im Text"
+      ],
+      1,
+      "Die Leitung will das Angebot zunächst beibehalten und erst eine Vergleichsfiliale untersuchen."
+     ],
+     [
+      "Welchen Zweck hat die geplante Vergleichsfiliale?",
+      [
+       "Sie soll herausfinden, ob die Bibliothek überhaupt außerhalb des Semesters genutzt wird.",
+       "Sie ersetzt die bisherige Filiale, solange die Untersuchungen laufen.",
+       "Sie soll ermitteln, welche Ausweise am schnellsten gedruckt werden.",
+       "Sie bietet Vergleichsdaten, um den möglichen Beitrag der Einführungen besser einzuschätzen."
+      ],
+      3,
+      "Eine Filiale ohne Einführungen hilft, andere gleichzeitig wirkende Faktoren einzuordnen."
      ]
     ]
    ]
@@ -2705,7 +2703,7 @@ function mockBandReference(step,score){
  const reached=limits.filter(limit=>score>=limit).length;
  return reached?'IELTS mezon jadvalidagi erishilgan tayanch nuqta: Band '+(4+reached):'IELTS mezon jadvalidagi Band 5 tayanchidan past';
 }
-const mockKey=id=>'exam-ai-mock-v2-'+id;
+const mockKey=id=>'exam-ai-mock-v3-'+id;
 function readMock(id){
  try{
   const value=JSON.parse(localStorage.getItem(mockKey(id)));
