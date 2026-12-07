@@ -116,6 +116,7 @@ if(p==='challenge'){
  return;
 }
 if(p==='mock'){showMock();return;}
+if(p==='benchmark'){showIeltsBenchmark();return;}
 if(p==='demo'){
  const pack=freePacks.find(pack=>pack.packId===recommendation?.packId);
  if(pack)startQuiz(pack);
@@ -882,22 +883,24 @@ document.addEventListener('click',event=>{
   void page('weekly',{packId:button.dataset.packId});
   return;
  }
- if(destination==='home'||destination==='demo'||destination==='ziyo'||destination==='mock'||destination==='challenge'){
+ if(destination==='home'||destination==='demo'||destination==='ziyo'||destination==='mock'||destination==='challenge'||destination==='benchmark'){
   const url=new URL(location.href);
   url.searchParams.delete('plan');
   url.searchParams.delete('ziyo');
   url.searchParams.delete('demo');
   url.searchParams.delete('mock');
   url.searchParams.delete('challenge');
+  url.searchParams.delete('benchmark');
   if(destination==='demo')url.searchParams.set('demo','1');
   if(destination==='ziyo')url.searchParams.set('ziyo','1');
   if(destination==='mock')url.searchParams.set('mock','1');
   if(destination==='challenge')url.searchParams.set('challenge','1');
+  if(destination==='benchmark')url.searchParams.set('benchmark','1');
   if(url.href!==location.href)history.replaceState(null,'',url);
  }
  const previousVersion=pageVersion;
  void page(destination);
- if(pageVersion!==previousVersion&&(button.closest('nav')||destination==='plans'||destination==='mock'||destination==='challenge')){
+ if(pageVersion!==previousVersion&&(button.closest('nav')||destination==='plans'||destination==='mock'||destination==='challenge'||destination==='benchmark')){
   if(destination==='home')window.scrollTo({top:0,behavior:'instant'});
   else jumpToApp();
   app.focus({preventScroll:true});
@@ -2781,10 +2784,11 @@ function mockIeltsComparison(pairs){
  }).join('\n');
 }
 const mockIeltsHistoryKey='exam-ai-ielts-band-comparisons-v1';
+const comparisonSkills=['Writing','Writing Task 1','Writing Task 2','Speaking'];
 function readMockIeltsHistory(){
  try{
   const history=JSON.parse(localStorage.getItem(mockIeltsHistoryKey));
-  if(Array.isArray(history))return history.filter(item=>item&&typeof item.id==='string'&&['Writing','Speaking'].includes(item.skill)&&[item.ai,item.reference].every(band=>Number.isFinite(band)&&band>=0&&band<=9&&Number.isInteger(band*2)));
+  if(Array.isArray(history))return history.filter(item=>item&&typeof item.id==='string'&&comparisonSkills.includes(item.skill)&&[item.ai,item.reference].every(band=>Number.isFinite(band)&&band>=0&&band<=9&&Number.isInteger(band*2)));
  }catch{}
  return [];
 }
@@ -2797,7 +2801,7 @@ function saveMockIeltsPairs(id,pairs){
  catch{return false;}
 }
 function mockIeltsHistoryMarkup(history){
- return ['Writing','Speaking'].map(skill=>{
+ return comparisonSkills.map(skill=>{
   const sample=history.filter(item=>item.skill===skill);
   if(!sample.length)return '<p>'+skill+' · hozircha juft baho yo‘q.</p>';
   const differences=sample.map(({ai,reference})=>ai-reference);
@@ -2845,9 +2849,85 @@ function renderIeltsBandReport(container,state,save){
  };
  update();
 }
+function showIeltsBenchmark(){
+ app.innerHTML='<section class="mock-hero"><h1>IELTS AI bahosini tekshirish</h1><p>Ekspert avval baholagan topshiriq va javobni yuboring. Ekspert bandi AI javob bergach kiritiladi.</p><button class="secondary" data-page="mock">Sinovlarga qaytish</button></section><section><form id="benchmark-form"><label>Namuna turi<select id="benchmark-mode"><option value="Task 1">Writing Task 1</option><option value="Task 2">Writing Task 2</option><option value="Speaking">Speaking · to‘liq audio</option></select></label><label>Asl topshiriq yoki jadval ma’lumotlari<textarea id="benchmark-topic" maxlength="1500" required></textarea></label><label id="benchmark-answer-label">Asl yozma javob<textarea id="benchmark-answer" maxlength="6000" required></textarea></label><div id="benchmark-voice" class="speaking-recorder" hidden>'+recorderMarkup+'</div><button id="benchmark-submit">AI bahosini olish</button><p id="benchmark-status" role="status"></p></form><div id="benchmark-result" hidden></div><details><summary>Taqqoslash tarixi</summary><div id="benchmark-history"></div></details><p><a href="https://ielts.org/cdn/computer-delivered-sample-tests-academic-writing/ielts-academic-writing-example-responses-to-parts-1-and-2-with-band-scores-and-examiner-comments.pdf" target="_blank" rel="noopener">IELTS ekspertlari baholagan Writing namunalari</a></p></section>';
+ const form=$('#benchmark-form'),mode=$('#benchmark-mode'),topic=$('#benchmark-topic'),answer=$('#benchmark-answer'),voice=$('#benchmark-voice');
+ const submit=$('#benchmark-submit'),status=$('#benchmark-status'),result=$('#benchmark-result');
+ const refreshHistory=()=>{$('#benchmark-history').innerHTML=mockIeltsHistoryMarkup(readMockIeltsHistory());};
+ refreshHistory();
+ let request,assessment,lastFile;
+ const sync=()=>{submit.disabled=Boolean(request||recorder?.busy());};
+ let recorder;
+ recorder=speakingRecorder(voice,()=>{
+  const file=recorder?.snapshot()?.file;
+  if(file!==lastFile){lastFile=file;clearResult();}
+  sync();
+ });
+ function clearResult(){
+  assessment=null;
+  result.hidden=true;
+ }
+ mode.onchange=()=>{
+  voice.hidden=mode.value!=='Speaking';
+  $('#benchmark-answer-label').hidden=!voice.hidden;
+  answer.required=voice.hidden;
+  clearResult();
+ };
+ topic.oninput=answer.oninput=clearResult;
+ closeEvaluation=()=>{if(recorder.busy()){recorder.stop('Yozuv yakunlanmoqda.');return false;}request?.abort();recorder.dispose();};
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(request||recorder.busy())return;
+  clearResult();
+  const controller=new AbortController();
+  request=controller;
+  const timeout=setTimeout(()=>controller.abort('timeout'),75000);
+  recorder.lock(true);
+  mode.disabled=topic.readOnly=answer.readOnly=true;
+  try{
+   const speaking=mode.value==='Speaking';
+   const audio=speaking?await recorder.payload():{};
+   controller.signal.throwIfAborted();
+   if(!topic.value.trim())throw Error('Asl topshiriqni kiriting.');
+   if(speaking&&!audio.audio)throw Error('Speaking uchun to‘liq audio faylni tanlang.');
+   status.textContent='AI namunani baholayapti…';
+   const response=await fetch('/api/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({
+    ...audio,ieltsBands:true,language:'English',format:'IELTS',level:'AUTO',mode:speaking?'Speaking':'Writing',
+    part:speaking?'Parts 1–3':mode.value,topic:topic.value.trim(),answer:speaking?'':answer.value.trim()
+   })});
+   const data=await response.json();
+   if(!response.ok)throw Error(response.status===401?'Baholash uchun Google hisobingizga kiring.':data.error||'Baholash vaqtincha ishlamadi.');
+   const mean=ieltsCriteriaMean(data);
+   if(mean===null)throw Error('Bu namuna uchun mezonlar bo‘yicha band olinmadi.');
+   assessment=Math.round(mean*2)/2;
+   const slot=speaking?2:mode.value==='Task 1'?0:1;
+   const skill=speaking?'Speaking':'Writing '+mode.value;
+   const comparisonId=crypto.randomUUID();
+   result.innerHTML='<h2>AI taxmini · '+assessment.toFixed(1)+'</h2>'+mockIeltsCriteriaMarkup(data,slot)+'<label>Ekspert bandi<input id="benchmark-reference" type="number" min="0" max="9" step="0.5"></label><p id="benchmark-difference" role="status"></p>';
+   result.hidden=false;
+   $('#benchmark-reference').oninput=event=>{
+    const input=event.target;
+    const output=$('#benchmark-difference');
+    if(!input.value||!input.validity.valid){
+     saveMockIeltsPairs(comparisonId,[]);refreshHistory();
+     output.textContent='0–9 oralig‘ida butun yoki yarim band kiriting.';return;
+    }
+    const difference=assessment-Number(input.value);
+    saveMockIeltsPairs(comparisonId,[{skill,ai:assessment,reference:Number(input.value)}]);refreshHistory();
+    output.textContent='Farq: '+Math.abs(difference).toFixed(1)+' band'+(difference===0?'.':difference>0?' · AI yuqoriroq baholadi.':' · AI pastroq baholadi.');
+   };
+   status.textContent='AI bahosi tayyor.';
+  }catch(error){
+   if(!controller.signal.aborted||controller.signal.reason==='timeout')status.textContent=controller.signal.reason==='timeout'?'Baholash vaqti tugadi. Qayta urinib ko‘ring.':error.message;
+  }finally{
+   clearTimeout(timeout);request=null;recorder.lock(false);
+   mode.disabled=topic.readOnly=answer.readOnly=false;sync();
+  }
+ };
+}
 function showMock(id){
  if(!Object.hasOwn(mockPapers,id)){
-  app.innerHTML=`<section class="mock-hero"><h1>Imtihon sinovlari</h1><p>Listening, Reading, Writing va Speaking mashqlarini vaqt bilan ishlang. Yakunda javoblaringizni izohlari bilan ko‘ring.</p></section>
+  app.innerHTML=`<section class="mock-hero"><h1>Imtihon sinovlari</h1><p>Listening, Reading, Writing va Speaking mashqlarini vaqt bilan ishlang. Yakunda javoblaringizni izohlari bilan ko‘ring.</p><button type="button" class="secondary" data-page="benchmark">IELTS AI bahosini tekshirish</button></section>
    <div class="mock-library">${Object.entries(mockPapers).map(([key,paper])=>{
     const saved=readMock(key);
     const status=saved?.step===4?'Yakunlangan':saved?mockSteps[saved.step]+' · davom etmoqda':'4 bo‘lim · '+(key==='ielts'?80:70)+' ta Listening va Reading savoli';
@@ -3062,5 +3142,5 @@ function showMock(id){
 
 const params=new URLSearchParams(location.search);
 const demoParam=params.get('demo'),planParam=params.get('plan');
-void page(planParam?'weekly':demoParam?'demo':params.get('ziyo')==='1'?'ziyo':params.get('mock')==='1'?'mock':params.get('challenge')==='1'?'challenge':'home', {packId:planParam||demoParam});
+void page(planParam?'weekly':demoParam?'demo':params.get('ziyo')==='1'?'ziyo':params.get('mock')==='1'?'mock':params.get('challenge')==='1'?'challenge':params.get('benchmark')==='1'?'benchmark':'home', {packId:planParam||demoParam});
 void catalogRequest.then(renderHomeCatalog).catch(()=>{});
