@@ -45,7 +45,8 @@ export function recordReview(quiz){
  }
  save(items);
 }
-export function nextReview(banks){
+export async function nextReview(banks,loadPackage){
+ const fetched=new Map();
  const now=Date.now();
  let session;
  for(const item of load()){
@@ -53,7 +54,12 @@ export function nextReview(banks){
   if(!Object.hasOwn(banks,item.bank))continue;
   if(session&&(session.bank!==item.bank||session.batch!==item.batch))continue;
   const entries=banks[item.bank];
-  const variant=entries[0]?.questions?entries[item.batch]:null;
+  let variant=entries[0]?.questions?entries[item.batch]:null;
+  if(variant?.onDemand){
+   const key=JSON.stringify([item.bank,item.batch]);
+   if(!fetched.has(key))fetched.set(key,await loadPackage(item.bank,item.batch));
+   variant={...variant,questions:fetched.get(key)};
+  }
   const question=variant?.questions[item.index]??(!entries[0]?.questions?entries[item.batch*20+item.index]:null);
   if(!question||question.q!==item.prompt)continue;
   session??={bank:item.bank,batch:item.batch,variant,qs:[],reviewEntries:[]};
