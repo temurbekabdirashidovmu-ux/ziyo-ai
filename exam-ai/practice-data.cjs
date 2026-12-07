@@ -34,6 +34,7 @@ for(const [bank,packs] of Object.entries(require('./remaining-practice.cjs'))){
 }
 
 banks[challenge.bank]=challenge.packs;
+banks[challenge.expandedBank]=challenge.expandedPacks;
 
 function packageCount(entries) {
   return entries[0]?.questions ? entries.length : Math.ceil(entries.length/20);
