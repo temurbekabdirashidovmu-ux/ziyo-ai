@@ -39,3 +39,41 @@ const packs=Array.from({length:50},(_,index)=>{
  return {title:(index+1)+'-paket · '+labels[tier],questions};
 });
 module.exports={bank,counts,packs};
+
+const reasoningSubjects=[
+ ['Matematika',n=>[`Jamg‘armaga dastlab ${n*1000} so‘m qo‘yildi. Birinchi oy 10%, ikkinchi oy yangi summadan yana 20% daromad olindi. Qo‘shilgan jami summa qancha?`,320*n,[300*n,220*n,1320*n],'Daromad o‘sish ko‘paytuvchilaridan topiladi: 1,10 × 1,20 − 1 = 0,32.']],
+ ['Matematika',n=>[`Ikki sinfda mos ravishda ${n} va ${2*n} o‘quvchi bor. O‘rtacha ballar 72 va 84. Ikkala sinfning umumiy o‘rtacha bali qancha?`,80,[78,76,82],'Ikkinchi sinf ikki marta katta: (72 + 2 × 84) ÷ 3 = 80.']],
+ ['Matematika',n=>[`Kutubxonadagi ${12*n} kitobning 25 foizi badiiy. Badiiy kitoblarning uchdan biri o‘zbek tilida. Badiiy kitoblar orasida o‘zbek tilida bo‘lmaganlari nechta?`,2*n,[n,3*n,4*n],`Badiiy kitoblar ${3*n} ta. Ularning uchdan biri ${n} ta, qoldiq ${2*n} ta.`]],
+ ['Matematika',n=>[`Ikki xizmat uchun tariflar A = ${3*n} + 4x va B = ${n} + 6x, bu yerda x — xizmat soni. Nechta xizmatdan boshlab A qat’iy arzon bo‘ladi?`,n+1,[n-1,n,2*n],'Narxlar x = n da teng. A ning birlik narxi kichik, shuning uchun birinchi arzon qiymat n + 1.']],
+ ['Matematika',n=>[`Do‘kon dushanba kuni ${n} buyurtma oldi. Keyingi ikki kunning har birida son ikki baravar ko‘paydi. Uch kun jami nechta buyurtma qabul qilingan?`,7*n,[4*n,6*n,8*n],'Kunlar bo‘yicha n, 2n va 4n yig‘indisi 7n ga teng.']],
+ ['Matematika',n=>[`Qutida ${2*n} qizil va ${n} ko‘k shar bor. Ikkita shar qaytarib solish sharti bilan olinadi. Faqat bittasi ko‘k bo‘lish ehtimoli qancha?`,'4/9',['2/9','1/3','5/9'],'Ko‘k–qizil va qizil–ko‘k tartiblarining har biri 1/3 × 2/3 = 2/9.']],
+ ['Matematika',n=>[`Ma’lumotlar: ${n}, ${n+2}, ${n+4}, ${n+6}, ${n+28}. Eng katta son olib tashlansa median necha birlikka kamayadi?`,1,[0,2,3],'Dastlab median uchinchi qiymat. To‘rt son qolgach, ikkinchi va uchinchi qiymatning o‘rtachasi olinadi.']],
+ ['Matematika',n=>[`Xaritada 1 sm ${n} km ga teng. Sayohatchi xaritada 3,5 sm va 2,5 sm bo‘lgan ikki yo‘l bo‘lagini bosib o‘tdi. 3 soatda o‘rtacha tezlik qancha?`,2*n,[n,3*n,6*n],'Yo‘l 6n km. Tezlik yo‘lni 3 soatga bo‘lish orqali topiladi.']],
+ ['Fizika',n=>[`Velosipedchi birinchi ${n} minut 6 m/s, keyingi ${2*n} minut 3 m/s tezlikda yurdi. O‘rtacha tezlik qancha?`,'4 m/s',['4,5 m/s','3 m/s','5 m/s'],'Ikkinchi tezlikda ikki baravar uzoq yurilgan. Vaqt bo‘yicha o‘rtacha (6 + 2 × 3)/3 = 4.']],
+ ['Fizika',n=>[`Bir xil kuchlanishda bir lampadan ${n} A, ikkinchisidan ${2*n} A tok o‘tadi. Ikkinchi lampaning qarshiligi birinchisiga nisbatan qanday?`,'Ikki marta kichik',['Ikki marta katta','To‘rt marta kichik','Bir xil'],'Bir xil kuchlanishda R = U/I. Tok ikki marta oshsa, qarshilik ikki marta kamayadi.']],
+ ['Fizika',n=>[`Ideal richagning chap tomonida tayanchdan ${2*n} sm uzoqda 30 N kuch ta’sir qiladi. O‘ng tomonda tayanchdan ${3*n} sm uzoqda muvozanat uchun qancha kuch kerak?`,'20 N',['15 N','30 N','45 N'],'Kuch momentlari teng: 30 × 2n = F × 3n.']],
+ ['Fizika',n=>[`Suv oqimi har sekundda ${n} litr. Birinchi daqiqa oqim o‘zgarmadi, keyingi ikki daqiqada oqim yarmiga tushdi. Idishga jami necha litr tushdi?`,120*n,[60*n,90*n,180*n],'Birinchi daqiqa 60n litr. Keyingi 120 sekundda (n/2) × 120 = 60n litr.']],
+ ['IELTS Reading',n=>[`The reading room gained ${2*n} seats, yet the average waiting period was unchanged. The survey included weekdays only. Which claim goes beyond the evidence?`,'Weekend waiting periods were unchanged.',['The room gained seats.','The average measured waiting period did not change.','The survey did not cover weekends.'],'The weekday measurements do not establish what happened at weekends.']],
+ ['IELTS Reading',n=>[`The council tested ${n} automated meters. In the first month, staff collected old and new readings in parallel. Only after the meters agreed did the council stop collecting the old readings. What was the purpose of recording both?`,'To compare the new readings with the established method.',['To increase demand for meters.','To study how weather affects electricity use.','To estimate the price of replacing the meters.'],'Keeping both methods temporarily allowed the council to check their agreement.']],
+ ['Nemis Multilevel',n=>[`„Von ${n} Anmeldungen wurden nur die vollständig ausgefüllten berücksichtigt. Wer Unterlagen nachreicht, wird erst in der nächsten Runde geprüft.“ Was gilt für eine unvollständige Anmeldung mit später nachgereichten Unterlagen?`,'Sie wird erst in der nächsten Runde geprüft.',['Sie zählt automatisch zur laufenden Runde.','Sie wird endgültig abgelehnt.','Sie erhält Vorrang vor vollständigen Anmeldungen.'],'Nachgereichte Unterlagen führen zur Prüfung in der nächsten Runde.']],
+ ['Nemis Multilevel',n=>[`„Nach ${n} Testtagen lag der Verbrauch niedriger. Allerdings war das Gebäude in dieser Zeit nur teilweise geöffnet.“ Welche Einschränkung ist für die Auswertung zentral?`,'Der geringere Verbrauch könnte mit der eingeschränkten Nutzung zusammenhängen.',['Das Gebäude war während des Tests vollständig geschlossen.','Der Verbrauch wurde erst nach der Wiedereröffnung gemessen.','Die eingeschränkte Nutzung beweist, dass der Verbrauch steigen wird.'],'Die teilweise Öffnung ist eine mögliche alternative Erklärung.']]
+];
+const expandedBank='Murakkab mashqlar · Kengaytirilgan to‘plam';
+const allSubjects=[...subjects,...reasoningSubjects];
+const expandedPacks=Array.from({length:152},(_,index)=>{
+ const n=800+index*2;
+ const size=index===151?12:20;
+ const questions=Array.from({length:size},(_,slot)=>{
+  const template=(index*11+slot*7)%allSubjects.length;
+  const [topic,make]=allSubjects[template];
+  const [q,answer,wrong,why]=make(n);
+  const a=Math.floor((index*17+slot*137+template*31)%37)%4;
+  const o=wrong.map(String);
+  o.splice(a,0,String(answer));
+  if(o.length!==4||new Set(o).size!==4)throw Error('Duplicate options: '+q);
+  const explanation=why.replace(/\bn\b/g,String(n)).replace(/\b(\d+)n\b/g,(_,coefficient)=>coefficient+' × '+n);
+  return {q,o,a,why:explanation,topic};
+ });
+ return {title:(index+1)+'-paket · '+(index<76?'Go':'Premium'),questions};
+});
+Object.assign(module.exports,{expandedBank,expandedPacks});
