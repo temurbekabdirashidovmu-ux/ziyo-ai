@@ -5,6 +5,7 @@ const [rawBanks, rawLanguages] = source.replace(/^export const banks=/, '').repl
 const banks = JSON.parse(rawBanks);
 const languages = JSON.parse(rawLanguages);
 const content = require('./practice-content.json');
+const challenge = require('./challenge-packs.cjs');
 
 for (const [bank, variants] of Object.entries(content)) {
   banks[bank] = variants.map(({title, passage, script, questions}, index) => ({
@@ -32,11 +33,14 @@ for(const [bank,packs] of Object.entries(require('./remaining-practice.cjs'))){
   banks[bank]=[...existing,...packs];
 }
 
+banks[challenge.bank]=challenge.packs;
+
 function packageCount(entries) {
   return entries[0]?.questions ? entries.length : Math.ceil(entries.length/20);
 }
 
 function availableCount(entries, plan) {
+  if(entries===challenge.packs)return challenge.counts[plan]||0;
   const count=packageCount(entries);
   return plan==='premium' ? count : plan==='go' ? Math.min(count,Math.max(1,Math.floor(count/2))) : 0;
 }
