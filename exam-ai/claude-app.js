@@ -97,6 +97,7 @@ if(p==='weekly'){
  }
  return;
 }
+if(p==='mock'){showMock();return;}
 if(p==='demo'){
  const pack=freePacks.find(pack=>pack.packId===recommendation?.packId);
  if(pack)startQuiz(pack);
@@ -119,7 +120,7 @@ app.innerHTML=`<section class="hero practice-hero">
  <div class="practice-hero-copy">
   <h1>Imtihon uchun <span>bepul testlar.</span></h1>
   <p>5 yo‘nalishda 25 ta savol. Har bir javobning izohini ko‘ring va xato qilgan mavzularingizni takrorlang.</p>
-  <div class="actions"><button data-page="demo">Bepul testni tanlash <span aria-hidden="true">↗</span></button></div>
+  <div class="actions"><button data-page="demo">Bepul testni tanlash <span aria-hidden="true">↗</span></button><button type="button" class="secondary" data-page="mock">IELTS va Multilevel sinovlari</button></div>
   <p class="practice-meta">Hisob ochmasdan mashq qiling</p>
  </div>
  <div class="daily-practice">
@@ -841,18 +842,20 @@ document.addEventListener('click',event=>{
   void page('weekly',{packId:button.dataset.packId});
   return;
  }
- if(destination==='home'||destination==='demo'||destination==='ziyo'){
+ if(destination==='home'||destination==='demo'||destination==='ziyo'||destination==='mock'){
   const url=new URL(location.href);
   url.searchParams.delete('plan');
   url.searchParams.delete('ziyo');
   url.searchParams.delete('demo');
+  url.searchParams.delete('mock');
   if(destination==='demo')url.searchParams.set('demo','1');
   if(destination==='ziyo')url.searchParams.set('ziyo','1');
+  if(destination==='mock')url.searchParams.set('mock','1');
   if(url.href!==location.href)history.replaceState(null,'',url);
  }
  const previousVersion=pageVersion;
  void page(destination);
- if(pageVersion!==previousVersion&&(button.closest('nav')||destination==='plans')){
+ if(pageVersion!==previousVersion&&(button.closest('nav')||destination==='plans'||destination==='mock')){
   if(destination==='home')window.scrollTo({top:0,behavior:'instant'});
   else jumpToApp();
   app.focus({preventScroll:true});
@@ -863,7 +866,242 @@ $('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r
 document.addEventListener('click',event=>{
  if(event.target.closest('[data-learning-profile]'))openOnboarding({onDone:()=>void page('home')});
 });
+const mockPapers={
+ ielts:{
+  title:'IELTS Academic · 4 bo‘limli sinov',language:'English',format:'IELTS',level:'AUTO',
+  listening:'The university repair workshop will take place in the science building this Saturday. Although the doors open at nine, the safety briefing starts at nine thirty and everyone must attend. Bring one broken household item small enough to carry. The workshop provides tools, but participants should bring any batteries their item needs. Registration closes on Thursday, unless all twelve places are booked earlier.',
+  reading:'A coastal town installed sensors to detect when public waste bins were nearly full. During the first month, the collection teams kept their existing routes while the researchers compared predicted and actual fill levels. Only after the sensors were calibrated did the town change its routes. Fuel use then fell, but the researchers cautioned that the trial took place outside the tourist season. They proposed repeating the trial in summer before expanding the system.',
+  listen:[
+   ['When does the compulsory briefing begin?',['09:00','09:30','10:00','12:00'],1,'Opening time and briefing time are different. The briefing starts at 09:30.'],
+   ['What may participants need to supply?',['Tools','A safety kit','Batteries','A workbench'],2,'The workshop supplies tools. Batteries for the item are the participant’s responsibility.'],
+   ['What could make registration close before Thursday?',['Too few registrations','A change of venue','A delayed briefing','All twelve places being taken'],3,'“Unless all twelve places are booked earlier” gives the condition.'],
+   ['Which item fits the workshop rules?',['A broken portable radio','A working laptop','A large broken refrigerator','Two working lamps'],0,'The rule is one broken household item small enough to carry.']
+  ],
+  read:[
+   ['Why did the teams initially keep their routes?',['To increase fuel use','To check sensor readings against real conditions','To attract tourists','To remove the sensors'],1,'The researchers first compared predictions with actual fill levels.'],
+   ['Which happened immediately before the route change?',['Summer started','Fuel use was measured for the final report','The sensors were calibrated','Other towns introduced the system'],2,'The passage says routes changed only after calibration.'],
+   ['Why is it too early to generalise the result?',['The trial excluded the tourist season','The sensors were never installed','Tourists refused to use the bins','The revised routes increased fuel use'],0,'Summer can involve different levels and patterns of waste.'],
+   ['What is proposed as the next step?',['Remove the bins','Expand the system immediately','Return to the original routes permanently','Repeat the trial in summer'],3,'The final sentence proposes another trial before expansion.']
+  ],
+  writing:[
+   'Task 1. A college survey reports transport choices in 2020 and 2025: bus 40% → 34%, car 28% → 20%, bicycle 12% → 24%, walking 20% → 22%. Summarise the main features and make relevant comparisons. Write at least 150 words.',
+   'Task 2. Some cities are replacing car parking with spaces for walking and cycling. To what extent do you agree or disagree? Explain your position with reasons and examples. Write at least 250 words.'
+  ],
+  speaking:'Part 1. How do you usually travel to school or work, and why?\nPart 2. Describe a trip that changed your opinion about a place. Explain where you went, what happened and how your opinion changed.\nPart 3. How can cities make public transport more attractive? Should the same policies apply in large and small towns?'
+ },
+ german:{
+  title:'Nemis Multilevel · 4 bo‘limli sinov',language:'German',format:'Multilevel',level:'AUTO',
+  listening:'Guten Tag. Der Sprachabend findet dieses Mal im zweiten Stock der Stadtbibliothek statt. Der Raum im Erdgeschoss wird renoviert. Der Einlass ist ab achtzehn Uhr möglich, das Programm beginnt um halb sieben. Wer am Gespräch teilnehmen möchte, muss sich spätestens am Mittwoch online anmelden. Für Besucherinnen und Besucher, die nur zuhören möchten, ist keine Anmeldung nötig.',
+  reading:'Eine Schule hat ein Leihsystem für Fahrräder eingeführt. Zunächst durften nur Lernende teilnehmen, die mindestens zwei Kilometer von der Schule entfernt wohnten. Weil nach den ersten Wochen mehrere Räder regelmäßig ungenutzt blieben, öffnete die Schule das Angebot auch für kürzere Wege. Seitdem werden mehr Räder ausgeliehen. Ob dadurch weniger Eltern ihre Kinder mit dem Auto bringen, soll eine Befragung am Ende des Halbjahrs klären.',
+  listen:[
+   ['Wo findet der Sprachabend statt?',['Im Erdgeschoss','Im ersten Stock','Im zweiten Stock','In der Schule'],2,'Der neue Veranstaltungsort liegt im zweiten Stock der Stadtbibliothek.'],
+   ['Wann beginnt das Programm?',['18:00','18:30','19:00','19:30'],1,'„Halb sieben“ bedeutet 18:30. Ab 18 Uhr ist nur der Einlass.'],
+   ['Wer braucht keine Anmeldung?',['Personen, die nur zuhören','Alle, die online teilnehmen','Personen, die am Gespräch teilnehmen','Alle, die vor 18 Uhr kommen'],0,'Die Anmeldung gilt für Personen, die am Gespräch teilnehmen möchten.'],
+   ['Warum wird der Raum im Erdgeschoss nicht genutzt?',['Er ist zu klein','Die Bibliothek ist geschlossen','Der Abend wurde abgesagt','Der Raum wird renoviert'],3,'Die Renovierung ist der Grund für den Raumwechsel.']
+  ],
+  read:[
+   ['Warum wurde das Angebot erweitert?',['Weil Fahrräder häufig übrig blieben','Weil der Unterricht später begann','Weil die Schule umgezogen war','Weil alle Räder bereits vergeben waren'],0,'Mehrere Räder blieben regelmäßig ungenutzt. Deshalb wurde der Kreis der Teilnehmenden erweitert.'],
+   ['Wer durfte am Anfang teilnehmen?',['Alle Eltern','Nur Lernende aus genau zwei Kilometern Entfernung','Lernende mit einem Schulweg von mindestens zwei Kilometern','Nur Lernende, die zu Fuß zur Schule kamen'],2,'„Mindestens“ schließt zwei Kilometer und längere Wege ein.'],
+   ['Welche Wirkung wurde bereits beobachtet?',['Weniger Autos vor der Schule','Mehr ausgeliehene Räder','Kürzere Schulwege','Weniger Teilnehmende'],1,'Der Text belegt bisher nur den Anstieg der Ausleihen.'],
+   ['Was soll die spätere Befragung klären?',['Wie viel ein Fahrrad kostet','Wann das System gestartet wurde','Wie viele Räder repariert werden müssen','Ob weniger Kinder mit dem Auto gebracht werden'],3,'Diese Wirkung ist noch offen und wird am Halbjahresende untersucht.']
+  ],
+  writing:[
+   'Eine Freundin möchte einen Sprachkurs besuchen. Schreiben Sie ihr, welchen Kurs Sie empfehlen, warum er passt und wann Sie gemeinsam hingehen können.',
+   'Schreiben Sie einen Forumsbeitrag über kostenlose öffentliche Verkehrsmittel. Nennen Sie einen Vorteil und einen Nachteil, begründen Sie Ihre Meinung und machen Sie einen konkreten Vorschlag.'
+  ],
+  speaking:'Teil 1. Wie kommst du normalerweise zur Schule oder zur Arbeit? Warum?\nTeil 2. Erzählen Sie von einer Reise, die Sie überrascht hat. Beschreiben Sie den Ort, das Erlebnis und Ihre Reaktion.\nTeil 3. Sollte der öffentliche Nahverkehr kostenlos sein? Wägen Sie Vor- und Nachteile ab und begründen Sie Ihre Position.'
+ }
+};
+const mockSteps=['Listening','Reading','Writing','Speaking'];
+const mockMinutes=[8,10,35,10];
+const mockKey=id=>'exam-ai-mock-v1-'+id;
+function readMock(id){
+ try{
+  const value=JSON.parse(localStorage.getItem(mockKey(id)));
+  if(Number.isInteger(value?.step)&&value.step>=0&&value.step<=4&&Array.isArray(value.answers)&&Array.isArray(value.text)&&value.assessments)return value;
+ }catch{}
+ return null;
+}
+function showMock(id){
+ if(!Object.hasOwn(mockPapers,id)){
+  app.innerHTML='<section><h1>To‘rt bo‘limli sinovlar</h1><p>Vaqt cheklangan mashq. Javoblar shu brauzerda saqlanadi. Yakunda natija va javob izohlarini ko‘rasiz.</p><div class="grid">'+Object.entries(mockPapers).map(([key,paper])=>'<article><h2>'+esc(paper.title)+'</h2><button type="button" data-mock-paper="'+key+'">'+(readMock(key)?'Sinovga qaytish':'Boshlash')+'</button></article>').join('')+'</div></section>';
+  for(const button of app.querySelectorAll('[data-mock-paper]')){
+   button.onclick=()=>{showMock(button.dataset.mockPaper);jumpToApp();};
+  }
+  return;
+ }
+ const paper=mockPapers[id];
+ let state=readMock(id);
+ let timer,recorder,request,narration;
+ function save(){
+  try{localStorage.setItem(mockKey(id),JSON.stringify(state));return true;}
+  catch{return false;}
+ }
+ function stop(){
+  clearInterval(timer);
+  request?.abort();
+  request=null;
+  if(narration)window.speechSynthesis?.cancel();
+  narration=null;
+  recorder?.dispose();
+  recorder=null;
+ }
+ function render(){
+  stop();
+  if(!state){
+   app.innerHTML='<section><button class="secondary" data-page="mock">Sinovlar</button><h1>'+esc(paper.title)+'</h1><p>Listening va Reading bo‘limida 4 tadan savol, Writing va Speaking uchun alohida topshiriqlar bor. Har bo‘limning vaqti alohida hisoblanadi.</p><button id="mock-start">Vaqtni boshlash</button></section>';
+   $('#mock-start').onclick=()=>{
+    state={step:0,deadline:Date.now()+mockMinutes[0]*60000,answers:[[],[]],text:['','',''],assessments:{},played:false};
+    save();render();jumpToApp();
+   };
+   return;
+  }
+  if(state.step===4){
+   const missed=[];
+   const reports=[paper.listen,paper.read].map((items,index)=>{
+    let correct=0;
+    const details=items.map(([q,options,answer,why],slot)=>{
+     const chosen=state.answers[index][slot];
+     if(chosen===answer)correct++;
+     else missed.push(mockSteps[index]);
+     return '<article><b>'+esc(q)+'</b><p>Sizning javobingiz · '+esc(options[chosen]??'Belgilanmagan')+'</p><p>To‘g‘ri javob · '+esc(options[answer])+'</p><p>'+esc(why)+'</p></article>';
+    }).join('');
+    return '<section><h2>'+mockSteps[index]+' · '+correct+'/'+items.length+'</h2><details><summary>Javoblar va izohlar</summary>'+details+'</details></section>';
+   });
+   const feedback=['Writing 1','Writing 2','Speaking'].map((name,index)=>{
+    const data=state.assessments[index];
+    return '<article><h3>'+name+'</h3><p>'+esc(data?.feedback||'AI bahosi olinmagan.')+'</p>'+(Number.isInteger(data?.total)?'<b>'+data.total+'/100</b>':'')+'</article>';
+   }).join('');
+   app.innerHTML='<section><h1>Sinov natijasi</h1><p>Bu qisqa mashq natijasi. Listening va Reading to‘g‘ri javoblar sonida, AI baholari mashq ballida ko‘rsatiladi.</p><button class="secondary" data-page="mock">Boshqa sinov</button></section>'+reports.join('')+'<section><h2>Writing va Speaking</h2>'+feedback+'</section><section><h2>Keyingi mashq</h2><p>'+esc(missed.includes('Listening')?'Audiodagi vaqt, shart va istisnolarni alohida yozib mashq qiling.':missed.includes('Reading')?'Har bir javob uchun matndagi dalilni belgilang.':'Yozma va og‘zaki javobda har asosiy fikrga sabab yoki misol qo‘shing.')+'</p><button data-page="ziyo">Ziyo bilan mashq</button> <button class="secondary" id="mock-restart">Qayta ishlash</button></section>';
+   $('#mock-restart').onclick=()=>{state=null;try{localStorage.removeItem(mockKey(id));}catch{}render();jumpToApp();};
+   return;
+  }
+  const step=state.step;
+  const items=step===0?paper.listen:paper.read;
+  const tasks=step===2?paper.writing:[paper.speaking];
+  app.innerHTML='<section><button class="secondary" data-page="mock">Sinovlar</button><h1>'+esc(paper.title)+'</h1><p>'+mockSteps.map((name,index)=>index===step?'<strong>'+name+'</strong>':name).join(' · ')+'</p><h2>'+(step+1)+'/4 · '+mockSteps[step]+'</h2><p id="mock-clock"></p><p id="mock-save" role="status"></p>'+
+   (step===0?'<button id="mock-listen" '+(state.played?'disabled':'')+'>Audioni eshitish</button><p id="mock-audio-status" role="status">'+(state.played?'Audio ijrosi boshlangan.':'Audio qurilmadagi diktor orqali bir marta ijro etiladi.')+'</p>':'')+
+   (step===1?'<div class="passage">'+esc(paper.reading)+'</div>':'')+
+   (step<2?items.map(([q,options],slot)=>'<fieldset style="margin:14px 0;border:1px solid var(--line);border-radius:12px"><legend>'+ (slot+1)+'. '+esc(q)+'</legend>'+options.map((option,index)=>'<label style="padding:6px"><input type="radio" name="mock-q'+slot+'" data-mock-question="'+slot+'" value="'+index+'" '+(state.answers[step][slot]===index?'checked':'')+'> '+esc(option)+'</label>').join('')+'</fieldset>').join(''):
+   tasks.map((task,index)=>{
+    const slot=step===2?index:2;
+    return '<article><p style="white-space:pre-line">'+esc(task)+'</p>'+ (step===3?'<div id="mock-recorder" class="speaking-recorder">'+recorderMarkup+'</div>':'')+
+    '<label>Javob<textarea maxlength="6000" data-mock-text="'+slot+'">'+esc(state.text[slot]??'')+'</textarea></label><button type="button" data-mock-grade="'+slot+'">AI bilan baholash</button><p style="white-space:pre-wrap" role="status" data-mock-feedback="'+slot+'">'+esc(state.assessments[slot]?.feedback||'')+'</p></article>';
+   }).join(''))+
+   '<button id="mock-next">'+(step===3?'Natijani ko‘rish':'Keyingi bo‘lim')+'</button></section>';
+  const next=$('#mock-next');
+  const clock=$('#mock-clock');
+  const gradeButtons=[...app.querySelectorAll('[data-mock-grade]')];
+  const textFields=[...app.querySelectorAll('[data-mock-text]')];
+  const storageStatus=$('#mock-save');
+  const persist=()=>{if(!save())storageStatus.textContent='Qurilmada saqlash imkoni yo‘q. Sahifani ochiq qoldiring.';};
+  function advance(){
+   state.step++;
+   state.deadline=Date.now()+(mockMinutes[state.step]??0)*60000;
+   persist();render();jumpToApp();
+  }
+  function syncControls(){
+   next.disabled=Boolean(request||recorder?.busy());
+   for(const button of gradeButtons)button.disabled=Boolean(request||recorder?.busy());
+   for(const field of textFields)field.readOnly=Boolean(request);
+  }
+  if(step===3){
+   let lastFile;
+   recorder=speakingRecorder($('#mock-recorder'),()=>{
+    const file=recorder?.snapshot()?.file;
+    if(file!==lastFile){
+     lastFile=file;
+     delete state.assessments[2];
+     app.querySelector('[data-mock-feedback="2"]').textContent='';
+     persist();
+    }
+    syncControls();
+   });
+  }
+  next.onclick=advance;
+  const tick=()=>{
+   const left=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));
+   clock.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+   if(!left){
+    if(recorder?.busy()){
+     recorder.stop('Sinov vaqti tugadi.');
+     return;
+    }
+    advance();
+   }
+  };
+  timer=setInterval(tick,500);
+  tick();
+  if(state.step!==step)return;
+  if(step===0){
+   const listen=$('#mock-listen');
+   const status=$('#mock-audio-status');
+   if(!window.speechSynthesis){
+    listen.disabled=true;
+    status.textContent='Bu brauzerda audio diktor yo‘q. Boshqa brauzerda oching.';
+   }else listen.onclick=()=>{
+    narration=new SpeechSynthesisUtterance(paper.listening);
+    narration.lang=paper.language==='German'?'de-DE':'en-GB';
+    const voice=window.speechSynthesis.getVoices().find(voice=>voice.lang.toLowerCase().startsWith(narration.lang.slice(0,2)));
+    if(voice)narration.voice=voice;
+    narration.rate=.92;
+    narration.onstart=()=>{state.played=true;persist();status.textContent='Audio ijro etilmoqda.';};
+    narration.onend=()=>{status.textContent='Audio tugadi.';};
+    narration.onerror=()=>{
+     if(state.step!==step||!listen.isConnected)return;
+     state.played=false;persist();listen.disabled=false;status.textContent='Audio ijro etilmadi. Qayta urinib ko‘ring.';
+    };
+    listen.disabled=true;
+    window.speechSynthesis.speak(narration);
+   };
+  }
+  for(const input of app.querySelectorAll('[data-mock-question]'))input.onchange=()=>{
+   state.answers[step][Number(input.dataset.mockQuestion)]=Number(input.value);
+   persist();
+  };
+  for(const area of textFields)area.oninput=()=>{
+   const slot=Number(area.dataset.mockText);
+   state.text[slot]=area.value;
+   delete state.assessments[slot];
+   app.querySelector('[data-mock-feedback="'+slot+'"]').textContent='';
+   persist();
+  };
+  for(const button of gradeButtons)button.onclick=async()=>{
+   const slot=Number(button.dataset.mockGrade);
+   const feedback=app.querySelector('[data-mock-feedback="'+slot+'"]');
+   const controller=new AbortController();
+   request=controller;recorder?.lock(true);syncControls();
+   feedback.textContent='Baholanmoqda…';
+   const timeout=setTimeout(()=>controller.abort('timeout'),75000);
+   try{
+    const audio=recorder?await recorder.payload():{};
+    controller.signal.throwIfAborted();
+    if(!audio.audio&&(state.text[slot]??'').trim().length<3)throw Error('Javob yozing yoki audio yozuvini tayyorlang.');
+    const response=await fetch('/api/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({
+     ...audio,language:paper.language,format:paper.format,level:paper.level,mode:mockSteps[step],
+     part:step===2?'Task '+(slot+1):'Parts 1–3',topic:step===2?paper.writing[slot]:paper.speaking,answer:state.text[slot]??''
+    })});
+    const data=await response.json();
+    if(!response.ok)throw Error(response.status===401?'AI bahosi uchun Google hisobingizga kiring.':data.error||'Baholash vaqtincha ishlamadi.');
+    if(request!==controller)return;
+    state.assessments[slot]=data;persist();
+    feedback.textContent=(Number.isInteger(data.total)?data.total+'/100\n':'')+data.feedback;
+   }catch(error){
+    if(request===controller)feedback.textContent=controller.signal.reason==='timeout'?'Baholash vaqti tugadi. Qayta urinib ko‘ring.':error.message;
+   }finally{
+    clearTimeout(timeout);
+    if(request===controller){request=null;recorder?.lock(false);syncControls();}
+   }
+  };
+ }
+ closeEvaluation=()=>{
+  if(recorder?.busy()){recorder.stop('Yozuv to‘xtatildi.');return false;}
+  stop();
+ };
+ render();
+}
+
 const params=new URLSearchParams(location.search);
 const demoParam=params.get('demo'),planParam=params.get('plan');
-void page(planParam?'weekly':demoParam?'demo':params.get('ziyo')==='1'?'ziyo':'home', {packId:planParam||demoParam});
+void page(planParam?'weekly':demoParam?'demo':params.get('ziyo')==='1'?'ziyo':params.get('mock')==='1'?'mock':'home', {packId:planParam||demoParam});
 void catalogRequest.then(renderHomeCatalog).catch(()=>{});
