@@ -24,7 +24,7 @@ for(const [bank,packs] of Object.entries({...require('./science-practice.cjs'),.
 }
 
 for(const [bank,packs] of Object.entries(require('./remaining-practice.cjs'))){
-  const original=banks[bank];
+  const original=banks[bank]||[];
   const existing=original[0]?.questions?original
     :Array.from({length:Math.ceil(original.length/20)},(_,index)=>({
       title:original.length<=20?'Asosiy savollar':(index+1)+'-paket',
@@ -42,6 +42,7 @@ function packageCount(entries) {
 
 function availableCount(entries, plan) {
   if(entries===challenge.packs)return challenge.counts[plan]||0;
+  if(entries===banks['Imtihon uslubi · Matn va dalil'])return ['go','premium'].includes(plan)?entries.length:0;
   const count=packageCount(entries);
   return plan==='premium' ? count : plan==='go' ? Math.min(count,Math.max(1,Math.floor(count/2))) : 0;
 }
