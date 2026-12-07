@@ -41,7 +41,12 @@ const chart=r=>r.length?'<div class="bars" role="img" aria-label="Oxirgi natijal
 const packPath=packId=>'/?demo='+encodeURIComponent(packId);
 const enter=()=>{app.classList.remove('in');void app.offsetWidth;app.classList.add('in')};
 async function page(p,recommendation=null){if(closeEvaluation?.()===false)return;const version=++pageVersion;closeEvaluation=undefined;clearInterval(timer);quiz=null;
-document.querySelectorAll('nav [data-page]').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
+document.querySelectorAll('nav [data-page]').forEach(button=>{
+ const selected=button.dataset.page===p;
+ button.classList.toggle('on',selected);
+ if(selected)button.setAttribute('aria-current','page');
+ else button.removeAttribute('aria-current');
+});
 if(['quiz','skills','admin','review'].includes(p)){
  app.innerHTML='<section><p role="status">Yuklanmoqda…</p></section>';
  try{
@@ -845,8 +850,13 @@ document.addEventListener('click',event=>{
   if(destination==='ziyo')url.searchParams.set('ziyo','1');
   if(url.href!==location.href)history.replaceState(null,'',url);
  }
+ const previousVersion=pageVersion;
  void page(destination);
- if(destination==='plans')jumpToApp();
+ if(pageVersion!==previousVersion&&(button.closest('nav')||destination==='plans')){
+  if(destination==='home')window.scrollTo({top:0,behavior:'instant'});
+  else jumpToApp();
+  app.focus({preventScroll:true});
+ }
 });
 document.addEventListener('keydown',e=>{if(!quiz||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const n=+e.key,q=quiz.qs[quiz.i];if(n>=1&&n<=q.o.length){choose(n-1)}else if(e.key==='ArrowRight'&&quiz.i<quiz.qs.length-1){quiz.i++;render()}else if(e.key==='ArrowLeft'&&quiz.i>0){quiz.i--;render()}});
 $('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches,t=dark?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('exam-theme',t)}catch{}};
