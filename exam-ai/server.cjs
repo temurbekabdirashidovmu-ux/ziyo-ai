@@ -90,6 +90,20 @@ async function validate(token, nonce) {
 http.createServer(async (req,res)=>{
   const url=new URL(req.url,'http://localhost');
   const path=url.pathname;
+  if ((req.method === 'GET' || req.method === 'HEAD') &&
+      (path === '/robots.txt' || path === '/sitemap.xml')) {
+    const robots = path === '/robots.txt';
+    const body = robots
+      ? 'User-agent: *\nAllow: /\nSitemap: https://exam-ai-temur.onrender.com/sitemap.xml\n'
+      : '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+        '<url><loc>https://exam-ai-temur.onrender.com/</loc></url></urlset>\n';
+    res.writeHead(200, {
+      'Content-Type': (robots ? 'text/plain' : 'application/xml') + '; charset=utf-8',
+      'Cache-Control': 'public, max-age=300'
+    });
+    return res.end(req.method === 'HEAD' ? undefined : body);
+  }
   const cookies=Object.fromEntries((req.headers.cookie||'').split(';').map(x=>x.trim().split('=')));
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
