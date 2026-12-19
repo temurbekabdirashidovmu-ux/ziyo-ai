@@ -1,4 +1,4 @@
-const crypto=require('node:crypto'),courses=require('./fox-data.js'),rooms=new Map()
+const crypto=require('node:crypto'),courses=require('./fox-data.cjs'),rooms=new Map()
 const mix=list=>{const a=[...list];for(let i=a.length-1;i>0;i--){let j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 setInterval(()=>{for(const [code,r] of rooms)if(Date.now()>r.until)rooms.delete(code)},60000).unref()
 module.exports=async(req,send,creating=false)=>{
