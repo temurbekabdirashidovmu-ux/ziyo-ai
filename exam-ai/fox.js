@@ -123,17 +123,17 @@ function profile(){
 function avatar(i){p.avatar=['🦊','🐼','🦁','🐣'][i];go(4)}
 function certificate(){if(next()>=0)return
  view('<div class="card center" style="border:6px double var(--main)">'+fox+'<h1>Exam AI Learn</h1><h2>Kursni tugatish guvohnomasi</h2><input placeholder="Ismingiz" aria-label="Ismingiz"><h2>'+course.name+'</h2><p>4 ta mavzu yakunlandi. To‘liq ball olingan mavzular: '+course.units.filter((u,i)=>done(i)===6).length+' / 4</p><p>'+new Date().toLocaleDateString()+' · Shaxsiy mashq natijasi. Rasmiy hujjat emas.</p>'+btn('Chop etish / PDF','print()','primary wide')+back()+'</div>')}
-function battle(){view(`<section class="center card">${fox}<h1>Do‘stlar bellashuvi</h1><p>2–8 ishtirokchi · 6 savol · 10 daqiqa. Xona oching va kodni do‘stlaringizga bering. Natija barcha qatnashchilarga ko‘rinadi.</p>${select()}${btn('Xona yaratish','enter(true)','primary wide')}<input id="code" maxlength="8" placeholder="Xona kodi" aria-label="Xona kodi">${btn('Kod bilan kirish','enter(false)')}<p id="status" role="status"></p><p>Xona vaqtinchalik. Server yangilansa yoki sahifani yopsangiz, o‘yin uzilishi mumkin.</p></section>`)}
+function battle(){view(`<section class="center card">${fox}<h1>Do‘stlar bellashuvi</h1><p>2–8 ishtirokchi · 6 savol · 10 daqiqa. Xona oching va kodni do‘stlaringizga bering. Natija barcha qatnashchilarga ko‘rinadi.</p>${select()}${btn('Xona yaratish','enter(true)','primary wide')}<input id="code" maxlength="8" placeholder="Xona kodi" aria-label="Xona kodi">${btn('Kod bilan kirish','enter(false)')}<p id="status" role="status"></p><hr>${btn('Ikki kishi bir qurilmada','localGame()')}<p>Xona vaqtinchalik. Server yangilansa yoki sahifani yopsangiz, o‘yin uzilishi mumkin.</p></section>`)}
 async function api(data){
- let r=await fetch('/api/fox-room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(9000)})
- if(!r.ok)throw Error('Xona topilmadi, to‘lgan yoki muddati tugagan.')
+ let r=await fetch('/api/fox-room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(25000)})
+ if(!r.ok)throw Object.assign(Error(),{status:r.status})
  return r.json()
 }
 async function enter(create){
  let e=++epoch,code=$('#code').value.trim().toUpperCase()
  $('#status').textContent='Ulanmoqda…'
  try{let result=await api(create?{create:p.c}:{code,join:true});if(e!==epoch)return;room=result;drawRoom();timer=setInterval(()=>sync(),2500)}
- catch{if(e===epoch)$('#status').textContent='Ulanib bo‘lmadi. Internet va kodni tekshiring.'}
+ catch(err){if(e===epoch)$('#status').textContent=({404:'Xona topilmadi. Kodni tekshiring.',409:'Xona to‘la.',429:'Xonalar band. Birozdan so‘ng urinib ko‘ring.'})[err.status]||'Ulanish xatosi ('+(err.status||err.name)+'). Qayta urining yoki bir qurilmada o‘ynang.'}
 }
 let busy=false
 async function sync(choice){
@@ -176,4 +176,20 @@ function matchPairs(){
  if(got===4){party();$('#msg').innerHTML='4 juft · '+moves+' urinish'+btn('Yana o‘ynash','matchPairs()')+back()}
  }
  })
+}
+
+let round
+function localGame(){
+ round={rows:mix(course.units.flatMap(x=>x.rows)).slice(0,6),scores:[0,0],who:0,i:0}
+ localQuestion()
+}
+function localQuestion(){
+ let {rows,who,i,scores}=round
+ if(i===6){
+ if(!who){round.who=1;round.i=0;view('<section class="center card">'+fox+'<h2>Qurilmani ikkinchi o‘yinchiga bering</h2>'+btn('Tayyorman','localQuestion()','primary wide')+'</section>');return}
+ party();view('<div class="center card">'+fox+'<h1>'+scores.join(' : ')+'</h1><h2>'+(scores[0]===scores[1]?'Durrang!':(scores[0]>scores[1]?1:2)+'-o‘yinchi g‘olib!')+'</h2>'+btn('Yana o‘ynash','battle()')+'</div>');return
+ }
+ let r=rows[i]
+ view('<section class="card center"><p>'+(who+1)+'-o‘yinchi · '+(i+1)+'/6</p>'+bar(i,6)+'<h2>'+r.q+'</h2><div id="opts"></div></section>')
+ mix([r.a,...mix([...new Set(course.units[Math.floor(r.id/6)].rows.map(x=>x.a))].filter(x=>x!==r.a)).slice(0,3)]).forEach(a=>{let b=document.createElement('button');b.className='answer';b.textContent=a;$('#opts').append(b);b.onclick=()=>{if(a===r.a)scores[who]++;round.i++;localQuestion()}})
 }
