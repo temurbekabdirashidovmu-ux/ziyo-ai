@@ -87,5 +87,7 @@ function voiceButtons(){
 if(document.querySelector('#app')){
  new MutationObserver(voiceButtons).observe(document.querySelector('#app'),{childList:true,subtree:true})
  voiceButtons()
- if(new URLSearchParams(location.search).get('plans')==='1')document.querySelector('nav [data-page="plans"]')?.click()
+ const params=new URLSearchParams(location.search)
+ const dest=params.has('plans')?'plans':params.get('page')
+ if(['quiz','skills','history','plans','ziyo'].includes(dest))document.querySelector('nav [data-page="'+dest+'"]')?.click()
 }

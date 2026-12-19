@@ -30,13 +30,14 @@ function view(s){main.innerHTML=s;paint();scrollTo(0,0)}
 function go(n){
  epoch++;clearInterval(timer);window.speechSynthesis?.cancel();quiz=null;room=null;tab=n;save()
  $('nav').innerHTML=['🏡 Yo‘l','🎧 Mashq','🏆 Bellashuv','🎯 Vazifalar','🦊 Profil'].map((s,i)=>btn('<b>'+s.split(' ')[0]+'</b>'+s.split(' ')[1],'go('+i+')',i===n?'on':'')).join('')
- ;[home,practice,battle,quests,profile][n]()
+ ;[welcome,practice,battle,quests,profile][n]()
 }
 function tasks(){
  let d=today()
  return [[p.goal+' XP yig‘ing',d.xp,p.goal],['2 ta dars tugating',d.n,2],['10 ta to‘g‘ri javob',d.good,10]].map(([s,v,m])=>'<div class="row"><small>'+s+'</small><b>'+(v>=m?'✅':v+'/'+m)+'</b></div>'+bar(v,m)).join('<br>')
 }
 function home(){
+ tab=0;
  let n=next(),i=n<0?3:n
  view(`<div class="grid"><div><div class="hero">${fox}<small>EXAM FOX • ${course.icon}</small><h1>${n<0?'Kursni tugatdingiz!':p.xp?'Yana bir qadam!':'Salom, men Fox!'}</h1><p>${n<0?'Endi aralash sinovga tayyormisiz?':course.units[i].title+' · 6 savol'}</p>${btn(n<0?'Sinovni boshlash →':p.xp?'Davom etish →':'Boshlash →',n<0?'start(-1)':!p.xp?'onboarding()':'start('+i+')','')}</div>
  <section class="card"><div class="row">${select()}<small>${n<0?4:n} / 4 mavzu</small></div>${bar(n<0?4:n,4)}
@@ -62,7 +63,7 @@ function start(mode,list){
  if(mode===-7)list=course.units.flatMap(u=>mix(u.rows).slice(0,3))
  let all=course.units.flatMap(u=>u.rows),rows=list||mix(mode>=0?course.units[mode].rows:mode===-2?errors():mode===-6?all.slice(12):all).slice(0,mode===-1?12:6)
  if(!rows.length){view('<div class="card center">'+fox+'<h2>Hozircha xato yo‘q!</h2>'+back()+'</div>');return}
- quiz={mode,rows,i:0,score:0,wrong:[],end:Date.now()+60000}
+ activity=Date.now();quiz={answers:[],mode,rows,i:0,score:0,wrong:[],end:Date.now()+60000}
  if(mode===-3)timer=setInterval(()=>{if(sending)return;if(Date.now()>=quiz.end)finish();else if($('#clock'))$('#clock').textContent=Math.ceil((quiz.end-Date.now())/1000)+' s'},250)
  question()
 }
@@ -86,6 +87,7 @@ function answer(ok,correct,index){
  if(!quiz||quiz.lock||sending)return
  quiz.lock=true
  let r=quiz.rows[quiz.i]
+ quiz.answers[r.id%6]=ok?r.a:null
  document.querySelectorAll('#choices button,#choices input').forEach(x=>x.disabled=true)
  if(ok){quiz.score++;(quiz.passed??=[]).push(r.id);delete p.errors[unitKey(r.id)]}else{quiz.wrong.push(r);p.errors[unitKey(r.id)]=true}
  save();beep(ok);talk(ok?"Ajoyib! To‘g‘ri javob.":"Javobni ko‘rib chiqamiz. "+r.why);if(!ok)lose()
@@ -96,7 +98,7 @@ function advance(){if(sending||!quiz?.lock)return;if(++quiz.i===quiz.rows.length
 function finish(){
  if(blocked())return
  clearInterval(timer)
- let {score,rows,mode,wrong,passed=[]}=quiz;quiz=null
+ let {score,rows,mode,wrong,answers,passed=[]}=quiz;quiz=null
  if(mode===-7)for(let j=0;j<4;j++){
  if(passed.filter(id=>Math.floor(id/6)===j).length<3)break
  if(!done(j))p.done[unitKey(j)]=-1
@@ -105,9 +107,26 @@ function finish(){
  if(score){if(p.last!==day()){if(p.streak&&day()-p.last===2)p.freeze=0;p.streak++;p.last=day()}
  p.boost=false;p.xp+=xp;d.xp+=xp;d.good+=score;d.n++;if(perfect){d.perfect++;p.gems+=5;party()}p.gems+=score}
  if(mode>=0&&score>=4)p.done[unitKey(mode)]=Math.max(done(mode)||0,score)
+ const record={slot:activeSlot,c:p.c,u:mode,score,date:new Date().toISOString()}
+ if(mode>=0)p.logs=[record,...(p.logs||[])].slice(0,50)
+ const percent=Math.round(score/rows.length*100)
+ const summary=(p.alias?p.alias+', ':'')+rows.length+' ta savoldan '+score+' tasi to‘g‘ri. Natija '+percent+' foiz. '+xp+' ball oldingiz.'
  save()
- view(`<div class="card center">${fox}<h1>${perfect?'Mukammal!':mode>=0&&score<4?'Yana bir urinib ko‘ramiz!':'Mashq tugadi!'}</h1><h2>${score} / ${rows.length} · ${Math.round(100*score/rows.length)}%</h2><p>⚡ +${xp} XP · 💎 +${score+(perfect?5:0)} · 🔥 ${p.streak} kun</p>${wrong.map(r=>'<p>'+r.q+' → <b>'+r.a+'</b></p>').join('')}${btn('Xaritaga qaytish','go(0)','primary wide')}${mode!==-2||errors().length?btn('Takrorlash','start('+mode+')'):''}${next()<0?btn('Guvohnoma','certificate()'):''}</div>`)
+ view(`<div class="card center">${fox}<h1>${perfect?'Mukammal!':mode>=0&&score<4?'Yana bir urinib ko‘ramiz!':'Mashq tugadi!'}</h1><h2>${score} / ${rows.length} · ${Math.round(100*score/rows.length)}%</h2><p>⚡ +${xp} XP · 💎 +${score+(perfect?5:0)} · 🔥 ${p.streak} kun</p>${wrong.map(r=>'<p>'+r.q+' → <b>'+r.a+'</b></p>').join('')}${btn('🔊 Natijani tinglash','repeatScore()')}<p id="saved"></p><div class="tag">Bugun · ${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daqiqa ${bar(d.seconds||0,(p.minutes||10)*60)}</div>${mode>=0&&score>=4&&next()>=0?btn('Keyingi dars →','start(next())','primary wide'):''}${btn('Xaritaga qaytish','home()','wide')}${mode!==-2||errors().length?btn('Takrorlash','start('+mode+')'):''}${next()<0?btn('Guvohnoma','certificate()'):''}</div>`)
+ lastSummary=summary;talk(summary)
+ const mascot=main.querySelector?.('.fox')
+ if(mascot){
+  mascot.classList.add(perfect?'champion':score*2<rows.length?'thinking':'proud')
+  if(!perfect&&score*2<rows.length)mascot.querySelector('.mouth').innerHTML='<path d="M86 112 Q100 104 114 112" fill="none" stroke="#39243a" stroke-width="5" stroke-linecap="round"/>'
+  if(perfect)mascot.insertAdjacentHTML('beforeend','<path d="M75 36L68 10L87 23L100 3L113 23L132 10L125 36Z" fill="#ffdd55" stroke="#e88d21" stroke-width="3"/>')
+ }
+ if(mode>=0){
+  $('#saved').textContent=identity==='guest'?'Shu qurilmada saqlandi':'Saqlanmoqda…'
+  if(identity!=='guest')uploadResult({...record,answers})
+ }
 }
+let lastSummary=''
+function repeatScore(){talk(lastSummary,true)}
 function quests(){
  let d=today(),ready=d.xp>=p.goal&&d.good>=10&&d.n>=2
  view(`<div class="center"><section class="card"><h2>🎯 Kunlik topshiriqlar</h2>${tasks()}${d.claim?'🎁 Mukofot olindi':ready?btn('🎁 20 olmos olish','claim()','primary wide'):'<p>Uchala vazifani bajaring va 20 olmos oling.</p>'}</section>
@@ -117,12 +136,12 @@ function buy(cost){if(p.gems<cost){$('#note').textContent='Yana '+(cost-p.gems)+
 function claim(){let d=today();if(!d.claim&&d.xp>=p.goal&&d.good>=10&&d.n>=2){d.claim=true;p.gems+=20;party();go(3)}}
 function profile(){
  let week=Array.from({length:7},(_,i)=>day()-6+i)
- view(`<section class="card center"><h1>${p.avatar} Mening profilim</h1>${['🦊','🐼','🦁','🐣'].map((v,i)=>btn(v,'avatar('+i+')','mini')).join(' ')}
+ view(`<section class="card center"><h1>${safe(p.avatar)} ${label()}</h1>${btn("Profilni tanlash yoki ochish","profiles()")}${btn("Dars natijalari","reportFox()")}${['🦊','🐼','🦁','🐣'].map((v,i)=>btn(v,'avatar('+i+')','mini')).join(' ')}
  <h2 style="margin-top:20px">${leagues[Math.min(9,Math.floor(p.xp/250))]} · ${p.xp} XP</h2>${bar(p.xp>=2250?250:p.xp%250,250)}<p>${p.xp>=2250?'Eng yuqori unvon':'Keyingi unvongacha '+(250-p.xp%250)+' XP'}</p>
  <h3>Oxirgi 7 kun</h3><div class="row">${week.map(i=>'<small>'+new Date(i*86400000).getUTCDate()+'<br>'+(p.days[i]?.xp?'🔥':'○')+'</small>').join('')}</div><p>${week.reduce((v,i)=>v+(p.days[i]?.xp||0),0)} XP · ${Object.keys(p.done).length} / 20 mavzu</p>
  ${courses.map((c,i)=>'<div class="row"><b>'+c.name+'</b><small>'+c.units.filter((_,j)=>p.done[i+'-'+j]).length+'/4</small></div>').join('')}
  <hr><label>Kunlik maqsad <select onchange="p.goal=+this.value;save()">${[10,30,50,100].map(v=>'<option '+(p.goal===v?'selected':'')+' value="'+v+'">'+v+' XP</option>').join('')}</select></label>
- ${btn('Ovoz effektlari: '+(p.sound?'yoqilgan':'o‘chiq'),'p.sound=!p.sound;go(4)')}<p>Natijalar faqat shu brauzerda saqlanadi. Umumiy qurilmada boshqa foydalanuvchilar ham ularni ko‘rishi mumkin.</p><a href="/">Exam AI bosh sahifasi</a></section>`)
+ ${btn('Ovoz effektlari: '+(p.sound?'yoqilgan':'o‘chiq'),'p.sound=!p.sound;go(4)')}<p>Natijalar faqat shu brauzerda saqlanadi. Umumiy qurilmada boshqa foydalanuvchilar ham ularni ko‘rishi mumkin.</p><a href="/?hub=1">Exam AI bosh sahifasi</a></section>`)
 }
 function avatar(i){p.avatar=['🦊','🐼','🦁','🐣'][i];go(4)}
 function certificate(){if(next()>=0)return
@@ -152,9 +171,7 @@ async function sync(choice){
 }
 function rank(){return [...room.players].sort((a,b)=>b.score-a.score).map(x=>'<div class="row"><b>'+(x.id===room.me?'Siz':'O‘yinchi '+x.id)+'</b><span>'+x.score+' ball · '+x.step+'/6</span></div>').join('')}
 function drawRoom(){view(`<div class="card center">${back()}<h2>Xona · ${room.code}</h2><p>${courses[room.c].name} · ${room.step} / 6</p>${room.q?'<h2>'+room.q+'</h2>'+room.options.map((a,i)=>btn(a,'sync('+i+')','answer')).join(''):'<h2>🏁 Siz yakunladingiz!</h2>'}<p id="status" role="status"></p><div id="rank">${rank()}</div></div>`)}
-function onboarding(){
- view(`<section class="center card">${fox}<h1>Fox bilan boshlang</h1><p>Fanni va kunlik maqsadingizni tanlang. Har bir to‘g‘ri javob 10 XP.</p>${select().replace('go(tab)','onboarding()')}<h3 style="margin-top:20px">Kunlik maqsad</h3>${[10,30,50,100].map(x=>btn(x+' XP','p.goal='+x+';onboarding()',x===p.goal?'mini on':'mini')).join(' ')}<p style="margin-top:20px">Birinchi darsdan boshlang yoki mavzularni sinov bilan oching.</p>${btn('Birinchi dars','start(0)','primary wide')}${btn('Darajani tekshirish','start(-7)')}${back()}</section>`)
-}
+function onboarding(){pickCourse(p.c)}
 function story(){if(blocked())return;
  const en=p.c===0
  const [title,text,questions]=en?['A late train','It is Saturday morning. Sara is at the station with her brother. Their train is late. Sara buys two sandwiches. Her brother reads a book. At eleven, their train arrives.',[['Who is with Sara?','Her brother','Her teacher','Her friend'],['What does Sara buy?','Two sandwiches','A book','Tickets'],['When does the train arrive?','At eleven','At nine','At noon']]]:['Im Park','Es ist Sonntag. Leo geht mit seiner Schwester in den Park. Sie spielen Fußball. Dann trinken sie Wasser. Um vier Uhr gehen sie nach Hause.',[['Wann gehen sie in den Park?','Am Sonntag','Am Montag','Am Freitag'],['Was spielen sie?','Fußball','Tennis','Schach'],['Was trinken sie?','Wasser','Tee','Milch']]]
@@ -225,7 +242,7 @@ function paint(){
  $('#lives').textContent='❤️ '+(life.left===null?'∞':life.left+'/3')
  $('#lives').title=life.plan.toUpperCase()+' · 3 xatodan keyin 1 soat tanaffus'
  const ad=$('#sponsor')
- ad.hidden=life.plan!=='free'||tab!==0||!!quiz||!$('.hero')
+ ad.hidden=life.plan!=='free'||tab!==0||!!quiz||(!$('.hero')&&!$('#welcome'))
  if($('#countdown')){
  const secs=Math.max(0,Math.ceil((until-Date.now())/1000))
  $('#countdown').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
@@ -252,9 +269,11 @@ async function refreshLife(force=false){
  if(identity&&identity!==data.profileId){location.reload();return}
  identity=data.profileId
  applyLife(data)
+ if(started&&profileLimit!==data.limit){profileLimit=data.limit;if(activeSlot>profileLimit)restoreSlot(1);go(0);loadCloud()}
  if(!started){
- key='examFox.v1'+(identity==='guest'?'':':'+identity)
- try{Object.assign(p,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+ baseKey='examFox.v1'+(identity==='guest'?'':':'+identity)
+ profileLimit=data.limit
+ restoreSlot(Math.min(profileLimit,Number(readJSON(baseKey+'.selected',1))||1))
  if(!p.planApplied&&identity!=='guest'){
   try{
    const prefs=JSON.parse(localStorage.getItem('exam-ai-learning-profile:'+identity))
@@ -266,7 +285,7 @@ async function refreshLife(force=false){
    }
   }catch{}
  }
- started=true;go(0)
+ started=true;go(0);loadCloud()
  }else if(data.left===0&&(quiz||room||$('#opts')||$('#left')))blocked()
  else if(data.left!==0&&$('#countdown'))go(0)
  }catch{
@@ -295,4 +314,104 @@ setInterval(()=>{paint();if(life?.left===0&&until<=Date.now()&&started)refreshLi
 setInterval(()=>{if(started&&!document.hidden)refreshLife()},60000)
 window.addEventListener('pageshow',event=>{if(event.persisted)refreshLife()})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&started)refreshLife()})
+let activeSlot=1,baseKey='',profileLimit=2,cloudRows=[],cloudState='',cloudVersion=0
+const fresh=()=>({c:0,xp:0,gems:0,done:{},errors:{},days:{},sound:true,goal:30,freeze:0,streak:0,avatar:'🦊'})
+const safe=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+function readJSON(k,def){try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}}
+const slotKey=n=>baseKey+(n===1?'':'.profile'+n)
+function label(n=activeSlot){return safe((n===activeSlot?p:readJSON(slotKey(n),{})).alias||n+'-profil')}
+function restoreSlot(n){
+ if(!Number.isInteger(n)||n<1||n>profileLimit)return
+ key=slotKey(n);activeSlot=n;p=Object.assign(fresh(),readJSON(key,{}))
+ try{localStorage.setItem(baseKey+'.selected',String(n))}catch{}
+ mergeCloud()
+}
+function mergeCloud(){
+ let earned=0
+ for(const r of cloudRows.filter(x=>x.slot===activeSlot)){
+  earned+=r.score*10;const k=r.c+'-'+r.u
+  if(r.score>=4)p.done[k]=Math.max(p.done[k]||0,r.score)
+ }
+ p.xp=Math.max(p.xp,earned)
+}
+async function loadCloud(){
+ if(identity==='guest')return
+ const v=++cloudVersion
+ try{
+ const res=await fetch('/api/fox-results',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+ if(!res.ok)throw Error()
+ const data=await res.json()
+ if(v!==cloudVersion)return
+ cloudRows=data.rows;mergeCloud();save()
+ cloudState='☁ Hisobdagi darslar yuklandi'
+ if($('#welcome')&&!quiz)welcome()
+ }catch{if(v===cloudVersion)cloudState='Bulutga ulanilmadi. Natijalar shu brauzerda.'}
+}
+async function uploadResult(data){
+ const msg=$('#saved')
+ try{
+ const res=await fetch('/api/fox-results',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true})
+ if(!res.ok)throw Error()
+ const row=await res.json()
+ if(!row.saved)throw Error()
+ if(msg)msg.textContent='☁ Natija hisobga saqlandi'
+ await loadCloud()
+ }catch{if(msg)msg.textContent='Faqat shu qurilmada saqlandi. Hisobingizni tekshiring.'}
+}
+function chooseSlot(n){
+ restoreSlot(n);save();go(0)
+}
+function profiles(){
+ view(`<section class="card center">${back()}<h1>Kim o‘rganadi?</h1><p>${life.plan.toUpperCase()} · ${profileLimit} tagacha o‘quvchi profili. Har birining darslari va ballari alohida. Jonlar va obuna umumiy.</p>
+ <div class="slots">${Array.from({length:profileLimit},(_,i)=>{
+ const n=i+1,info=n===activeSlot?p:readJSON(slotKey(n),null),count=cloudRows.filter(x=>x.slot===n).length
+ return btn('<i>'+safe(info?.avatar||'＋')+'</i><span>'+(info||count?label(n):n+'-profilni ochish')+'<small>'+(n===activeSlot?'Faol · ':'')+(info?.xp||0)+' XP · '+count+' ta saqlangan natija</small></span>','chooseSlot('+n+')',n===activeSlot?'on':'')
+ }).join('')}</div><h3 style="margin-top:24px">${label()} · Taxallus</h3><input id="alias" maxlength="20" value="${safe(p.alias)}" placeholder="Masalan, Bilimdon" aria-label="Taxallus">${btn('Saqlash','renameFox()','wide primary')}<small>Taxallus faqat shu qurilmada. Profil raqami boshqa qurilmada ham bir xil.</small></section>`)
+}
+function renameFox(){p.alias=$('#alias').value.trim().slice(0,20);save();go(0)}
+function shortcuts(){
+ return `<div class="card"><h2>Exam AI bo‘limlari</h2><div class="tools">${[['/?hub=1','🏠 Barcha bo‘limlar'],['/?page=quiz','📝 Testlar'],['/?page=skills','🎙 Speaking / Writing'],['/?mock=1','⏱ Imtihon'],['/?ziyo=1','🤖 Ziyo AI'],['/?page=history','📊 Natijalar'],['/?challenge=1','⚡ Challenge'],['/?plans=1','⭐ Obunalar'],['/?benchmark=1','📋 IELTS'],['/?hub=1#fox-plan','📆 Haftalik reja']].map(([url,title])=>'<a href="'+url+'">'+title+'</a>').join('')}</div><a href="/?login=1" class="btn wide">${identity==='guest'?'Google orqali kirish →':'Hisobni boshqarish →'}</a></div>`
+}
+function welcome(){
+ const nick=safe(p.alias)
+ const d=today()
+ view(`<div class="welcome" id="welcome"><div>
+ <div class="row" style="margin-bottom:14px">${btn(safe(p.avatar)+' '+label()+' ▾','profiles()','mini')}<small>${life.plan.toUpperCase()} · ${profileLimit} profil</small>${identity==='guest'?'<a class="mini" href="/?login=1">Kirish ↗</a>':''}${foxControl()}</div>
+ <section class="intro">${fox}<div><small>EXAM FOX · 1 / 2</small><h1>Nimani o‘rganmoqchisiz?</h1><p>${p.alias?'Salom, '+nick+'! ':''}Fanni tanlang. Keyin bugungi vaqtni belgilaymiz.</p></div></section>
+ <div class="pick">${courses.map((x,i)=>{
+ let best=x.units.filter((_,j)=>p.done[i+'-'+j]).length
+ return btn('<i>'+x.icon+'</i><span>'+x.name+'<small>'+best+'/4 mavzu · 24 savol</small></span>','pickCourse('+i+')','')
+ }).join('')}</div>
+ ${p.minutes?btn('▶ '+course.name+' · '+p.minutes+' daqiqa davom etish','beginDaily('+p.minutes+')','primary wide'):''}
+ <div class="card"><div class="row"><h2>Bugungi maqsad</h2><b>${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daq.</b></div>${bar(d.seconds||0,(p.minutes||10)*60)}<p>${d.good} ta to‘g‘ri javob · ${d.xp} XP</p><div class="row">${btn('🗺 Darslar','home()','mini')}${btn('📊 Hisobot','reportFox()','mini')}${btn('🏆 Reyting','boardFox()','mini')}</div></div></div>
+ <aside>${shortcuts()}<section class="card"><h2>Kunlik vazifalar</h2>${tasks()}${btn('Mukofotlar','go(3)')}<small>${identity==='guest'?'Mehmon · Natijalar shu brauzerda':cloudState||'Hisob yuklanmoqda…'}</small></section></aside></div>`)
+}
+function pickCourse(i){
+ p.c=i;save()
+ const n=next()
+ view(`<div class="center card"><div class="row">${back()}<small>${course.name} · 2 / 2</small></div>${fox}<h1>Kuniga qancha shug‘ullanmoqchisiz?</h1><p>${n<0?'Aralash sinov':course.units[n].title} · ${n<0?12:6} savol</p><div class="pick">${[5,10,15,20,30,45].map((m,j)=>btn('<i>'+m+'</i><span>daqiqa<small>'+['Yengil','Qisqa','Odatiy','Faol','Intensiv','Chuqur'][j]+'</small></span>','beginDaily('+m+')',p.minutes===m?'on':'')).join('')}</div><small>Vaqtni tanlashingiz bilan mashq boshlanadi. Har bir darsdan keyin natijani ko‘rasiz.</small>${btn('Mavzularni ko‘rish','home()')}</div>`)
+ talk(course.name+'. Kuniga qancha vaqt ajratasiz?')
+}
+function beginDaily(minutes){
+ p.minutes=minutes;p.goal=({5:10,10:30,15:50,20:70,30:100,45:150})[minutes];save()
+ start(next())
+}
+function reportFox(){
+ const rows=identity==='guest'?(p.logs||[]):cloudRows.filter(x=>x.slot===activeSlot)
+ view(`<section class="card center">${back()}<h1>${label()} · Natijalar</h1><p>${identity==='guest'?'Shu qurilmada':cloudState} · Asosiy darslar</p>${rows.slice(0,30).map(r=>'<div class="tag"><div class="row"><b>'+courses[r.c].name+'</b><b>'+r.score+'/6</b></div><small>'+courses[r.c].units[r.u].title+' · '+new Date(r.date).toLocaleDateString('uz-UZ')+'</small>'+bar(r.score,6)+'</div>').join('')||'<p>Hozircha yakunlangan dars yo‘q.</p>'}${btn('Mashqni tanlash','go(0)','wide primary')}</section>`)
+}
+async function boardFox(){
+ view('<section class="card center">'+back()+'<h1>🏆 Haftalik reyting</h1><p>Oxirgi 7 kundagi eng so‘nggi 1000 natija. Har mavzudan eng yaxshi ball hisoblanadi. Ismlar ko‘rsatilmaydi.</p><div id="leaders">Yuklanmoqda…</div></section>')
+ const box=$('#leaders')
+ try{
+ const response=await fetch('/api/fox-board')
+ if(!response.ok)throw Error()
+ const {list,mine}=await response.json()
+ box.innerHTML=list.map((r,i)=>'<div class="row tag"><b>'+(i+1)+'. '+(r.id===mine[activeSlot-1]?'Siz':'Fox · '+safe(r.id))+'</b><b>'+r.score+' / 120</b></div>').join('')||'Birinchi natija hali qayd etilmadi.'
+ }catch{box.textContent='Reyting vaqtincha mavjud emas.'}
+}
+let activity=Date.now()
+for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=>activity=Date.now())
+setInterval(()=>{if(quiz&&!quiz.lock&&!document.hidden&&Date.now()-activity<60000){const d=today();d.seconds=(d.seconds||0)+1}},1000)
+
 refreshLife(true)

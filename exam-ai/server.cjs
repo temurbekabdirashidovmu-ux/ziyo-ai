@@ -98,6 +98,8 @@ const lessonLinks = pages.map(row => '<a href="'+lessonPath(row)+'">'+row[1]+'</
 const home = uiZlib.brotliDecompressSync(Buffer.from(files['/'].body,'base64')).toString();
 const navigation = '<nav aria-label="Izohli mashqlar" style="padding:1rem;text-align:center;line-height:2">Izohli mashqlar · '+lessonLinks+'</nav>';
 files['/'].body = uiZlib.brotliCompressSync(home.replace('<footer>', navigation+'<footer>')).toString('base64');
+const learnPage=uiZlib.brotliDecompressSync(Buffer.from(files['/learn'].body,'base64')).toString();
+files['/learn'].body=uiZlib.brotliCompressSync(learnPage.replace('<!--guides-->', '<details class="links"><summary>Imtihon qo‘llanmalari</summary>'+lessonLinks+'</details>')).toString('base64');
 function lessonHTML(row) {
   const [,subject,demo,topic,q,a,q2,a2] = row;
   const article = guides.includes(row);
@@ -210,7 +212,7 @@ async function validate(token, nonce) {
 }
 http.createServer(async (req,res)=>{
   const url=new URL(req.url,'http://localhost');
-  const path=url.pathname;
+  const path=url.pathname==='/'&&!['hub','ziyo','plans','mock','challenge','demo','plan','benchmark','accountDeleted','login','page'].some(k=>url.searchParams.has(k))?'/learn':url.pathname;
   if (['GET','HEAD'].includes(req.method) && pageCache.has(path))
     return serveCached(req,res,pageCache.get(path),'text/html; charset=utf-8');
   if ((req.method === 'GET' || req.method === 'HEAD') &&
@@ -280,7 +282,8 @@ http.createServer(async (req,res)=>{
   }
   const orderRoute=['/api/orders','/api/admin/orders','/api/order-prices'].includes(path);
   const foxApi=['/api/fox-status','/api/fox-miss','/api/fox-room','/api/fox-room/create'].includes(path);
-  const accountApi=foxApi||(orderRoute&&path!=='/api/order-prices')||['/api/ziyo-chat','/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks','/api/bank-package'].includes(path)||audioFiles.has(path);
+  const foxResults=path==='/api/fox-results'||path==='/api/fox-board'
+  const accountApi=foxResults||foxApi||(orderRoute&&path!=='/api/order-prices')||['/api/ziyo-chat','/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks','/api/bank-package'].includes(path)||audioFiles.has(path);
   let accountRow;
   if(accountApi&&session){
     if(session.generation){
@@ -288,6 +291,12 @@ http.createServer(async (req,res)=>{
       catch{return send(503,{error:'Hisob bazasi vaqtincha mavjud emas.'});}
     }
     if(!accountRow||accountRow.session_generation!==session.generation)session=null;
+  }
+  if(foxResults){
+    if(!['GET','POST'].includes(req.method)||(path==='/api/fox-board'&&req.method!=='GET'))return send(405,{})
+    if(req.method==='POST'&&(!origin||req.headers.origin!==origin))return send(403,{})
+    const plan=session?permissionsFor(session,accountRow).plan:null
+    return require('./fox-results.cjs').results({req,session,plan,database,rpc,send,sign,board:path==='/api/fox-board'})
   }
   if(foxApi){
     if(req.method==='POST'&&(!origin||req.headers.origin!==origin))return send(403,{});
@@ -299,7 +308,7 @@ http.createServer(async (req,res)=>{
       id:session?id:'guest:'+(stored?.kind==='fox-lives'?stored.id.slice(6):crypto.randomUUID()),
       plan,stored,persist:data=>res.setHeader('Set-Cookie',cookie(name,envelope(data),2592000))
     });
-    if(path==='/api/fox-status'&&req.method==='GET')return send(200,{...lives.status(),profileId:id});
+    if(path==='/api/fox-status'&&req.method==='GET')return send(200,{...lives.status(),profileId:id,limit:require("./fox-results.cjs").limitFor(plan)});
     if(req.method!=='POST')return send(405,{});
     if(path==='/api/fox-miss')return send(200,lives.miss());
     if(lives.status().left===0)return send(423,lives.status());
