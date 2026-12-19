@@ -4,7 +4,7 @@ const files = require('./assets.json');
 const uiFs = require('node:fs');
 const uiPath = require('node:path');
 const uiZlib = require('node:zlib');
-for (const [route, name, type] of [['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/speaking-recorder.js','speaking-recorder.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
+for (const [route, name, type] of [['/learn','learn.html','text/html; charset=utf-8'],['/fox.js','fox.js','text/javascript; charset=utf-8'],['/fox-data.js','fox-data.js','text/javascript; charset=utf-8'],['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/speaking-recorder.js','speaking-recorder.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
   files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name))).toString('base64')};
 }
 const lessons = [
@@ -232,6 +232,10 @@ http.createServer(async (req,res)=>{
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   let session=unpack(cookies['__Host-session']||'');
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+  if(path==='/api/fox-room'&&req.method==='POST'){
+    if(!origin||req.headers.origin!==origin)return send(403,{});
+    return require('./fox-room.cjs')(req,send);
+  }
   if(req.method==='GET'&&path==='/.well-known/assetlinks.json'){
     return androidAssociation?send(200,androidAssociation):send(404,{});
   }
