@@ -298,7 +298,7 @@ http.createServer(async (req,res)=>{
     if(!accountRow||accountRow.session_generation!==session.generation)session=null;
   }
   if(path==='/api/fox-cloud'){
-   if(!session)return send(401,{})
+   if(!session||req.headers['x-fox-account']!==sign('learn:'+session.sub))return send(401,{})
    if(!['GET','POST'].includes(req.method))return send(405,{})
    if(req.method==='POST'&&(!origin||req.headers.origin!==origin))return send(403,{})
    const limit=require('./fox-results.cjs').limitFor(permissionsFor(session,accountRow).plan)
@@ -308,6 +308,7 @@ http.createServer(async (req,res)=>{
    }})
   }
   if(foxResults){
+    if(path==='/api/fox-results'&&(!session||req.headers['x-fox-account']!==sign('learn:'+session.sub)))return send(401,{})
     if(!['GET','POST'].includes(req.method)||(path==='/api/fox-board'&&req.method!=='GET'))return send(405,{})
     if(req.method==='POST'&&(!origin||req.headers.origin!==origin))return send(403,{})
     const plan=session?permissionsFor(session,accountRow).plan:null

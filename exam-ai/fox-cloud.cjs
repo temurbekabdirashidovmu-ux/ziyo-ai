@@ -71,7 +71,17 @@ async function handler({req,send,session,limit,check}){
  if(req.method==='POST'){
  let raw=''
  for await(const part of req){raw+=part;if(raw.length>600000)return send(413,{})}
- try{input=JSON.parse(raw);if(!input?.slots||!Object.keys(input.slots).length)throw Error()
+ try{input=JSON.parse(raw);if(!input?.slots||(!Object.keys(input.slots).length&&!input.plan))throw Error()
+ if(input.plan){
+ const data=input.plan,plan={}
+ for(const k of ['nickname','subject','goal','level']){
+ if(typeof data[k]!=='string'||data[k].length>96||/[<>]/.test(data[k]))throw Error()
+ plan[k]=data[k]
+ }
+ if(![5,10,15,20].includes(data.minutes)||!Array.isArray(data.interests))throw Error()
+ plan.minutes=data.minutes;plan.interests=data.interests.filter(x=>typeof x==='string'&&x.length<48&&!/[<>]/.test(x)).slice(0,8)
+ input.plan=plan
+ }
  for(const [k,v] of Object.entries(input.slots)){
  if(!/^([1-9]|10)$/.test(k)||+k>limit)return send(403,{})
  input.slots[k]=profile(v)
@@ -83,10 +93,10 @@ async function handler({req,send,session,limit,check}){
  const previous=await store('object/authenticated/'+bucket+'/'+file+'?v='+Date.now())||{version:'',slots:{}}
  if(!previous.slots||typeof previous.version!=='string')throw Error('invalid cloud data')
  const slots=Object.fromEntries(Object.entries(previous.slots).filter(([n])=>+n<=limit))
- if(!input)return send(200,{slots,version:previous.version})
+ if(!input)return send(200,{slots,plan:previous.plan,version:previous.version})
  if(previous.version!==input.version)return send(409,{slots,version:previous.version})
  if(!await check())return send(401,{})
- const next={slots:{...previous.slots,...input.slots},version:randomUUID()}
+ const next={plan:input.plan||previous.plan,slots:{...previous.slots,...input.slots},version:randomUUID()}
  await store('object/'+bucket+'/'+file,'POST',next,true)
  return send(200,{version:next.version})
  }).catch(e=>{console.warn('Fox cloud unavailable',e.message.slice(0,50));return send(503,{})})

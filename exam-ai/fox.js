@@ -341,7 +341,7 @@ async function loadCloud(){
  if(identity==='guest')return
  const v=++cloudVersion
  try{
- const res=await fetch('/api/fox-results',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+ const res=await fetch('/api/fox-results',{headers:{'X-Fox-Account':identity},cache:'no-store',signal:AbortSignal.timeout(12000)})
  if(!res.ok)throw Error()
  const data=await res.json()
  if(v!==cloudVersion)return
@@ -353,7 +353,7 @@ async function loadCloud(){
 async function uploadResult(data){
  const msg=$('#saved')
  try{
- const res=await fetch('/api/fox-results',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true})
+ const res=await fetch('/api/fox-results',{method:'POST',headers:{'X-Fox-Account':identity,'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true})
  if(!res.ok)throw Error()
  const row=await res.json()
  if(!row.saved)throw Error()
@@ -469,11 +469,14 @@ function scheduleCloud(){
  clearTimeout(syncTimer)
  syncTimer=setTimeout(syncProfiles,1300)
 }
-function comparable(obj){return JSON.stringify(obj,Object.keys(obj||{}).sort())}
+function defaultSettings(local){
+ return !local?.alias&&!local?.minutes&&!local?.streak&&(!local?.avatar||local.avatar==='🦊')&&!local?.night&&!local?.narrate&&!Object.keys(local?.errors||{}).length
+}
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function combine(local,remote,base){
  if(!remote)return local
- if(!local||same(local,base))return remote
+ if(base&&same(base,remote))return local||remote
+ if(!local||same(local,base)||(!base&&defaultSettings(local)))return remote
  const out={...remote}
  for(const [k,v] of Object.entries(local)){
  if(['logs','errors','days','done','gems','xp'].includes(k)||same(v,base?.[k]))continue
@@ -509,7 +512,7 @@ async function syncProfiles(){
  clearTimeout(syncTimer);syncBusy=true;syncAgain=false
  const currentId=identity
  try{
- const res=await fetch('/api/fox-cloud',{cache:'no-store',signal:AbortSignal.timeout(23000)})
+ const res=await fetch('/api/fox-cloud',{headers:{'X-Fox-Account':currentId},cache:'no-store',signal:AbortSignal.timeout(23000)})
  if(!res.ok)throw Error()
  const cloud=await res.json()
  if(currentId!==identity||!started||quiz||room){syncAgain=true;return}
@@ -521,17 +524,20 @@ async function syncProfiles(){
  before[n]=local
  const merged=combine(local,remote,base)
  incoming[n]=merged
- if(!same(merged,remote))updates[n]=merged
+ if(!same(merged,remote)&&(!remote||!same(local,base)))updates[n]=merged
  }
  if(Object.keys(updates).length){
- const result=await fetch('/api/fox-cloud',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slots:updates,version:cloud.version}),signal:AbortSignal.timeout(29000)})
+ const result=await fetch('/api/fox-cloud',{method:'POST',headers:{'X-Fox-Account':currentId,'Content-Type':'application/json'},body:JSON.stringify({slots:updates,version:cloud.version}),signal:AbortSignal.timeout(29000)})
  if(result.status===409){syncAgain=true;return}
  if(!result.ok)throw Error()
  }
  let changed=false
  for(const [n,value] of Object.entries(incoming)){
  const k=slotKey(+n),local=readJSON(k,null)
- if(!same(before[n],compactProfile(local))||quiz||room){syncAgain=true;continue}
+ if(!same(before[n],compactProfile(local))||quiz||room){
+ if(updates[n])localStorage.setItem(k+'.base',JSON.stringify(before[n]))
+ syncAgain=true;continue
+ }
  localStorage.setItem(k+'.base',JSON.stringify(value))
  if(!same(value,compactProfile(local))){
  localStorage.setItem(k,JSON.stringify({...value,logs:local?.logs||[]}))

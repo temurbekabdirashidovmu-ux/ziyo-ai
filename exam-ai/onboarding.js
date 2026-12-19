@@ -191,6 +191,19 @@ export function makeWeek(profile){
  const actions=[pace+' mashq bajar','3 ta asosiy tushunchani misol bilan yoz',target,'xato qilgan savollaringni qayta ishla','mavzuni ovoz chiqarib tushuntir',pace+' mini-test bajar','natijani tekshir va keyingi maqsadni tanla']
  return actions.map((action,i)=>(i+1)+'-kun · '+topics[i%topics.length]+' — '+action+'.')
 }
+async function planRequest(id,plan){
+ const headers={'X-Fox-Account':id}
+ for(let attempt=0;attempt<2;attempt++){
+ const res=await fetch('/api/fox-cloud',{headers,cache:'no-store',signal:AbortSignal.timeout(10000)})
+ if(!res.ok)throw Error()
+ const data=await res.json()
+ if(!plan)return data.plan
+ const out=await fetch('/api/fox-cloud',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({version:data.version,slots:{},plan}),keepalive:true})
+ if(out.ok)return plan
+ if(out.status!==409)throw Error()
+ }
+ throw Error()
+}
 export function setupProfile(id){
  storageKey='exam-ai-learning-profile:'+id;memory=null
  const target=document.querySelector('#fox-plan')
@@ -213,7 +226,17 @@ export function setupProfile(id){
  details.open=true;target.append(details)
  }else target.append(edit)
  }
- window.addEventListener('fox-plan-update',render)
+ window.addEventListener('fox-plan-update',()=>{
  render()
+ const plan=learningProfile()
+ if(plan?.subject)planRequest(id,plan).catch(()=>target.append(element('small','Reja shu qurilmada saqlandi.')))
+ })
+ render()
+ if(!learningProfile()){
+ planRequest(id).then(plan=>{
+ if(!learningProfile()&&plan&&learningRecommendation(plan)){save(plan);render()}
+ }).catch(()=>{}).finally(()=>{
  if(!learningProfile())openOnboarding({initial:true,onDone:render})
+ })
+ }
 }
