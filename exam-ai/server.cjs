@@ -7,6 +7,75 @@ const uiZlib = require('node:zlib');
 for (const [route, name, type] of [['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/speaking-recorder.js','speaking-recorder.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
   files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name))).toString('base64')};
 }
+const lessons = [
+  [
+    "matematika",
+    "Matematika",
+    "math",
+    "Foizlarni hisoblash",
+    "200 000 so‘mning 15 foizi qancha?",
+    "30 000 so‘m. 10 foiz 20 000, 5 foiz esa uning yarmi, ya’ni 10 000. Ikkalasini qo‘shamiz.",
+    "Narx 20% ga oshib, keyin 20% ga tushdi. Dastlabki narx qaytdimi?",
+    "Yo‘q. 100 so‘m avval 120 so‘m bo‘ladi. Endi 120 dan 24 ni ayiramiz. 96 so‘m qoladi, chunki ikkinchi foiz kattaroq summadan olindi."
+  ],
+  [
+    "ingliz-tili",
+    "Ingliz tili",
+    "english",
+    "Past Simple va Present Perfect",
+    "She ___ (visit) Samarkand last year.",
+    "She visited Samarkand last year. “Last year” tugagan vaqtni bildiradi. Past Simple uchun visit fe’liga -ed qo‘shiladi.",
+    "I ___ (never / see) snow in my life.",
+    "I have never seen snow in my life. Hozirgacha bo‘lgan tajriba haqida gapiryapmiz. I bilan have ishlatiladi, see fe’lining uchinchi shakli esa seen."
+  ],
+  [
+    "nemis-tili",
+    "Nemis tili",
+    "german",
+    "Akkusativda artikllar",
+    "Ich sehe ___ Hund. (der Hund)",
+    "Ich sehe den Hund. Men itni ko‘ryapman. Hund to‘g‘ridan to‘g‘ri to‘ldiruvchi bo‘lgani uchun der artikli den shakliga o‘tadi.",
+    "Ich kaufe ___ Buch. (ein Buch)",
+    "Ich kaufe ein Buch. Men kitob sotib olyapman. Buch o‘rta jinsdagi ot, shuning uchun Akkusativda ein o‘zgarmaydi."
+  ],
+  [
+    "ona-tili",
+    "Ona tili",
+    "uzbek",
+    "Kelishik qo‘shimchalari",
+    "“Dilnoza ukasiga kitob berdi” gapida qaysi so‘z jo‘nalish kelishigida?",
+    "Ukasiga. Kimga berdi? Ukasiga. Bu so‘z uka, egalik qo‘shimchasi -si va jo‘nalish kelishigi qo‘shimchasi -ga dan tuzilgan.",
+    "“Ukasining kitobini oldim” gapida qaysi so‘z tushum kelishigida?",
+    "Kitobini. Nimani oldim? Kitobini. Oxirgi -ni tushum kelishigini bildiradi. Ukasining so‘zidagi -ning esa qaratqich kelishigi qo‘shimchasi."
+  ],
+  [
+    "mantiq",
+    "Matn va mantiq",
+    "mixed",
+    "Matndan xulosa chiqarish",
+    "Barcha finalchilar saralashdan o‘tdi. Ali saralashdan o‘tdi. Ali albatta finalchimi?",
+    "Buni aniqlab bo‘lmaydi. Saralashdan o‘tganlar orasida yarim finalda yutqazganlar ham bo‘lishi mumkin.",
+    "Har bir finalchi medal oldi. Lola medal olmadi. U finalchi bo‘lganmi?",
+    "Yo‘q. Agar Lola finalchi bo‘lganida, u ham medal olgan bo‘lardi. Bu berilgan ma’lumotga zid."
+  ]
+];
+const baseURL = 'https://exam-ai-temur.onrender.com';
+const lessonPath = row => '/testlar/' + row[0];
+const lessonLinks = lessons.map(row => '<a href="'+lessonPath(row)+'">'+row[1]+'</a>').join(' · ');
+const home = uiZlib.brotliDecompressSync(Buffer.from(files['/'].body,'base64')).toString();
+const navigation = '<nav aria-label="Izohli mashqlar" style="padding:1rem;text-align:center;line-height:2">Izohli mashqlar · '+lessonLinks+'</nav>';
+files['/'].body = uiZlib.brotliCompressSync(home.replace('<footer>', navigation+'<footer>')).toString('base64');
+function lessonHTML(row) {
+  const [,subject,demo,topic,q,a,q2,a2] = row;
+  const title = subject+' testlari — '+topic+' | Exam AI Temur';
+  return `<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title><link rel="canonical" href="${baseURL+lessonPath(row)}">
+<meta name="description" content="${topic} bo‘yicha ikki savolni yeching, javob va izohlarni tekshiring. Exam AI Temur bilan bepul mashq qiling.">
+<style>body{background:#f4f6ff;color:#192442;font:17px/1.6 system-ui;max-width:680px;margin:4vh auto;padding:18px}a,summary{color:#4732ac;font-weight:650;cursor:pointer}h1{line-height:1.2}article{background:white;border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 4px 18px #2632640d}h2{font-size:1.1em;margin:0 0 12px}main>a{background:#4938bd;color:white;display:inline-block;padding:12px 20px;border-radius:12px;text-decoration:none}nav{margin-top:30px;line-height:2}</style>
+<body><a href="/">← Exam AI Temur</a><main><p>${subject} testlari</p><h1>${topic}</h1>
+${[[q,a],[q2,a2]].map(([question,answer],i)=>'<article><h2>'+(i+1)+'. '+question+'</h2><details><summary>Javob va izoh</summary><p>'+answer+'</p></details></article>').join('')}
+<a href="/?demo=${demo}">Bepul testni boshlash →</a></main><nav>${lessonLinks}</nav></body></html>`;
+}
 const feature = require('./features.cjs');
 const manualOrders = require('./manual-orders.cjs');
 const {database,rpc} = require('./database.cjs');
@@ -90,6 +159,11 @@ async function validate(token, nonce) {
 http.createServer(async (req,res)=>{
   const url=new URL(req.url,'http://localhost');
   const path=url.pathname;
+  const lesson = lessons.find(row=>lessonPath(row)===path);
+  if (['GET','HEAD'].includes(req.method) && (lesson || (path==='/' && req.method==='HEAD'))) {
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});
+    return res.end(req.method==='HEAD'?undefined:lessonHTML(lesson));
+  }
   if ((req.method === 'GET' || req.method === 'HEAD') &&
       (path === '/robots.txt' || path === '/sitemap.xml')) {
     const robots = path === '/robots.txt';
@@ -97,7 +171,7 @@ http.createServer(async (req,res)=>{
       ? 'User-agent: *\nAllow: /\nSitemap: https://exam-ai-temur.onrender.com/sitemap.xml\n'
       : '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        '<url><loc>https://exam-ai-temur.onrender.com/</loc></url></urlset>\n';
+        ['/', ...lessons.map(lessonPath)].map(p=>'<url><loc>'+baseURL+p+'</loc></url>').join('') + '</urlset>\n';
     res.writeHead(200, {
       'Content-Type': (robots ? 'text/plain' : 'application/xml') + '; charset=utf-8',
       'Cache-Control': 'public, max-age=300'
