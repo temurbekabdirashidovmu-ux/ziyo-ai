@@ -21,12 +21,36 @@ header,nav,.row,.stats{display:flex;align-items:center;gap:12px}header,nav{backg
 .pick small,.slots small{display:block;margin-top:5px;font-size:12px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tools a{font-size:14px;background:var(--soft);padding:12px;border-radius:12px;line-height:1.3}.slots{display:grid;gap:12px}.resultNum{font-size:38px;color:var(--main);font-weight:900}.tag{border-radius:14px;background:var(--soft);padding:12px;margin:12px 0}
 @media(max-width:840px){.welcome{display:block}.intro{padding:14px;gap:8px}.intro svg{width:28%}.pick{gap:10px}.pick button{padding:11px 8px;gap:8px;font-size:14px}.pick i{width:36px;height:40px;font-size:16px;border-radius:11px}.intro p{font-size:13px}.intro small{font-size:11px}.pick small{font-size:11px}}
 @media(max-width:365px){.pick{grid-template-columns:1fr}}
-.fox.thinking .head{transform:rotate(-8deg);animation:none}.fox.champion{filter:drop-shadow(0 8px 12px #ffbb4250)}.intro .fox{max-width:145px}</style>
+.fox.thinking .head{transform:rotate(-8deg);animation:none}.fox.champion{filter:drop-shadow(0 8px 12px #ffbb4250)}.intro .fox{max-width:145px}.intro{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 8% 110%,#9775ff 0%,transparent 55%),linear-gradient(111deg,#362581,#5734cb 66%,#654be1)}
+.intro:before,.intro:after{content:'';position:absolute;z-index:-1;pointer-events:none;left:-40px;top:-50px;width:270px;height:270px;border-radius:50%;border:1px solid #ffffff3d;box-shadow:0 0 0 25px #ffffff0a,0 0 0 55px #ffffff09;animation:floatFox 6s ease-in-out infinite}
+.intro:after{left:auto;right:-60px;top:auto;bottom:-90px;width:150px;height:150px}
+.intro svg{overflow:visible;filter:drop-shadow(0 8px 9px #2415533f)}
+.fox .tail{transform-origin:120px 160px;animation:wag 2.3s ease-in-out infinite}
+.fox .paw{transform-origin:62px 137px;animation:waveFox 3.8s ease-in-out infinite}
+.fox .glint{transform-origin:center;animation:twinkle 2s ease-in-out infinite}
+.pick button{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.pick button:hover{transform:translateY(-3px);box-shadow:0 7px 16px #6547df1c}
+.pick button:hover i{transform:rotate(-7deg) scale(1.08)}
+.pick i{transition:transform .25s}
+.answer.yes{animation:popCorrect .4s ease}.answer.no{animation:shake .32s ease}
+.coach{border:1px solid var(--edge);background:var(--soft);padding:14px;border-radius:18px;margin-top:14px;text-align:left}
+.coach .fox{width:70px;flex:none}.coach p{margin:0;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.coach .row{justify-content:flex-start;flex-wrap:nowrap}
+.coach button{font-size:14px}.coach small{display:block;margin:8px 0}
+#cloudBadge{display:block;font-size:13px;margin:8px auto}
+@keyframes floatFox{50%{transform:translate(12px,-9px)}}
+@keyframes wag{50%{transform:rotate(-13deg)}}
+@keyframes waveFox{0%,40%,100%{transform:rotate(0)}10%,30%{transform:rotate(25deg)}20%{transform:rotate(-8deg)}}
+@keyframes twinkle{50%{opacity:.35;transform:scale(.93)}}
+@keyframes popCorrect{50%{transform:scale(1.025)}}
+@keyframes shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
 <header><a href="/?hub=1" aria-label="Exam AI — barcha bo‘limlar">Exam AI <em>☰</em></a><strong id="lives" aria-live="polite"></strong><div class="stats"></div><button class="mini" id="theme" aria-label="Rang rejimi">◐</button></header>
 <aside hidden id="sponsor"><small>REKLAMA</small> <a href="/?plans=1">Go va Premium · Cheksiz jonlar, reklamasiz mashqlar →</a></aside><main><section class="card center"><h1>Nimani o‘rganmoqchisiz?</h1><p>Ingliz tili · Nemis tili · Matematika · Ona tili · Mantiq</p><progress></progress></section></main><!--guides--><nav></nav>
 <template id="mascot"><svg class="fox" viewBox="0 0 200 196" role="img" aria-label="Kulib turgan Exam Fox">
 <ellipse cx="100" cy="181" rx="73" ry="8" fill="#251269" opacity=".2"/>
-<path fill="#f68021" d="M116 159Q180 190 185 105Q213 193 118 178Z"/><path fill="#fff2db" d="M185 105Q199 137 184 157L168 145Q182 135 185 105"/>
+<g class="tail"><path fill="#f68021" d="M116 159Q180 190 185 105Q213 193 118 178Z"/><path fill="#fff2db" d="M185 105Q199 137 184 157L168 145Q182 135 185 105"/></g>
 <path fill="#ff912e" d="M59 170Q52 103 101 103T141 170Q101 194 59 170"/><ellipse cx="99" cy="151" rx="25" ry="28" fill="#fff2db"/>
 <g fill="#612e33"><ellipse cx="72" cy="176" rx="17" ry="9"/><ellipse cx="128" cy="176" rx="17" ry="9"/></g>
 <path fill="#19cdb1" d="M52 112H148L135 137L100 146L61 134Z"/><path fill="#ffdc55" d="M103 124L89 142H100L96 155L112 135H102Z"/>
@@ -37,7 +61,7 @@ header,nav,.row,.stats{display:flex;align-items:center;gap:12px}header,nav{backg
 <path fill="#39243a" d="M90 91Q100 86 110 91Q100 105 90 91"/><g class="mouth"><path fill="#39243a" d="M80 102Q100 109 120 102Q101 142 80 102"/>
 <path fill="#ff7180" d="M90 116Q100 108 110 116Q100 127 90 116"/>
 </g><g fill="#ff967c"><ellipse cx="50" cy="97" rx="11" ry="5"/><ellipse cx="150" cy="97" rx="11" ry="5"/></g></g>
-<path fill="#ff972d" d="M65 142Q26 148 26 115L41 111L67 129"/><circle cx="32" cy="115" r="12" fill="#613037"/>
-<path fill="#ffe46b" d="M8 45L12 55L22 59L12 63L8 73L5 63L0 59L5 55ZM191 31L194 40L200 43L194 46L191 55L188 46L181 43L188 40Z"/></svg></template>
-<script src="/fox-data.js"></script><script src="/fox.js"></script></html>
+<g class="paw"><path fill="#ff972d" d="M65 142Q26 148 26 115L41 111L67 129"/><circle cx="32" cy="115" r="12" fill="#613037"/></g>
+<path class="glint" fill="#ffe46b" d="M8 45L12 55L22 59L12 63L8 73L5 63L0 59L5 55ZM191 31L194 40L200 43L194 46L191 55L188 46L181 43L188 40Z"/></svg></template>
+<script src="/voice.js"></script><script src="/fox-data.js"></script><script src="/fox.js"></script></html>
 

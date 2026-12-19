@@ -169,6 +169,7 @@ export function openOnboarding({onDone,initial=false}){
 }
 
 export function readAloud(text,button){
+ if(window.foxSpeech)return window.foxSpeech.speak(text)
  if(!window.speechSynthesis){button.textContent='Ovoz mavjud emas';return}
  speechSynthesis.cancel()
  const line=new SpeechSynthesisUtterance(text)

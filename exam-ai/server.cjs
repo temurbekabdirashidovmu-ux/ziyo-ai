@@ -4,7 +4,7 @@ const files = require('./assets.json');
 const uiFs = require('node:fs');
 const uiPath = require('node:path');
 const uiZlib = require('node:zlib');
-for (const [route, name, type] of [['/learn','learn.html','text/html; charset=utf-8'],['/fox.js','fox.js','text/javascript; charset=utf-8'],['/fox-data.js','fox-data.cjs','text/javascript; charset=utf-8'],['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/speaking-recorder.js','speaking-recorder.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
+for (const [route, name, type] of [['/voice.js','voice.js','text/javascript; charset=utf-8'],['/learn','learn.html','text/html; charset=utf-8'],['/fox.js','fox.js','text/javascript; charset=utf-8'],['/fox-data.js','fox-data.cjs','text/javascript; charset=utf-8'],['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/speaking-recorder.js','speaking-recorder.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
   files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name))).toString('base64')};
 }
 const lessons = [
@@ -210,9 +210,11 @@ async function validate(token, nonce) {
   if(!jwk||!crypto.verify('RSA-SHA256',Buffer.from(header+'.'+payload),crypto.createPublicKey({key:jwk,format:'jwk'}),Buffer.from(signature,'base64url'))) throw Error();
   return {sub:claims.sub,email:claims.email_verified===true&&typeof claims.email==='string'?claims.email.toLowerCase():null,name:typeof claims.name==='string'?claims.name.slice(0,100):'Google foydalanuvchisi'};
 }
+if(process.env.EXAM_SUPABASE_KEY&&process.env.EXAM_SUPABASE_URL)require('./fox-cloud.cjs').ready().then(()=>console.info('Exam Fox cloud ready')).catch(e=>console.warn('Exam Fox cloud offline',e.message.slice(0,45)))
 http.createServer(async (req,res)=>{
   const url=new URL(req.url,'http://localhost');
   const path=url.pathname==='/'&&!['hub','ziyo','plans','mock','challenge','demo','plan','benchmark','accountDeleted','login','page'].some(k=>url.searchParams.has(k))?'/learn':url.pathname;
+  if(['GET','HEAD'].includes(req.method)&&Object.hasOwn(require('./fox-voice.cjs').items,path))return require('./fox-voice.cjs')(path,res,req.method==='HEAD')
   if (['GET','HEAD'].includes(req.method) && pageCache.has(path))
     return serveCached(req,res,pageCache.get(path),'text/html; charset=utf-8');
   if ((req.method === 'GET' || req.method === 'HEAD') &&
@@ -274,6 +276,9 @@ http.createServer(async (req,res)=>{
     if(!origin||req.headers.origin!==origin)return send(403,{});
     if(!session?.generation)return send(401,{error:'Avval Google hisobingizga kiring.'});
     try{
+      const current=await findAccount(session.sub)
+      if(!current||current.session_generation!==session.generation)return send(401,{})
+      await require('./fox-cloud.cjs').remove(session.sub)
       const deleted=await rpc('exam_delete_account',{p_sub:session.sub,p_generation:session.generation});
       if(!deleted)return send(401,{error:'Sessiya tugagan. Qayta kiring.'});
       res.setHeader('Set-Cookie',[cookie('session','',0),cookie('nonce','',0)]);
@@ -283,7 +288,7 @@ http.createServer(async (req,res)=>{
   const orderRoute=['/api/orders','/api/admin/orders','/api/order-prices'].includes(path);
   const foxApi=['/api/fox-status','/api/fox-miss','/api/fox-room','/api/fox-room/create'].includes(path);
   const foxResults=path==='/api/fox-results'||path==='/api/fox-board'
-  const accountApi=foxResults||foxApi||(orderRoute&&path!=='/api/order-prices')||['/api/ziyo-chat','/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks','/api/bank-package'].includes(path)||audioFiles.has(path);
+  const accountApi=path==="/api/fox-cloud"||foxResults||foxApi||(orderRoute&&path!=='/api/order-prices')||['/api/ziyo-chat','/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks','/api/bank-package'].includes(path)||audioFiles.has(path);
   let accountRow;
   if(accountApi&&session){
     if(session.generation){
@@ -291,6 +296,16 @@ http.createServer(async (req,res)=>{
       catch{return send(503,{error:'Hisob bazasi vaqtincha mavjud emas.'});}
     }
     if(!accountRow||accountRow.session_generation!==session.generation)session=null;
+  }
+  if(path==='/api/fox-cloud'){
+   if(!session)return send(401,{})
+   if(!['GET','POST'].includes(req.method))return send(405,{})
+   if(req.method==='POST'&&(!origin||req.headers.origin!==origin))return send(403,{})
+   const limit=require('./fox-results.cjs').limitFor(permissionsFor(session,accountRow).plan)
+   return require('./fox-cloud.cjs').handler({req,send,session,limit,check:async()=>{
+     const row=await findAccount(session.sub)
+     return row?.session_generation===session.generation&&require('./fox-results.cjs').limitFor(permissionsFor(session,row).plan)>=limit
+   }})
   }
   if(foxResults){
     if(!['GET','POST'].includes(req.method)||(path==='/api/fox-board'&&req.method!=='GET'))return send(405,{})

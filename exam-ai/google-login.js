@@ -1,3 +1,4 @@
+import '/voice.js';
 import {clearReview} from './learning-review.js';
 import {setupProfile,readAloud,forgetLearningProfile} from './onboarding.js';
 import {authStatus} from './auth-client.js';
@@ -21,7 +22,10 @@ function enableDeletion() {
       if(!response.ok)throw Error(data.error||'Hisobni o‘chirib bo‘lmadi.');
       try { localStorage.removeItem('cefr-local-results'); } catch {}
       forgetLearningProfile();
-      try{localStorage.removeItem('examFox.v1:'+config.profileId)}catch{}
+      try{
+       const key='examFox.v1:'+config.profileId
+       for(const k of Object.keys(localStorage))if(k===key||k.startsWith(key+'.'))localStorage.removeItem(k)
+      }catch{}
       clearReview();
       location.replace('/privacy?accountDeleted=1#account-deletion');
     } catch(error) {
