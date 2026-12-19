@@ -59,22 +59,74 @@ const lessons = [
     "Yo‘q. Agar Lola finalchi bo‘lganida, u ham medal olgan bo‘lardi. Bu berilgan ma’lumotga zid."
   ]
 ];
+const guides = [
+  [
+    "ielts-writing",
+    "IELTS Writing",
+    "english",
+    "Fikrni misol bilan asoslash",
+    "“Should schools give less homework?” mavzusida birinchi gapni qanday yozish mumkin?",
+    "Avval aniq pozitsiya tanlang. Masalan, “Schools should set shorter homework tasks because students need time to review their mistakes.” Bu gapda qaror ham, uning sababi ham bor. Keyingi gapda qisqaroq vazifa qanday foyda berishini tushuntiring.",
+    "Dalilni qanday rivojlantiramiz?",
+    "“After solving five equations, a student can check each step and find where a sign changed. With twenty more equations to finish, the same student may repeat that mistake.” Misolda sabab va oqibat bog‘langan. Endi uy vazifasini saqlab qolish foydasiga ikki gap yozing. Oxirida har bir misol asosiy fikringizni qanday qo‘llashini tekshiring."
+  ],
+  [
+    "cefr-speaking",
+    "CEFR Speaking",
+    "english",
+    "Oddiy javobni kengaytirish",
+    "“What do you do after school?” savoliga uch gapda javob bering.",
+    "Javob, sabab va voqea ketma-ketligini sinang. “I usually play football after school. It helps me clear my head after a long day in class. Yesterday I played in goal and saved a penalty just before the final whistle.” So‘nggi gapni o‘zingiz boshdan kechirgan voqea bilan almashtiring.",
+    "Bir xil so‘zlarni takrorlayotganingizni qanday bilasiz?",
+    "30 soniya gapirib, ovozingizni yozing. Yozuvdan ikki marta ishlatgan umumiy sifatni toping. “It was good” o‘rniga “I felt more confident after that save” kabi aniq taassurot ayting. So‘ng yozuvga qaramay, savolga yana javob bering va ikkala javobni solishtiring."
+  ],
+  [
+    "multilevel-reading",
+    "Multilevel Reading",
+    "english",
+    "Matndan aniq dalil topish",
+    "“The library normally closes at six. This Friday it will stay open two hours longer for the school exhibition.” Kutubxona shu juma soat nechada yopiladi?",
+    "Soat 20:00 da. “Normally” odatiy vaqtni bildiradi. “This Friday” istisnoni ko‘rsatadi. “Two hours longer” degani odatdagi 18:00 ga ikki soat qo‘shish kerak. Savoldagi vaqtga mos jumlani ajratib oling.",
+    "“The exhibition starts at six.” Bu fikrni matn tasdiqlaydimi?",
+    "Boshlanish vaqti berilmagan. Soat olti kutubxonaning odatiy yopilish vaqti. Matnda tadbir tilga olingani uning qachon boshlanishini bildirmaydi. Mustaqil mashq uchun jadval haqidagi qisqa e’lonni tanlang. Undan ikkita tasdiqlangan ma’lumot va javobi berilmagan bitta savol yozing."
+  ]
+];
+const pages = lessons.concat(guides);
 const baseURL = 'https://exam-ai-temur.onrender.com';
-const lessonPath = row => '/testlar/' + row[0];
-const lessonLinks = lessons.map(row => '<a href="'+lessonPath(row)+'">'+row[1]+'</a>').join(' · ');
+const lessonPath = row => (guides.includes(row)?'/maqolalar/':'/testlar/') + row[0];
+const lessonLinks = pages.map(row => '<a href="'+lessonPath(row)+'">'+row[1]+'</a>').join(' · ');
 const home = uiZlib.brotliDecompressSync(Buffer.from(files['/'].body,'base64')).toString();
 const navigation = '<nav aria-label="Izohli mashqlar" style="padding:1rem;text-align:center;line-height:2">Izohli mashqlar · '+lessonLinks+'</nav>';
 files['/'].body = uiZlib.brotliCompressSync(home.replace('<footer>', navigation+'<footer>')).toString('base64');
 function lessonHTML(row) {
   const [,subject,demo,topic,q,a,q2,a2] = row;
-  const title = subject+' testlari — '+topic+' | Exam AI Temur';
-  return `<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  const article = guides.includes(row);
+  const title = article ? subject+' — '+topic+' | Exam AI Temur' : subject+' testlari — '+topic+' | Exam AI Temur';
+  const markup = `<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title><link rel="canonical" href="${baseURL+lessonPath(row)}">
 <meta name="description" content="${topic} bo‘yicha ikki savolni yeching, javob va izohlarni tekshiring. Exam AI Temur bilan bepul mashq qiling.">
 <style>body{background:#f4f6ff;color:#192442;font:17px/1.6 system-ui;max-width:680px;margin:4vh auto;padding:18px}a,summary{color:#4732ac;font-weight:650;cursor:pointer}h1{line-height:1.2}article{background:white;border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 4px 18px #2632640d}h2{font-size:1.1em;margin:0 0 12px}main>a{background:#4938bd;color:white;display:inline-block;padding:12px 20px;border-radius:12px;text-decoration:none}nav{margin-top:30px;line-height:2}</style>
-<body><a href="/">← Exam AI Temur</a><main><p>${subject} testlari</p><h1>${topic}</h1>
+<body><a href="/">← Exam AI Temur</a><main><p>${subject} ${article?'· Mustaqil mashq':'testlari'}</p><h1>${topic}</h1>
 ${[[q,a],[q2,a2]].map(([question,answer],i)=>'<article><h2>'+(i+1)+'. '+question+'</h2><details><summary>Javob va izoh</summary><p>'+answer+'</p></details></article>').join('')}
 <a href="/?demo=${demo}">Bepul testni boshlash →</a></main><nav>${lessonLinks}</nav></body></html>`;
+  return article ? markup.replaceAll('<details>', '<details open>').replace('Bepul testni boshlash','Ingliz tili testini boshlash') : markup;
+}
+const pageCache = new Map(pages.map(row=>[lessonPath(row),Buffer.from(lessonHTML(row))]));
+const assets = new Map();
+function serveCached(req,res,body,type,compressed=false) {
+  const headers = {'Content-Type':type,'Cache-Control':'no-cache','ETag':body.tag};
+  if(compressed) headers['Content-Encoding']='br';
+  const unchanged = req.headers['if-none-match']===body.tag;
+  res.writeHead(unchanged?304:200,headers);
+  res.end(unchanged||req.method==='HEAD'?undefined:body.bytes);
+}
+function tagged(bytes) {
+  return {bytes,tag:'"'+crypto.createHash('sha256').update(bytes).digest('hex')+'"'};
+}
+for(const [path,bytes] of pageCache) pageCache.set(path,tagged(bytes));
+function assetBody(path,file) {
+  if(!assets.has(path)) assets.set(path,tagged(Buffer.from(file.body,'base64')));
+  return assets.get(path);
 }
 const feature = require('./features.cjs');
 const manualOrders = require('./manual-orders.cjs');
@@ -159,11 +211,8 @@ async function validate(token, nonce) {
 http.createServer(async (req,res)=>{
   const url=new URL(req.url,'http://localhost');
   const path=url.pathname;
-  const lesson = lessons.find(row=>lessonPath(row)===path);
-  if (['GET','HEAD'].includes(req.method) && (lesson || (path==='/' && req.method==='HEAD'))) {
-    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});
-    return res.end(req.method==='HEAD'?undefined:lessonHTML(lesson));
-  }
+  if (['GET','HEAD'].includes(req.method) && pageCache.has(path))
+    return serveCached(req,res,pageCache.get(path),'text/html; charset=utf-8');
   if ((req.method === 'GET' || req.method === 'HEAD') &&
       (path === '/robots.txt' || path === '/sitemap.xml')) {
     const robots = path === '/robots.txt';
@@ -171,7 +220,7 @@ http.createServer(async (req,res)=>{
       ? 'User-agent: *\nAllow: /\nSitemap: https://exam-ai-temur.onrender.com/sitemap.xml\n'
       : '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        ['/', ...lessons.map(lessonPath)].map(p=>'<url><loc>'+baseURL+p+'</loc></url>').join('') + '</urlset>\n';
+        ['/', ...pages.map(lessonPath)].map(p=>'<url><loc>'+baseURL+p+'</loc></url>').join('') + '</urlset>\n';
     res.writeHead(200, {
       'Content-Type': (robots ? 'text/plain' : 'application/xml') + '; charset=utf-8',
       'Cache-Control': 'public, max-age=300'
@@ -362,7 +411,6 @@ http.createServer(async (req,res)=>{
     return feature(req,path,session,send,plan);
   }
   const file=Object.hasOwn(files,path)?files[path]:null;
-  if(!file||req.method!=='GET')return send(404,{});
-  res.writeHead(200,{'Content-Type':file.type,'Content-Encoding':'br',...(path==='/sw.js'?{'Cache-Control':'no-cache'}:{})});
-  res.end(Buffer.from(file.body,'base64'));
+  if(!file||!['GET','HEAD'].includes(req.method))return send(404,{});
+  return serveCached(req,res,assetBody(path,file),file.type,true);
 }).listen(Number(process.env.PORT||3000),'0.0.0.0');
