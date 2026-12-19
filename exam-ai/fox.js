@@ -48,7 +48,7 @@ function home(){
  <aside><div class="card"><h2>🦊 Exam Fox</h2><p>3 ta xatodan keyin jonlar 1 soatda tiklanadi. Go va Premiumda jonlar cheksiz.</p>${foxControl()}</div><div class="card"><h2>🎯 Bugungi vazifalar</h2>${tasks()}${btn('Mukofotlar →','go(3)')}</div><div class="card"><h2>⚔️ Do‘st bilan duel</h2><p>Bir xil 6 savol. Kim ko‘proq to‘g‘ri topadi?</p>${btn('Bellashuvga kirish','go(2)','wide primary')}</div><div class="card"><h2>🤖 Ziyo</h2><p>Qiyin mavzuni birga tahlil qiling.</p><a href="/?ziyo=1">AI ustozga savol berish ↗</a></div></aside></div>`)
 }
 function errors(){return course.units.flatMap(u=>u.rows).filter(r=>p.errors[unitKey(r.id)])}
-function practice(){view(`<section class="center card"><h1>Mashq maydoni</h1>${select()}${btn('🧩 Juftini toping','matchPairs()')}${course.lang?btn('📖 Audio hikoya','story()'):''}${btn('🔄 Xatolarim · '+errors().length,'start(-2)')}${btn('⏱ Tezkor sinov · 60 soniya','start(-3)')}${btn('🏆 Aralash sinov · 12 savol','start(-1)')}${course.lang?btn('🎧 Tinglash','start(-4)')+btn('✍️ Yozish','start(-5)')+btn('🧩 Gap tuzish','start(-6)')+btn('🎙 Talaffuz','voice()'):''}<a class="btn wide" href="/?mock=1">Imtihon sinovlari ↗</a><a class="btn wide" href="/?ziyo=1">Ziyo AI bilan suhbat ↗</a></section>`)}
+function practice(){view(`<section class="center card"><h1>Mashq maydoni</h1>${btn('↻ Takrorlash rejasi','reviewCenter()')}${select()}${btn('🧩 Juftini toping','matchPairs()')}${course.lang?btn('📖 Audio hikoya','story()'):''}${btn('🔄 Xatolarim · '+errors().length,'start(-2)')}${btn('⏱ Tezkor sinov · 60 soniya','start(-3)')}${btn('🏆 Aralash sinov · 12 savol','start(-1)')}${course.lang?btn('🎧 Tinglash','start(-4)')+btn('✍️ Yozish','start(-5)')+btn('🧩 Gap tuzish','start(-6)')+btn('🎙 Talaffuz','voice()'):''}<a class="btn wide" href="/?mock=1">Imtihon sinovlari ↗</a><a class="btn wide" href="/?ziyo=1">Ziyo AI bilan suhbat ↗</a></section>`)}
 function say(q){window.foxSpeech?.stop();if(!window.speechSynthesis)return; speechSynthesis.cancel();let a=new SpeechSynthesisUtterance(q);a.lang=course.lang;a.rate=.85;speechSynthesis.speak(a)}
 function voice(){if(blocked())return;let r=mix(course.units[2].rows)[0]
  view('<div class="card center">'+back()+fox+'<h2>'+r.q+'</h2><p>'+r.a+'</p><button id="play">🔊 Tinglash</button><button id="mic" class="primary wide">🎙 Gapirish</button><p id="heard" role="status"></p>'+btn('Keyingi ibora','voice()')+'</div>')
@@ -60,6 +60,7 @@ function voice(){if(blocked())return;let r=mix(course.units[2].rows)[0]
 const norm=t=>t.toLowerCase().trim().replace(/[‘’`ʻ]/g,"'").replace(/[.?!,]/g,'').replace(/\s+/g,' ')
 function start(mode,list){
  if(blocked())return
+ if(mode>=0&&paused(p.c,mode)){resumeFox(p.c,mode);return}
  talk("Boshladik! Har bir savolni diqqat bilan o‘qing.")
  if(mode===-7)list=course.units.slice(0,4).flatMap(u=>mix(u.rows).slice(0,3))
  let all=course.units.flatMap(u=>u.rows),rows=list||mix(mode>=0?course.units[mode].rows:mode===-2?errors():mode===-6?all.filter(r=>r.q.includes(" ")):all).slice(0,mode===-1?12:6)
@@ -91,7 +92,7 @@ function answer(ok,correct,index){
  quiz.answers[r.id%6]=ok?r.a:null
  document.querySelectorAll('#choices button,#choices input').forEach(x=>x.disabled=true)
  if(ok){quiz.score++;(quiz.passed??=[]).push(r.id);delete p.errors[unitKey(r.id)]}else{quiz.wrong.push(r);p.errors[unitKey(r.id)]=true}
- save();beep(ok);talk(ok?"Ajoyib! To‘g‘ri javob.":"Javobni ko‘rib chiqamiz. "+r.why);if(!ok)lose()
+ rememberAttempt(r,ok);checkpoint();save();beep(ok);talk(ok?"Ajoyib! To‘g‘ri javob.":"Javobni ko‘rib chiqamiz. "+r.why);if(!ok)lose()
  $('#feedback').innerHTML='<div class="feedback '+(ok?'yes':'no')+'"><b>'+(ok?'Ajoyib!':'Javob: '+correct)+'</b><br>'+r.why+'</div>'+btn(quiz.i+1===quiz.rows.length?'Natija':'Davom etish →','advance()','primary wide')
  $('#feedback').append?.(coachPanel(r,ok))
  $('#feedback').scrollIntoView({block:'nearest'})
@@ -101,6 +102,7 @@ function finish(){
  if(blocked())return
  clearInterval(timer)
  let {score,rows,mode,wrong,answers,passed=[]}=quiz;quiz=null
+ if(mode>=0){try{localStorage.removeItem(key+'.pause.'+p.c+'.'+mode)}catch{}}
  if(mode===-7)for(let j=0;j<4;j++){
  if(passed.filter(id=>Math.floor(id/6)===j).length<3)break
  if(!done(j))p.done[unitKey(j)]=-1
@@ -114,7 +116,7 @@ function finish(){
  const percent=Math.round(score/rows.length*100)
  const summary=(p.alias?p.alias+', ':'')+rows.length+' ta savoldan '+score+' tasi to‘g‘ri. Natija '+percent+' foiz. '+xp+' ball oldingiz.'
  save()
- view(`<div class="card center">${fox}<h1>${perfect?'Mukammal!':mode>=0&&score<4?'Yana bir urinib ko‘ramiz!':'Mashq tugadi!'}</h1><h2>${score} / ${rows.length} · ${Math.round(100*score/rows.length)}%</h2><p>⚡ +${xp} XP · 💎 +${score+(perfect?5:0)} · 🔥 ${p.streak} kun</p>${wrong.map(r=>'<p>'+r.q+' → <b>'+r.a+'</b></p>').join('')}${btn('🔊 Natijani tinglash','repeatScore()')}<p id="saved"></p><p>${safe(nextReview())}</p><div class="tag">Bugun · ${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daqiqa ${bar(d.seconds||0,(p.minutes||10)*60)}</div>${mode>=0&&score>=4&&next()>=0?btn('Keyingi dars →','start(next())','primary wide'):''}${btn('Xaritaga qaytish','home()','wide')}${mode!==-2||errors().length?btn('Takrorlash','start('+mode+')'):''}${next()<0?btn('Guvohnoma','certificate()'):''}</div>`)
+ view(`<div class="card center">${fox}<h1>${perfect?'Mukammal!':mode>=0&&score<4?'Yana bir urinib ko‘ramiz!':'Mashq tugadi!'}</h1><h2>${score} / ${rows.length} · ${Math.round(100*score/rows.length)}%</h2><p>⚡ +${xp} XP · 💎 +${score+(perfect?5:0)} · 🔥 ${p.streak} kun</p>${wrong.map(r=>'<p>'+r.q+' → <b>'+r.a+'</b></p>').join('')}${btn('🔊 Natijani tinglash','repeatScore()')}<p id="saved"></p><p>${safe(nextReview())}</p><div class="tag">Bugun · ${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daqiqa ${bar(d.seconds||0,(p.minutes||10)*60)}</div>${mode>=0&&score>=4&&next()>=0?btn('Keyingi dars →','start(next())','primary wide'):''}${btn('Xaritaga qaytish','home()','wide')}${mode===-8?btn('Takrorlash rejasi','reviewCenter()'):mode!==-2||errors().length?btn('Takrorlash','start('+mode+')'):''}${next()<0?btn('Guvohnoma','certificate()'):''}</div>`)
  lastSummary=summary;talk(summary)
  const mascot=main.querySelector?.('.fox')
  if(mascot){
@@ -381,11 +383,11 @@ function welcome(){
  view(`<div class="welcome" id="welcome"><div>
  <div class="row" style="margin-bottom:14px">${btn(safe(p.avatar)+' '+label()+' ▾','profiles()','mini')}<small>${life.plan.toUpperCase()} · ${profileLimit} profil</small>${identity==='guest'?'<a class="mini" href="/?login=1">Kirish ↗</a>':''}${foxControl()}</div>
  <small data-voice-status></small><section class="intro">${fox}<div><small>EXAM FOX · 1 / 2</small><h1>Nimani o‘rganmoqchisiz?</h1><p>${p.alias?'Salom, '+nick+'! ':''}Fanni tanlang. Keyin bugungi vaqtni belgilaymiz.</p></div></section>
- <div class="pick">${courses.map((x,i)=>{
+ ${resumePanel()}<div class="pick">${courses.map((x,i)=>{
  let best=x.units.filter((_,j)=>p.done[i+'-'+j]).length
  return btn('<i>'+x.icon+'</i><span>'+x.name+'<small>'+best+'/10 mavzu · 60 savol</small></span>','pickCourse('+i+')','')
  }).join('')}</div>
- ${p.minutes?btn('▶ '+course.name+' · '+p.minutes+' daqiqa davom etish','beginDaily('+p.minutes+')','primary wide'):''}
+ ${learningCard()}${p.minutes&&!paused(p.c,next())?btn('▶ '+course.name+' · '+p.minutes+' daqiqa davom etish','beginDaily('+p.minutes+')','primary wide'):''}
  <div class="card"><div class="row"><h2>Bugungi maqsad</h2><b>${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daq.</b></div>${bar(d.seconds||0,(p.minutes||10)*60)}<p>${d.good} ta to‘g‘ri javob · ${d.xp} XP</p><div class="row">${btn('🗺 Darslar','home()','mini')}${btn('📊 Hisobot','reportFox()','mini')}${btn('🏆 Reyting','boardFox()','mini')}</div></div></div>
  <aside>${identity!=='guest'?btn(syncText||'☁ Profilni sinxronlash','syncProfiles()','wide mini sync-badge'):''}${shortcuts()}<section class="card"><h2>Kunlik vazifalar</h2>${tasks()}${btn('Mukofotlar','go(3)')}<small>${identity==='guest'?'Mehmon · Natijalar shu brauzerda':cloudState||'Hisob yuklanmoqda…'}</small></section></aside></div>`)
 }
@@ -401,7 +403,7 @@ function beginDaily(minutes){
 }
 function reportFox(){
  const rows=identity==='guest'?(p.logs||[]):cloudRows.filter(x=>x.slot===activeSlot)
- view(`<section class="card center">${back()}<h1>${label()} · Natijalar</h1><p>${identity==='guest'?'Shu qurilmada':cloudState} · Asosiy darslar</p>${rows.slice(0,30).map(r=>'<div class="tag"><div class="row"><b>'+courses[r.c].name+'</b><b>'+r.score+'/6</b></div><small>'+courses[r.c].units[r.u].title+' · '+new Date(r.date).toLocaleDateString('uz-UZ')+'</small>'+bar(r.score,6)+'</div>').join('')||'<p>Hozircha yakunlangan dars yo‘q.</p>'}${btn('Mashqni tanlash','go(0)','wide primary')}</section>`)
+ view(`<section class="card center">${back()}<h1>${label()} · Natijalar</h1>${trend()}<p>${identity==='guest'?'Shu qurilmada':cloudState} · Asosiy darslar</p>${rows.slice(0,30).map(r=>'<div class="tag"><div class="row"><b>'+courses[r.c].name+'</b><b>'+r.score+'/6</b></div><small>'+courses[r.c].units[r.u].title+' · '+new Date(r.date).toLocaleDateString('uz-UZ')+'</small>'+bar(r.score,6)+'</div>').join('')||'<p>Hozircha yakunlangan dars yo‘q.</p>'}${btn('Mashqni tanlash','go(0)','wide primary')}</section>`)
 }
 async function boardFox(){
  view('<section class="card center">'+back()+'<h1>🏆 Haftalik reyting</h1><p>Oxirgi 7 kundagi eng so‘nggi 1000 natija. Har mavzudan eng yaxshi ball hisoblanadi. Ismlar ko‘rsatilmaydi.</p><div id="leaders">Yuklanmoqda…</div></section>')
@@ -479,7 +481,7 @@ function combine(local,remote,base){
  if(!local||same(local,base)||(!base&&defaultSettings(local)))return remote
  const out={...remote}
  for(const [k,v] of Object.entries(local)){
- if(['logs','errors','days','done','gems','xp'].includes(k)||same(v,base?.[k]))continue
+ if(['logs','errors','days','done','gems','xp','review'].includes(k)||same(v,base?.[k]))continue
  out[k]=v
  }
  for(const k of ['gems','xp'])out[k]=Math.max(0,base?(remote[k]||0)+(local[k]||0)-(base[k]||0):Math.max(remote[k]||0,local[k]||0))
@@ -488,6 +490,9 @@ function combine(local,remote,base){
  out.errors={...remote.errors}
  for(const k of Object.keys(base?.errors||{}))if(!local.errors?.[k])delete out.errors[k]
  for(const k of Object.keys(local.errors||{}))if(!base?.errors?.[k])out.errors[k]=true
+ out.review={...remote.review}
+ for(const [id,item] of Object.entries(local.review||{}))if(!out.review[id]||item.t>out.review[id].t)out.review[id]=item
+ for(const [id,item] of Object.entries(out.review)){if(item.s===0)out.errors[id]=true;else delete out.errors[id]}
  out.days={...remote.days}
  for(const [k,v] of Object.entries(local.days||{})){
  if(!remote.days?.[k]){out.days[k]=v;continue}
@@ -552,5 +557,81 @@ async function syncProfiles(){
 window.addEventListener('online',syncProfiles)
 window.addEventListener('focus',()=>{if(syncReady)syncProfiles()})
 setInterval(()=>{if(!document.hidden&&started&&identity!=='guest')syncProfiles()},90000)
+
+function checkpoint(){
+ if(quiz.mode<0)return
+ const data={c:p.c,u:quiz.mode,order:quiz.rows.map(r=>r.id),marks:quiz.rows.slice(0,quiz.i+1).map(r=>quiz.passed?.includes(r.id)?1:0),time:Date.now()}
+ try{localStorage.setItem(key+'.pause.'+p.c+'.'+quiz.mode,JSON.stringify(data))}catch{}
+}
+function paused(c,u){
+ const x=readJSON(key+'.pause.'+c+'.'+u,null)
+ if(!x||x.c!==c||x.u!==u||!Array.isArray(x.order)||x.order.length!==6||new Set(x.order).size!==6||!x.order.every(id=>Number.isInteger(id)&&Math.floor(id/6)===u)||!Array.isArray(x.marks)||!x.marks.length||x.marks.length>6||!x.marks.every(m=>m===0||m===1))return null
+ return x
+}
+function resumeFox(c,u){
+ if(blocked())return
+ const x=paused(c,u)
+ if(!x){go(0);return}
+ p.c=c;save()
+ const rows=x.order.map(id=>course.units[u].rows[id%6])
+ const passed=[],wrong=[],answers=[]
+ x.marks.forEach((ok,i)=>{let r=rows[i];if(ok)passed.push(r.id);else wrong.push(r);answers[r.id%6]=ok?r.a:null})
+ quiz={mode:u,rows,passed,wrong,answers,i:x.marks.length,score:passed.length,lock:false}
+ activity=Date.now()
+ if(quiz.i===6)finish();else question()
+}
+function resumePanel(){
+ const items=courses.flatMap((c,i)=>c.units.map((_,j)=>paused(i,j))).filter(Boolean).sort((a,b)=>b.time-a.time)
+ if(!items.length)return ''
+ return '<section class="resume"><small>SAQLANGAN DARS · SHU QURILMADA</small>'+items.map(x=>btn('<span>'+courses[x.c].name+' · '+courses[x.c].units[x.u].title+'<small>'+x.marks.length+' / 6 javob</small></span><b>'+(x.marks.length===6?'Natija':'Davom etish')+' →</b>','resumeFox('+x.c+','+x.u+')','wide')).join('')+'</section>'
+}
+function rememberAttempt(r,ok){
+ const id=unitKey(r.id),queue=p.review??={},prev=queue[id]
+ if(!prev&&ok)return
+ if(prev&&ok&&prev.s>0&&prev.d>day())return
+ const s=ok?Math.min(4,(prev?.s||0)+1):0
+ queue[id]={s,d:day()+[0,1,3,7,0][s],t:Date.now()}
+}
+function reviewRows(c){
+ return courses[c].units.flatMap(u=>u.rows).map(r=>{
+ const id=c+'-'+r.id,info=p.review?.[id]||(p.errors[id]?{s:0,d:day(),t:0}:null)
+ return info&&info.s<4?{...info,r}:null
+ }).filter(Boolean).sort((a,b)=>a.d-b.d||a.t-b.t)
+}
+function due(c){return reviewRows(c).filter(item=>item.d<=day()).map(item=>item.r)}
+function repeatNow(c){
+ if(blocked())return
+ p.c=c;save()
+ const list=due(c).slice(0,6)
+ if(!list.length){reviewCenter();return}
+ start(-8,list)
+}
+function reviewCenter(){
+ const all=courses.map((_,i)=>reviewRows(i))
+ const mastered=Object.values(p.review||{}).filter(x=>x.s===4).length
+ view(`<section class="card center">${back()}<h1>Takrorlash rejasi</h1><p>Xato javobni bugun qayta ishlang. To‘g‘ri topsangiz, keyingi takrorlash 1, 3 va 7 kunlik oraliqlarda keladi. Yana xato qilsangiz, shu savol bugungi ro‘yxatga qaytadi.</p><div class="tag">✓ Mustahkamlangan savollar · ${mastered}</div>
+ ${all.map((rows,c)=>{
+ if(!rows.length)return ''
+ const count=due(c).length
+ const topics=[...new Set(rows.map(item=>courses[c].units[Math.floor(item.r.id/6)].title))]
+ return '<div class="studyRow"><b>'+courses[c].name+'</b><p>'+topics.join(' · ')+'</p>'+(count?btn('Bugun · '+count+' savol →','repeatNow('+c+')','primary wide'):'<small>Keyingi mashq · '+(rows[0].d-day())+' kundan keyin</small>')+'</div>'
+ }).join('')||'<p>Hozir takrorlanadigan savol yo‘q.</p>'}
+ ${btn('Fan tanlash','go(0)')}</section>`)
+}
+function trend(){
+ const days=Array.from({length:7},(_,i)=>day()-6+i)
+ const total=shift=>days.reduce((sum,k)=>sum+(p.days[k-shift]?.xp||0),0)
+ const now=total(0),previous=total(7),diff=now-previous
+ const max=Math.max(1,...days.map(k=>p.days[k]?.xp||0))
+ const subtitle=previous?(diff===0?'Avvalgi 7 kun bilan teng':Math.abs(diff)+' XP '+(diff>0?'ko‘proq':'kamroq')+' · avvalgi 7 kunga nisbatan'):'Avvalgi 7 kunda XP qayd etilmagan'
+ return `<section class="trend"><div class="row"><b>Oxirgi 7 kun</b><strong>${now} XP</strong></div><div class="weekBars">${days.map((k,i)=>{
+ const date=new Date(k*86400000),n=p.days[k]?.xp||0
+ return '<div><small>'+n+'</small><i style="height:'+Math.max(3,Math.round(n/max*82))+'px;opacity:'+(n?1:.24)+'"></i><small>'+(i===6?'Bugun':date.getUTCDate()+'.'+String(date.getUTCMonth()+1).padStart(2,'0'))+'</small></div>'
+ }).join('')}</div><small>${subtitle}</small></section>`
+}
+function learningCard(){
+ const count=courses.reduce((sum,_,i)=>sum+due(i).length,0)
+ return '<div class="card">'+btn('↻ Takrorlash rejasi · '+count+' ta bugun','reviewCenter()','wide '+(count?'primary':'on'))+trend()+'</div>'
+}
 
 refreshLife(true)

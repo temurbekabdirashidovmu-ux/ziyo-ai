@@ -62,6 +62,10 @@ function profile(data){
  }
  }
  }
+ clean.review={}
+ for(const [id,v] of Object.entries(data.review||{})){
+ if(/^[0-4]-([0-9]|[1-5][0-9])$/.test(id)&&v&&[0,1,2,3,4].includes(v.s)&&Number.isInteger(v.d)&&v.d>=0&&v.d<100000&&Number.isSafeInteger(v.t)&&v.t>=0&&v.t<Date.now()+86400000)clean.review[id]={s:v.s,d:v.d,t:v.t}
+ }
  return clean
 }
 async function handler({req,send,session,limit,check}){
