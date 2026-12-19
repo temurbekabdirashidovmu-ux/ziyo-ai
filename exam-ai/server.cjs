@@ -177,7 +177,7 @@ async function registerAccount(account) {
  return row;
 }
 function permissionsFor(account,row) {
- const info=accountInfo(account);
+ const info={...accountInfo(account),profileId:sign('learn:'+account.sub)};
  if(info.unlimited)return {...info,allowed:true,plan:'premium'};
  const now=Date.now();
  const paid=Date.parse(row.premium_until)>now;
@@ -232,11 +232,6 @@ http.createServer(async (req,res)=>{
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   let session=unpack(cookies['__Host-session']||'');
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
-  if((path==='/api/fox-room'||path==='/api/fox-room/create')&&req.method==='POST'){
-    if(path.endsWith('/create'))res.once('finish',()=>console.info('Exam Fox room creation status',res.statusCode));
-    if(!origin||req.headers.origin!==origin)return send(403,{});
-    return require('./fox-room.cjs')(req,send,path.endsWith('/create'));
-  }
   if(req.method==='GET'&&path==='/.well-known/assetlinks.json'){
     return androidAssociation?send(200,androidAssociation):send(404,{});
   }
@@ -284,7 +279,8 @@ http.createServer(async (req,res)=>{
     }catch{return send(503,{error:'Hisobni o‘chirish xizmati vaqtincha mavjud emas.'});}
   }
   const orderRoute=['/api/orders','/api/admin/orders','/api/order-prices'].includes(path);
-  const accountApi=(orderRoute&&path!=='/api/order-prices')||['/api/ziyo-chat','/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks','/api/bank-package'].includes(path)||audioFiles.has(path);
+  const foxApi=['/api/fox-status','/api/fox-miss','/api/fox-room','/api/fox-room/create'].includes(path);
+  const accountApi=foxApi||(orderRoute&&path!=='/api/order-prices')||['/api/ziyo-chat','/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks','/api/bank-package'].includes(path)||audioFiles.has(path);
   let accountRow;
   if(accountApi&&session){
     if(session.generation){
@@ -292,6 +288,22 @@ http.createServer(async (req,res)=>{
       catch{return send(503,{error:'Hisob bazasi vaqtincha mavjud emas.'});}
     }
     if(!accountRow||accountRow.session_generation!==session.generation)session=null;
+  }
+  if(foxApi){
+    if(req.method==='POST'&&(!origin||req.headers.origin!==origin))return send(403,{});
+    const plan=session?permissionsFor(session,accountRow).plan:null;
+    const id=session?sign('learn:'+session.sub):'guest';
+    const name='fox-'+id.slice(0,18);
+    const stored=unpack(cookies['__Host-'+name]||'');
+    const lives=require('./hearts.cjs')({
+      id:session?id:'guest:'+(stored?.kind==='fox-lives'?stored.id.slice(6):crypto.randomUUID()),
+      plan,stored,persist:data=>res.setHeader('Set-Cookie',cookie(name,envelope(data),2592000))
+    });
+    if(path==='/api/fox-status'&&req.method==='GET')return send(200,{...lives.status(),profileId:id});
+    if(req.method!=='POST')return send(405,{});
+    if(path==='/api/fox-miss')return send(200,lives.miss());
+    if(lives.status().left===0)return send(423,lives.status());
+    return require('./fox-room.cjs')(req,send,path.endsWith('/create'),lives);
   }
   if(path==='/api/ziyo-chat'&&['GET','POST'].includes(req.method)){
     if(!session)return send(401,{error:'Avval Google hisobingizga kiring.'});
@@ -419,3 +431,4 @@ http.createServer(async (req,res)=>{
   if(!file||!['GET','HEAD'].includes(req.method))return send(404,{});
   return serveCached(req,res,assetBody(path,file),file.type,true);
 }).listen(Number(process.env.PORT||3000),'0.0.0.0');
+

@@ -1,6 +1,6 @@
 import {helperMarkup,helperReact} from './mascot.js';
 
-const storageKey='exam-ai-learning-profile';
+let storageKey='exam-ai-learning-profile';
 const interests=['Sayohat','Texnologiya','Kitoblar','Sport','Tabiat','Kundalik suhbat'];
 const subjects=[
  ['IELTS / CEFR English','Ingliz tili · IELTS / CEFR','Ingliz'],
@@ -89,7 +89,7 @@ export function openOnboarding({onDone,initial=false}){
     if(value)save(value);
     dialog.close();
     dialog.remove();
-    onDone();
+    window.speechSynthesis?.cancel();onDone();window.dispatchEvent(new Event("fox-plan-update"));
   }
   function show(){
     const step=steps[index];
@@ -101,7 +101,10 @@ export function openOnboarding({onDone,initial=false}){
     heading.id='learning-title';
     const description=element('p',step.description);
     description.hidden=!step.description;
-    stage.replaceChildren(heading,description);
+    const listen=element('button','🔊 Savolni tinglash','secondary')
+    listen.type='button'
+    listen.onclick=()=>readAloud(step.title+' '+step.message,listen)
+    stage.replaceChildren(heading,description,listen);
     field=null;
     if(step.key==='nickname'){
       field=element('input');
@@ -163,4 +166,53 @@ export function openOnboarding({onDone,initial=false}){
   show();
   dialog.showModal();
   stage.querySelector('h2').focus({preventScroll:true});
+}
+
+export function readAloud(text,button){
+ if(!window.speechSynthesis){button.textContent='Ovoz mavjud emas';return}
+ speechSynthesis.cancel()
+ const line=new SpeechSynthesisUtterance(text)
+ line.lang='uz-UZ';line.rate=.96
+ const voice=speechSynthesis.getVoices().find(v=>/^uz/i.test(v.lang))
+ if(voice)line.voice=voice
+ line.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))button.textContent='Ovoz ishlamadi · qayta urinish'}
+ speechSynthesis.speak(line)
+}
+export function makeWeek(profile){
+ const rec=learningRecommendation(profile)
+ if(!rec)return []
+ const time=minutes.includes(profile.minutes)?profile.minutes:10
+ const warm=Math.max(1,Math.floor(time/5)),work=time-2*warm
+ const topics=interests.filter(t=>profile.interests?.includes(t))
+ if(!topics.length)topics.push('Kundalik suhbat')
+ const pace=profile.level===levels[2]?'vaqt bilan murakkab':profile.level===levels[1]?'o‘rta darajadagi':'namuna yordamida sodda'
+ const target=['imtihon savolini yech','amaliy vazifani bajar','qisqa suhbat tuz','yangi misol top'][Math.max(0,goals.indexOf(profile.goal))]
+ const actions=[pace+' mashq bajar','3 ta asosiy tushunchani misol bilan yoz',target,'xato qilgan savollaringni qayta ishla','mavzuni ovoz chiqarib tushuntir',pace+' mini-test bajar','natijani tekshir va keyingi maqsadni tanla']
+ return actions.map((action,i)=>(i+1)+'-kun · '+topics[i%topics.length]+' — '+action+'.')
+}
+export function setupProfile(id){
+ storageKey='exam-ai-learning-profile:'+id;memory=null
+ const target=document.querySelector('#fox-plan')
+ if(!target)return
+ function render(){
+ const data=learningProfile(),rec=learningRecommendation(data)
+ target.replaceChildren()
+ const edit=element('button',rec?'Rejani yangilash':'🦊 Shaxsiy reja tuzish','secondary')
+ edit.onclick=()=>openOnboarding({onDone:render})
+ if(rec){
+ const details=element('details'),title=element('summary','🦊 7 kunlik reja · '+rec.label+' · '+data.minutes+' daqiqa')
+ const t=Math.max(1,Math.floor(data.minutes/5))
+ const intro=element('p',data.goal+' · '+data.level+'. Har kuni '+t+' daqiqa takrorlash, '+(data.minutes-2*t)+' daqiqa asosiy mashq, '+t+' daqiqa tahlil. Tanlagan qiziqishingdan misol keltir.')
+ details.append(title,intro)
+ const days=makeWeek(data)
+ for(const day of days)details.append(element('p',day))
+ const speak=element('button','🔊 Rejani tinglash','secondary')
+ speak.onclick=()=>readAloud(intro.textContent+' '+days.join(' '),speak)
+ details.append(speak,edit)
+ details.open=true;target.append(details)
+ }else target.append(edit)
+ }
+ window.addEventListener('fox-plan-update',render)
+ render()
+ if(!learningProfile())openOnboarding({initial:true,onDone:render})
 }

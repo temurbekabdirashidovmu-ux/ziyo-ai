@@ -1,5 +1,5 @@
 import {clearReview} from './learning-review.js';
-import {forgetLearningProfile} from './onboarding.js';
+import {setupProfile,readAloud,forgetLearningProfile} from './onboarding.js';
 import {authStatus} from './auth-client.js';
 
 const container=document.querySelector('#google-login');
@@ -21,6 +21,7 @@ function enableDeletion() {
       if(!response.ok)throw Error(data.error||'Hisobni o‘chirib bo‘lmadi.');
       try { localStorage.removeItem('cefr-local-results'); } catch {}
       forgetLearningProfile();
+      try{localStorage.removeItem('examFox.v1:'+config.profileId)}catch{}
       clearReview();
       location.replace('/privacy?accountDeleted=1#account-deletion');
     } catch(error) {
@@ -31,9 +32,16 @@ function enableDeletion() {
 }
 try {
   const config=await authStatus();
+  if(!config.allowed&&!config.plan&&document.querySelector('#fox-plan')){
+    const ad=document.createElement('aside')
+    ad.style.cssText='margin:10px auto;padding:9px 12px;border:1px solid #9786ed66;border-radius:15px;text-align:center'
+    ad.innerHTML='<small>REKLAMA</small> · <a style="color:inherit;font-weight:700" href="/learn">Exam Fox bilan 5 ta fandan bilimni sinang →</a>'
+    document.querySelector('#fox-plan').after(ad)
+  }
   if(config.name) {
     report('Hisob: '+config.name);
     enableDeletion();
+    if(config.profileId)setupProfile(config.profileId);
     const logout=document.createElement('button');
     logout.textContent='Chiqish';
     logout.onclick=async()=>{
@@ -65,3 +73,19 @@ try {
     document.head.append(script);
   }
 }catch(error){report(error.message);}
+
+
+function voiceButtons(){
+ for(const bubble of document.querySelectorAll('.ziyo-bubble.reply')){
+  if(bubble.querySelector('[data-say]'))continue
+  const b=document.createElement('button')
+  b.dataset.say='';b.type='button';b.className='secondary';b.textContent='🔊 Tinglash'
+  b.onclick=()=>readAloud(bubble.querySelector('p').textContent,b)
+  bubble.append(b)
+ }
+}
+if(document.querySelector('#app')){
+ new MutationObserver(voiceButtons).observe(document.querySelector('#app'),{childList:true,subtree:true})
+ voiceButtons()
+ if(new URLSearchParams(location.search).get('plans')==='1')document.querySelector('nav [data-page="plans"]')?.click()
+}
