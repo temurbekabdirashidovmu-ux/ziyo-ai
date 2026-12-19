@@ -232,9 +232,10 @@ http.createServer(async (req,res)=>{
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   let session=unpack(cookies['__Host-session']||'');
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
-  if(path==='/api/fox-room'&&req.method==='POST'){
+  if((path==='/api/fox-room'||path==='/api/fox-room/create')&&req.method==='POST'){
+    if(path.endsWith('/create'))res.once('finish',()=>console.info('Exam Fox room creation status',res.statusCode));
     if(!origin||req.headers.origin!==origin)return send(403,{});
-    return require('./fox-room.cjs')(req,send);
+    return require('./fox-room.cjs')(req,send,path.endsWith('/create'));
   }
   if(req.method==='GET'&&path==='/.well-known/assetlinks.json'){
     return androidAssociation?send(200,androidAssociation):send(404,{});

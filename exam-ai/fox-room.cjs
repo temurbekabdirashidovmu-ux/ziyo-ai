@@ -1,11 +1,12 @@
 const crypto=require('node:crypto'),courses=require('./fox-data.js'),rooms=new Map()
 const mix=list=>{const a=[...list];for(let i=a.length-1;i>0;i--){let j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 setInterval(()=>{for(const [code,r] of rooms)if(Date.now()>r.until)rooms.delete(code)},60000).unref()
-module.exports=async(req,send)=>{
+module.exports=async(req,send,creating=false)=>{
  try{
  let raw=''
  for await(const part of req){raw+=part;if(raw.length>512)return send(413,{})}
  let {create,join,code,token,choice,step}=JSON.parse(raw)
+ if(creating){create=Number(create);if(!Number.isInteger(create)||!courses[create])return send(422,{})}
  if(Number.isInteger(create)&&courses[create]){
  if(rooms.size>=500)return send(429,{})
  do{code=crypto.randomBytes(4).toString('hex').toUpperCase()}while(rooms.has(code))
