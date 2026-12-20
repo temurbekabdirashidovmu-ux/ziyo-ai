@@ -3142,5 +3142,5 @@ function showMock(id){
 
 const params=new URLSearchParams(location.search);
 const demoParam=params.get('demo'),planParam=params.get('plan');
-void page(planParam?'weekly':demoParam?'demo':params.get('ziyo')==='1'?'ziyo':params.get('mock')==='1'?'mock':params.get('challenge')==='1'?'challenge':params.get('benchmark')==='1'?'benchmark':'home', {packId:planParam||demoParam});
+void page(params.get('plans')==='1'?'plans':planParam?'weekly':demoParam?'demo':params.get('ziyo')==='1'?'ziyo':params.get('mock')==='1'?'mock':params.get('challenge')==='1'?'challenge':params.get('benchmark')==='1'?'benchmark':'home', {packId:planParam||demoParam});
 void catalogRequest.then(renderHomeCatalog).catch(()=>{});
