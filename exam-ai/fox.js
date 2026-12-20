@@ -27,7 +27,7 @@ const btn=(label,action,cls='wide')=>'<button class="'+cls+'" onclick="'+action+
 const bar=(v,m)=>'<progress value="'+v+'" max="'+m+'"></progress>'
 const back=()=>btn('← Ortga','go(tab)','mini')
 const select=()=>'<select aria-label="Fan" onchange="p.c=+this.value;save();go(tab)">'+courses.map((c,i)=>'<option value="'+i+'" '+(i===p.c?'selected':'')+'>'+c.icon+' · '+c.name+'</option>').join('')+'</select>'
-function view(s){main.innerHTML=s;paint();scrollTo(0,0)}
+function view(s){main.querySelector(".fxspot")?.cleanup?.();main.innerHTML=s;paint();scrollTo(0,0)}
 function go(n){
  epoch++;clearInterval(timer);window.foxSpeech?.stop();window.speechSynthesis?.cancel();quiz=null;room=null;tab=n;save()
  $('nav').innerHTML=['🏡 Yo‘l','🎧 Mashq','🏆 Bellashuv','🎯 Vazifalar','🦊 Profil'].map((s,i)=>btn('<b>'+s.split(' ')[0]+'</b>'+s.split(' ')[1],'go('+i+')',i===n?'on':'')).join('')
@@ -246,8 +246,7 @@ function paint(){
  if(!life)return
  $('#lives').textContent='❤️ '+(life.left===null?'∞':life.left+'/3')
  $('#lives').title=life.plan.toUpperCase()+' · 3 xatodan keyin 1 soat tanaffus'
- const ad=$('#sponsor')
- ad.hidden=ad.dataset.closed==='yes'||life.plan!=='free'||tab!==0||!!quiz||(!$('.hero')&&!$('#welcome'))
+ showPromo()
  if($('#countdown')){
  const secs=Math.max(0,Math.ceil((until-Date.now())/1000))
  $('#countdown').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
@@ -637,6 +636,65 @@ function trend(){
 function learningCard(){
  const count=courses.reduce((sum,_,i)=>sum+due(i).length,0)
  return '<div class="card">'+btn('↻ Takrorlash rejasi · '+count+' ta bugun','reviewCenter()','wide '+(count?'primary':'on'))+trend()+'</div>'
+}
+
+const promoStyle=document.createElement('style')
+promoStyle.textContent=`
+.fxspot{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:36% 1fr;align-items:center;margin:18px auto;width:100%;max-width:760px;min-height:206px;background:radial-gradient(ellipse at 20% 90%,#127eaa,transparent 55%),linear-gradient(125deg,#191853,#4624a6);color:white;border-radius:26px;text-align:left;box-shadow:0 6px 0 #21165a}
+.fxspot .stage{height:185px;position:relative;display:grid;place-items:center;background:radial-gradient(circle,#46ddfb45 35%,transparent 36% 41%,#8ceeff49 41% 42%,transparent 43%)}
+.fxspot .actor{width:132px;max-width:85%;filter:drop-shadow(0 10px 4px #08235c66);transform-origin:50% 92%}
+.fxspot .actor svg{display:block;width:100%;height:auto}
+.fxspot .token{position:absolute;right:6%;top:8%;font:bold 42px/1 system-ui;color:#fff199;text-shadow:0 3px #dc5b26;transform:rotate(12deg)}
+.fxspot .copy{padding:18px 12px 18px 0}
+.fxspot .badge{color:#9ff8fe;font:bold 10px/1.4 system-ui;letter-spacing:1.5px}
+.fxspot .cuts{display:grid;margin:9px 0 14px;color:white;font:900 clamp(20px,3vw,30px)/1.12 system-ui;letter-spacing:-.6px}
+.fxspot .cuts span{grid-area:1/1;align-self:center;opacity:0}
+.fxspot .cuts span:last-child{opacity:1}
+.fxspot a{display:inline-block;background:#9affdb;color:#112c48;padding:10px 16px;border-radius:13px;box-shadow:0 4px #32bbab;font:bold 14px system-ui;text-decoration:none}
+.fxspot button{padding:0;width:32px;min-height:32px;border:0;border-radius:50%;background:#ffffff22;color:white;font:20px system-ui;box-shadow:none;vertical-align:middle}
+.fxspot .closeSpot{position:absolute;right:8px;top:8px;z-index:2}
+.fxspot .again{margin-left:9px}
+.fxspot .starDot{position:absolute;color:#aafaff;font-style:normal;pointer-events:none}
+.fxspot .track{position:absolute;bottom:0;left:0;width:100%;height:4px;background:#89f6df;transform-origin:left}
+@keyframes spotHop{0%,32%,66%,100%{transform:translateY(0)}6%,39%,72%{transform:scale(1.07,.91)}13%,46%,79%{transform:translateY(-19px) rotate(-8deg)}20%,53%,86%{transform:scale(1.05,.95)}24%,57%,90%{transform:scale(1)}}
+@keyframes spotCut{0%{opacity:0;transform:translateY(12px)}12%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+@keyframes spotEnd{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes spotPop{0%{opacity:0;transform:scale(.1)}30%{opacity:1;transform:scale(1.2) rotate(15deg)}100%{opacity:1;transform:scale(1)}}
+@keyframes spotFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:no-preference){
+.fxspot.run .actor{animation:spotHop 7.5s ease-in-out}
+.fxspot.run .cuts span{animation:spotCut 2.5s both}
+.fxspot.run .cuts span:nth-child(2){animation-delay:2.5s}
+.fxspot.run .cuts span:last-child{animation:spotEnd .4s 5s both}
+.fxspot.run .token{animation:spotPop 1s .25s both}
+.fxspot.run .starDot{animation:spotPop .9s var(--delay) 3 alternate both}
+.fxspot.run .track{animation:spotFill 7.5s linear both}
+}
+@media(max-width:530px){.fxspot .copy{padding-top:35px}.fxspot .actor{width:95px}.fxspot .token{font-size:32px;top:14%}.fxspot a{font-size:12px;padding:9px}.fxspot .badge{letter-spacing:.7px}.fxspot .again{margin-left:5px}}
+`
+document.head.append(promoStyle)
+let promoClosed=false
+function showPromo(){
+ const end=main.querySelector('#saved'),target=end||main.querySelector('#welcome .pick')
+ const old=main.querySelector('.fxspot')
+ if(!target||life.plan!=='free'||promoClosed){old?.remove();return}
+ if(old)return
+ const spot=document.createElement('aside')
+ spot.className='fxspot'
+ spot.setAttribute('aria-label','Reklama · Exam AI Go va Premium')
+ spot.innerHTML=`<button type="button" class="closeSpot" aria-label="Reklamani yopish">×</button>
+ <div class="stage" aria-hidden="true"><div class="actor">${fox}</div><b class="token">∞</b>
+ ${[[11,19],[17,68],[85,71],[29,6],[76,81]].map(([x,y],i)=>'<i class="starDot" style="left:'+x+'%;top:'+y+'%;--delay:'+(.2+i*.3)+'s">✦</i>').join('')}</div>
+ <div class="copy"><div class="badge">REKLAMA · EXAM AI</div>
+ <div class="cuts"><span>Ko‘proq mashq qilasizmi?</span><span>Cheksiz jonlar.<br>Reklamasiz mashqlar.</span><span>Go yoki Premium<br>bilan davom eting</span></div>
+ <a href="/?plans=1">Tariflarni ko‘rish ↗</a><button type="button" class="again" aria-label="Reklamani qayta ko‘rish">↻</button></div><div class="track"></div>`
+ spot.querySelector('.closeSpot').onclick=()=>{promoClosed=true;spot.cleanup?.();spot.remove()}
+ spot.querySelector('.again').onclick=()=>{spot.classList.remove('run');void spot.offsetWidth;spot.classList.add('run')}
+ target.after(spot)
+ if('IntersectionObserver' in window){
+ const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting&&e.intersectionRatio>=.35)){spot.classList.add('run');io.disconnect()}},{threshold:.35})
+ io.observe(spot);spot.cleanup=()=>io.disconnect()
+ }else spot.classList.add('run')
 }
 
 refreshLife(true)
