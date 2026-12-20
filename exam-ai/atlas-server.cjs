@@ -98,6 +98,7 @@ async function handler({req,session,send,sign,database,limit}){
  for await(const chunk of req){raw+=chunk;if(raw.length>4096)return send(413,{})}
  const {slot,action,codes,time,endpoint}=JSON.parse(raw)
  if(!Number.isInteger(slot)||slot<1||slot>limit)return send(400,{})
+ if(typeof action==='string'&&action.startsWith('class-'))return await classroom({session,send,sign},JSON.parse(raw))
  if(action==='league'){
  if(!Array.isArray(codes)||codes.length>12||codes.some(x=>typeof x!=='string'||!/^[-_a-zA-Z0-9]{16}$/.test(x)))return send(400,{})
  const mine=sign('study-buddy:'+session.sub+':'+slot).slice(0,16)
@@ -129,3 +130,39 @@ async function handler({req,session,send,sign,database,limit}){
  }catch{return send(503,{})}
 }
 module.exports={handler,weekStart,validEndpoint,tick}
+
+async function classroom({session,send,sign},input){
+ const {slot,action,c,u,token,answers}=input
+ const courses=require('./fox-data.cjs')
+ const submit=action==='class-send'
+ const own=crypto.createHash('sha256').update('class:'+session.sub).digest('hex')
+ if(submit&&(typeof token!=='string'||!/^([a-f0-9]{64})\.([a-f0-9]{32})$/.test(token)||!Array.isArray(answers)||answers.length!==6))return send(400,{})
+ const owner=submit?token.split('.')[0]:own
+ const path=prefix+'class-'+owner+'.json'
+ await ready()
+ return serial('class:'+owner,async()=>{
+ const data=await read(path)||{jobs:[]}
+ const now=Date.now()
+ data.jobs=data.jobs.filter(j=>j.until>now)
+ const list=()=>data.jobs.filter(j=>j.slot===slot).map(j=>({token:own+'.'+j.id,c:j.c,u:j.u,until:j.until,n:Object.keys(j.marks).length,total:Object.values(j.marks).reduce((a,b)=>a+b,0),perfect:Object.values(j.marks).filter(s=>s===6).length}))
+ if(action==='class-list')return send(200,{jobs:list()})
+ if(action==='class-new'){
+ if(!Number.isInteger(c)||!Number.isInteger(u)||!courses[c]?.units[u])return send(400,{})
+ if(list().length>=10)return send(409,{error:'Avval bitta topshiriqni yoping.'})
+ data.jobs.unshift({id:crypto.randomBytes(16).toString('hex'),slot,c,u,until:now+7*86400000,marks:{}})
+ }else if(action==='class-close'){
+ const i=data.jobs.findIndex(j=>j.slot===slot&&own+'.'+j.id===token)
+ if(i<0)return send(404,{})
+ data.jobs.splice(i,1)
+ }else if(submit){
+ const j=data.jobs.find(j=>owner+'.'+j.id===token&&j.c===c&&j.u===u)
+ if(!j)return send(404,{error:'Topshiriq yopilgan yoki muddati tugagan.'})
+ const key=sign('class-result:'+j.id+':'+session.sub+':'+slot).slice(0,24)
+ if(!Object.hasOwn(j.marks,key)&&Object.keys(j.marks).length>=100)return send(409,{error:'Guruh to‘ldi.'})
+ const score=courses[c].units[u].rows.filter((r,i)=>r.a===answers[i]).length
+ j.marks[key]=Math.max(j.marks[key]||0,score)
+ }else return send(400,{})
+ if(!await store(path,'POST',data,true))throw Error('Class save failed')
+ return send(200,submit?{ok:true}:{jobs:list()})
+ })
+}
