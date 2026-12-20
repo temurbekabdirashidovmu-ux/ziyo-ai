@@ -144,6 +144,69 @@ function progressCard(v){
  return '<div class="axentry"><div><small>FAN SERTIFIKATI</small><b>'+n+' / 5 mavzu</b>'+bar(n,5)+'<small>Har bir mavzuning 5 savolli mashqida kamida 4 ta to‘g‘ri javob kerak. Eng yaxshi urinish hisoblanadi.</small></div></div>'+
  (n===5?action('Sertifikatni ochish','certificate()','wide primary'):action('Keyingi dars · '+safe(atlasBank(p.c,next).topic),'lesson('+next+')','wide'))
 }
+function awardPDF(recipient,subject,topics,marks,stamp){
+ const canvas=document.createElement('canvas')
+ canvas.width=1684;canvas.height=1190
+ const ctx=canvas.getContext('2d')
+ if(!ctx)throw Error()
+ const navy='#122947',green='#006756',gold='#956523'
+ function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+ function line(s,x,y,font,color=navy,align='center',limit=1400){
+ ctx.textAlign=align;ctx.font=font;ctx.fillStyle=color;ctx.fillText(s,x,y,limit)
+ }
+ rect(0,0,1684,1190,'#fffcf5')
+ rect(0,0,450,1190,navy)
+ rect(450,0,8,1190,'#c89f56')
+ for(const inset of [28,36]){
+ ctx.strokeStyle='#c89f56';ctx.lineWidth=inset===28?3:1;ctx.strokeRect(inset,inset,1684-2*inset,1190-2*inset)
+ }
+ line('EXAM AI',225,150,'bold 54px sans-serif','#ffffff')
+ line('FOX AKADEMIYASI',225,196,'bold 23px sans-serif','#f7cf87')
+ for(let k=0;k<32;k++){
+ ctx.save();ctx.translate(225,515);ctx.rotate(k*Math.PI/16)
+ rect(-2,119,4,k%2?18:35,'#eabe73');ctx.restore()
+ }
+ line(String(marks.reduce((a,b)=>a+b,0)),225,529,'bold 96px Georgia, serif','#ffffff')
+ line('25 dan',225,579,'31px sans-serif','#f7cf87')
+ line('5 / 5 mavzu',225,779,'bold 36px sans-serif','#ffffff')
+ line('Berilgan sana',225,991,'26px sans-serif','#f7cf87')
+ line(stamp,225,1046,'bold 34px sans-serif','#ffffff')
+ line('Yutuq sertifikati',1050,188,'bold 86px Georgia, serif',navy)
+ line(subject,1050,269,'bold 42px sans-serif',green)
+ line(recipient||'Exam AI o‘quvchisi',1050,406,'italic 64px Georgia, serif',navy,'center',990)
+ rect(555,438,990,2,'#c89f56')
+ line('Har bir mavzuda 5 savoldan kamida 4 tasiga to‘g‘ri javob berildi.',1050,506,'31px sans-serif',navy,'center',1010)
+ line('MAVZU',570,613,'bold 24px sans-serif',gold,'left')
+ line('ENG YAXSHI NATIJA',1530,613,'bold 24px sans-serif',gold,'right')
+ topics.forEach((name,i)=>{
+ const y=680+75*i
+ line(name,570,y,'34px sans-serif',navy,'left',750)
+ line(marks[i]+' / 5',1530,y,'bold 34px sans-serif',green,'right')
+ rect(570,y+20,960,1,'#d8d3c6')
+ })
+ line('Exam AI ichki yutug‘i. Rasmiy malaka hujjati emas.',1050,1093,'26px sans-serif')
+ const jpg=canvas.toDataURL('image/jpeg',.94)
+ if(!jpg.startsWith('data:image/jpeg;base64,'))throw Error()
+ const image=Uint8Array.from(atob(jpg.split(',')[1]),c=>c.charCodeAt(0))
+ const pieces=[],offsets=[0],enc=new TextEncoder()
+ let length=0
+ function add(data){const bytes=typeof data==='string'?enc.encode(data):data;pieces.push(bytes);length+=bytes.length}
+ function obj(n,body){offsets[n]=length;add(n+' 0 obj\n'+body+'\nendobj\n')}
+ add('%PDF-1.4\n%âãÏÓ\n')
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>')
+ obj(2,'<< /Type /Pages /Count 1 /Kids [3 0 R] >>')
+ obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Award 4 0 R >> >> /Contents 5 0 R >>')
+ offsets[4]=length
+ add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width 1684 /Height 1190 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+image.length+' >>\nstream\n')
+ add(image);add('\nendstream\nendobj\n')
+ const stream='q 842 0 0 595 0 0 cm /Award Do Q\n'
+ obj(5,'<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream')
+ const start=length
+ add('xref\n0 6\n0000000000 65535 f \n')
+ for(const n of offsets.slice(1))add(String(n).padStart(10,'0')+' 00000 n \n')
+ add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n')
+ return new Blob(pieces,{type:'application/pdf'})
+}
 function certificate(){
  const v=stat(),marks=scores(v)
  if(!marks.every(x=>x>=4))return report()
@@ -155,8 +218,19 @@ function certificate(){
  '<b style="font-size:30px;color:#146453">'+marks.reduce((a,b)=>a+b,0)+' / 25</b><div style="margin:16px auto;text-align:left;max-width:370px">'+
  marks.map((x,i)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #ded7be;padding:8px 0"><span>'+safe(atlasBank(p.c,i).topic)+'</span><strong>'+x+' / 5</strong></div>').join('')+
  '</div><div>'+stamp+' · Eng yaxshi natijalar</div><div style="font-size:12px;margin-top:12px">Exam AI ichki yutug‘i. Rasmiy malaka hujjati emas.</div></article>'+
- '<button id="axprint" class="primary wide">Chop etish / PDF saqlash</button>'+action('Natijalarga qaytish','report()','wide'))
+ '<button id="axpdf" class="primary wide">PDF yuklab olish</button><small role="status" id="axpdfnote"></small><button id="axprint" class="wide">Chop etish</button>'+action('Natijalarga qaytish','report()','wide'))
  $('#axname').oninput=e=>{$('#axrecipient').textContent=e.target.value.trim()}
+ $('#axpdf').onclick=()=>{
+ const status=$('#axpdfnote')
+ try{
+ const pdf=awardPDF($('#axname').value.trim(),course.name,marks.map((_,i)=>atlasBank(p.c,i).topic),marks,stamp)
+ const link=document.createElement('a'),url=URL.createObjectURL(pdf)
+ link.href=url;link.download='Exam_AI_'+course.name.replaceAll(' ','_')+'.pdf'
+ document.body.append(link);link.click();link.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),60000)
+ status.textContent='PDF tayyor. Fayl ochilmasa, «Chop etish» orqali saqlang.'
+ }catch{status.textContent='PDF yaratilmadi. «Chop etish» orqali saqlang.'}
+ }
  $('#axprint').onclick=()=>{
  const sheet=document.createElement('style')
  sheet.textContent='@media print{@page{margin:16mm}body,html{display:block!important;background:white!important;padding:0!important;margin:0!important}body>*:not(#axcopy){display:none!important}#axcopy{display:block!important;break-inside:avoid;font:16px/1.4 Arial}}'
