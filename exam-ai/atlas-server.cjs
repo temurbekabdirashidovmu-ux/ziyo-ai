@@ -137,13 +137,40 @@ async function classroom({session,send,sign},input){
  const submit=action==='class-send'
  const own=crypto.createHash('sha256').update('class:'+session.sub).digest('hex')
  if(submit&&(typeof token!=='string'||!/^([a-f0-9]{64})\.([a-f0-9]{32})$/.test(token)||!Array.isArray(answers)||answers.length!==6))return send(400,{})
- const owner=submit?token.split('.')[0]:own
+ const reading=action==='class-family-read'
+ if(reading&&(typeof token!=='string'||!/^([a-f0-9]{64})\.([a-f0-9]{32})$/.test(token)))return send(400,{})
+ const owner=submit||reading?token.split('.')[0]:own
  const path=prefix+'class-'+owner+'.json'
  await ready()
  return serial('class:'+owner,async()=>{
  const data=await read(path)||{jobs:[]}
  const now=Date.now()
  data.jobs=data.jobs.filter(j=>j.until>now)
+ data.family=(data.family||[]).filter(x=>x.until>now)
+ if(action.startsWith('class-family-')){
+ const save=async()=>{if(!await store(path,'POST',data,true))throw Error('Save failed')}
+ if(reading){
+ const x=data.family.find(x=>owner+'.'+x.id===token)
+ const reader=sign('weekly-reader:'+token+':'+session.sub)
+ if(!x||x.reader&&x.reader!==reader)return send(404,{error:'Havola eskirgan, yopilgan yoki boshqa hisobga bog‘langan.'})
+ if(owner===own)return send(400,{error:'Havolani ota-onangiz o‘z hisobidan ochishi kerak.'})
+ if(!x.reader){x.reader=reader;await save()}
+ return send(200,{week:x.week,day:x.day,until:x.until})
+ }
+ const current=()=>data.family.find(x=>x.slot===slot)
+ if(action==='class-family-publish'){
+ const {week}=input
+ if(!Array.isArray(week)||week.length!==7||!week.every(row=>Array.isArray(row)&&row.length===4&&row.every(v=>Number.isSafeInteger(v)&&v>=0&&v<=100000000)))return send(400,{})
+ data.family=data.family.filter(x=>x.slot!==slot)
+ data.family.push({slot,week,day:Math.floor((now+18000000)/86400000),until:now+86400000,id:crypto.randomBytes(16).toString('hex')})
+ await save()
+ }else if(action==='class-family-stop'){
+ data.family=data.family.filter(x=>x.slot!==slot)
+ await save()
+ }else if(action!=='class-family-status')return send(400,{})
+ const x=current()
+ return send(200,x?{token:own+'.'+x.id,until:x.until,opened:!!x.reader}:{})
+ }
  const list=()=>data.jobs.filter(j=>j.slot===slot).map(j=>({token:own+'.'+j.id,c:j.c,u:j.u,until:j.until,n:Object.keys(j.marks).length,total:Object.values(j.marks).reduce((a,b)=>a+b,0),perfect:Object.values(j.marks).filter(s=>s===6).length}))
  if(action==='class-list')return send(200,{jobs:list()})
  if(action==='class-new'){
