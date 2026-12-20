@@ -120,7 +120,7 @@ function mistakeReview(wrong,mode){
 function finish(){
  if(blocked())return
  clearInterval(timer)
- let {score,rows,mode,wrong,answers,passed=[]}=quiz;quiz=null
+ let {score,rows,mode,wrong,answers,classToken,passed=[]}=quiz;quiz=null
  if(mode>=0){try{localStorage.removeItem(key+'.pause.'+p.c+'.'+mode)}catch{}}
  if(mode===-7)for(let j=0;j<4;j++){
  if(passed.filter(id=>Math.floor(id/6)===j).length<3)break
@@ -136,6 +136,7 @@ function finish(){
  const summary=(p.alias?p.alias+', ':'')+rows.length+' ta savoldan '+score+' tasi to‘g‘ri. Natija '+percent+' foiz. '+xp+' ball oldingiz.'
  save()
  view(`<div class="card center">${fox}<h1>${perfect?'Mukammal!':mode>=0&&score<4?'Yana bir urinib ko‘ramiz!':'Mashq tugadi!'}</h1><h2>${score} / ${rows.length} · ${Math.round(100*score/rows.length)}%</h2><p>⚡ +${xp} XP · 💎 +${score+(perfect?5:0)} · 🔥 ${p.streak} kun</p>${mistakeReview(wrong,mode)}${btn('🔊 Natijani tinglash','repeatScore()')}<p id="saved"></p><p>${safe(nextReview())}</p><div class="tag">Bugun · ${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daqiqa ${bar(d.seconds||0,(p.minutes||10)*60)}</div>${mode>=0&&score>=4&&next()>=0?btn('Keyingi dars →','start(next())','primary wide'):''}${btn('Xaritaga qaytish',islandLesson?'leaveLesson()':'home()','wide')}${mode===-8?btn('Takrorlash rejasi','reviewCenter()'):mode!==-2||errors().length?btn('Takrorlash','start('+mode+')'):''}${next()<0?btn('Guvohnoma','certificate()'):''}</div>`)
+ if(classToken)offerSubmission(classToken,p.c,mode,answers)
  lastSummary=summary;talk(summary)
  const mascot=main.querySelector?.('.fox')
  if(mascot){
@@ -308,7 +309,7 @@ async function refreshLife(force=false){
    }
   }catch{}
  }
- started=true;go(0);loadCloud();syncProfiles()
+ started=true;go(0);loadCloud();syncProfiles();mobileShortcut()
  if(new URLSearchParams(location.search).get('academy')==='1')Atlas.hub()
  }else if(data.left===0&&(quiz||room||$('#opts')||$('#left')))blocked()
  else if(data.left!==0&&$('#countdown'))go(0)
@@ -722,15 +723,57 @@ function showPromo(){
 function foxTools(){
  return '<div class="fxTools">'+btn('📅 Shaxsiy reja','weekPlan()')+btn('📈 Ota-ona hisoboti','familyWeek()')+btn('📚 O‘qituvchi','teacherLink()')+btn('↗ Do‘stni taklif qilish','inviteFox()')+'</div>'
 }
+async function classCall(action,data){
+ const res=await fetch('/api/atlas',{method:'POST',headers:{'Content-Type':'application/json','X-Fox-Account':identity},body:JSON.stringify({action:'class-'+action,slot:activeSlot,...data}),signal:AbortSignal.timeout(20000)})
+ const out=await res.json()
+ if(!res.ok)throw Error(out.error||(res.status===401?'Hisobga qayta kiring.':'Bog‘lanib bo‘lmadi. Qayta urinib ko‘ring.'))
+ return out
+}
+async function classPanel(c,u,action='list',token){
+ const el=$('#classDesk')
+ if(!el||identity==='guest'||el.getAttribute('aria-busy')==='true')return
+ el.setAttribute('aria-busy','true')
+ el.textContent='Yuklanmoqda…'
+ try{
+ const {jobs}=await classCall(action,{c,u,token})
+ if(!el.isConnected)return
+ el.innerHTML='<h2>Onlayn topshiriqlar · '+jobs.length+'/10</h2><p>7 kun · 100 ta profilgacha. Faqat ixtiyoriy yuborilgan eng yaxshi natijalar hisoblanadi.</p>'+btn('Tanlangan mavzudan topshiriq yaratish','classPanel('+c+','+u+',&quot;new&quot;)','wide primary')+btn('Yangilash','classPanel('+c+','+u+')')
+ for(const j of jobs){
+ const section=document.createElement('article')
+ section.className='card'
+ const url=location.origin+'/#lesson-'+j.c+'-'+j.u+'~'+j.token
+ section.innerHTML='<h3>'+safe(courses[j.c].name)+' · '+safe(courses[j.c].units[j.u].title)+'</h3><small>Muddat: '+new Date(j.until).toLocaleString('uz-UZ')+'</small><p>'+j.n+' profil · O‘rtacha '+(j.n?Math.round(100*j.total/(6*j.n))+'%':'—')+' · Xatosiz '+j.perfect+'</p><label>Guruh havolasi<input readonly class="wide" style="width:100%;min-width:0"></label><button class="wide">Nusxalash</button><details><summary>Topshiriqni yopish</summary><p>Havola va hisobot o‘chadi.</p><button class="wide">Yopishni tasdiqlash</button></details>'
+ const input=section.querySelector('input'),[copy,close]=section.querySelectorAll('button')
+ input.value=url
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(url);copy.textContent='Nusxalandi'}catch{input.select();copy.textContent='Tanlangan havolani nusxalang'}}
+ close.onclick=()=>classPanel(c,u,'close',j.token)
+ el.append(section)
+ }
+ }catch(e){el.innerHTML='<p>'+safe(e.message)+'</p>'+btn('Ro‘yxatni yangilash','classPanel('+c+','+u+')')}
+ finally{el.removeAttribute('aria-busy')}
+}
+function offerSubmission(token,c,u,answers){
+ const el=document.createElement('section')
+ el.className='card'
+ el.innerHTML='<h3>Guruh topshirig‘i</h3><p>Yuborsangiz, ushbu dars javoblari serverda tekshiriladi. O‘qituvchi umumiy natijani ko‘radi. Ism va email ko‘rsatilmaydi.</p>'
+ if(identity==='guest')el.insertAdjacentHTML('beforeend','<p>Yuborish uchun hisobga kiring va topshiriq havolasini qayta oching.</p><a href="/?login=1">Kirish</a>')
+ else{
+ const b=document.createElement('button')
+ b.className='primary wide';b.textContent='Natijamni yuborish'
+ b.onclick=async()=>{b.disabled=true;try{await classCall('send',{token,c,u,answers});el.textContent='✓ Natija yuborildi.'}catch(e){b.disabled=false;b.textContent=e.message}}
+ el.append(b)
+ }
+ $('#saved').after(el)
+}
 function foxAssignment(){
- const m=/^#lesson-(\d{1,2})-(\d{1,2})$/.exec(location.hash)
+ const m=/^#lesson-(\d{1,2})-(\d{1,2})(?:~([a-f0-9]{64}\.[a-f0-9]{32}))?$/.exec(location.hash)
  if(!m)return ''
  const c=+m[1],u=+m[2],lesson=courses[c]?.units[u]
  if(!lesson)return ''
- return '<section class="card"><small>TOPSHIRIQ · '+safe(courses[c].name)+'</small><h2>'+safe(lesson.title)+'</h2>'+btn('Darsni ochish →','openAssignment('+c+','+u+')','primary wide')+btn('Yopish','dismissLesson()','mini')+'</section>'
+ return '<section class="card"><small>TOPSHIRIQ · '+safe(courses[c].name)+'</small><h2>'+safe(lesson.title)+'</h2>'+(m[3]?'<p>Guruh topshirig‘i · Natijani yuborish ixtiyoriy. Yuborish uchun avval hisobga kiring.</p>':'')+btn('Darsni ochish →','openAssignment('+c+','+u+')','primary wide')+btn('Yopish','dismissLesson()','mini')+'</section>'
 }
 function dismissLesson(){history.replaceState(null,'',location.pathname+location.search);go(0)}
-function openAssignment(c,u){if(blocked())return;p.c=c;save();start(u)}
+function openAssignment(c,u){if(blocked())return;p.c=c;save();start(u);if(quiz&&location.hash.startsWith('#lesson-'+c+'-'+u+'~')&&foxAssignment())quiz.classToken=location.hash.split('~')[1]}
 function shareLink(url){
  return '<label>Havola<input class="wide" id="fxLink" readonly value="'+safe(url)+'"></label>'+btn('Havolani nusxalash','copyFoxLink()','primary wide')+'<p role="status" id="fxCopied"></p>'
 }
@@ -744,7 +787,8 @@ function inviteFox(){
 }
 function teacherLink(c=p.c,u=0){
  const item=courses[c].units[u]
- view('<section class="center card">'+back()+'<h1>O‘qituvchi uchun topshiriq</h1><label>Fan<select class="wide" onchange="teacherLink(+this.value,0)">'+courses.map((x,i)=>'<option value="'+i+'" '+(i===c?'selected':'')+'>'+safe(x.name)+'</option>').join('')+'</select></label><label>Mavzu<select class="wide" onchange="teacherLink('+c+',+this.value)">'+courses[c].units.map((x,i)=>'<option value="'+i+'" '+(i===u?'selected':'')+'>'+safe(x.title)+'</option>').join('')+'</select></label><p>'+item.rows.length+' savol · Natija o‘quvchi profilida qoladi. Hisobotni o‘quvchidan so‘rang.</p>'+shareLink(location.origin+'/#lesson-'+c+'-'+u)+'<details><summary>Savollarni ko‘rish</summary><ol>'+item.rows.map(r=>'<li>'+safe(r.q)+'</li>').join('')+'</ol></details></section>')
+ view('<section class="center card">'+back()+'<h1>O‘qituvchi uchun topshiriq</h1><label>Fan<select class="wide" onchange="teacherLink(+this.value,0)">'+courses.map((x,i)=>'<option value="'+i+'" '+(i===c?'selected':'')+'>'+safe(x.name)+'</option>').join('')+'</select></label><label>Mavzu<select class="wide" onchange="teacherLink('+c+',+this.value)">'+courses[c].units.map((x,i)=>'<option value="'+i+'" '+(i===u?'selected':'')+'>'+safe(x.title)+'</option>').join('')+'</select></label><p>'+item.rows.length+' savol · Oddiy havola natijalarni yig‘maydi.</p>'+shareLink(location.origin+'/#lesson-'+c+'-'+u)+'<details><summary>Savollarni ko‘rish</summary><ol>'+item.rows.map(r=>'<li>'+safe(r.q)+'</li>').join('')+'</ol></details><section id="classDesk" aria-live="polite">'+(identity==='guest'?'<h2>Onlayn topshiriqlar</h2><p>Guruh natijalarini ko‘rish uchun hisobga kiring.</p><a href="/?login=1">Google orqali kirish</a>':'')+'</section></section>')
+ classPanel(c,u)
 }
 function familyWeek(){
  const days=Array.from({length:7},(_,i)=>day()-6+i),values=days.map(n=>p.days[n]||{})
