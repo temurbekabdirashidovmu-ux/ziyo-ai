@@ -31,7 +31,7 @@ function choose(){
  })
 }
 function begin(ids){
- if(!ids){const pool=new Set();while(pool.size<8)pool.add(Math.floor(Math.random()*1200));ids=[...pool]}
+ if(!ids){const pool=new Set();while(pool.size<8)pool.add(Math.floor(Math.random()*(atlasBank.size||1200)));ids=[...pool]}
  run={ids,picks:[],retry:ids.length!==8||arguments.length>0};saveRun();task()
 }
 function result(){

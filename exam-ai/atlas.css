@@ -60,3 +60,16 @@
 @media(max-width:440px){.axmenu button{padding:10px 8px}.axmenu strong{font-size:14px}.axmenu small{font-size:12px}.ax .row select{max-width:55%}}
 
 #axself:not([hidden]){display:block;max-width:220px;width:50%;margin:0 auto 14px;border-radius:18px;transform:scaleX(-1)}.ax [hidden]{display:none!important}
+
+.ax button,#rank,.ax h2{overflow-wrap:anywhere}
+.ax button:focus-visible{outline:3px solid var(--main);outline-offset:3px}
+#axnote{white-space:pre-wrap;line-height:1.6}
+@media(max-width:520px){
+ .ax button,.card .answer,.card .mini{min-height:46px;touch-action:manipulation;white-space:normal}
+ .ax .axgrid:not(.axmenu){grid-template-columns:minmax(0,1fr)}
+ .axentry{padding:12px;gap:9px;flex-wrap:wrap}
+ .axentry progress{width:100%;max-width:100%}
+ .axentry>div{flex-basis:105px}
+ #rank .row{flex-wrap:wrap;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){.ax *,.axentry *{animation:none!important;transition:none!important}}

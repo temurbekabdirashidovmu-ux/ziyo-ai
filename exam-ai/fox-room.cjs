@@ -7,7 +7,7 @@ module.exports=async(req,send,creating=false,lives)=>{
  for await(const part of req){raw+=part;if(raw.length>512)return send(413,{})}
  let {create,join,code,token,choice,step}=JSON.parse(raw)
  if(creating){create=Number(create);if(!Number.isInteger(create)||!courses[create])return send(422,{})}
- if(Number.isInteger(create)&&courses[create]){
+ if(creating){
  if(rooms.size>=500)return send(429,{})
  do{code=crypto.randomBytes(4).toString('hex').toUpperCase()}while(rooms.has(code))
  const c=courses[create],qs=mix(c.units.flatMap(u=>u.rows)).slice(0,6).map(r=>{
@@ -24,7 +24,7 @@ module.exports=async(req,send,creating=false,lives)=>{
  }
  const player=r.players.get(token)
  if(!player)return send(403,{})
- if(Number.isInteger(choice)&&choice>=0&&choice<4&&player.step===step&&step<6){
+ if(Number.isInteger(choice)&&choice>=0&&player.step===step&&step<6&&choice<r.qs[step].options.length){
  const item=r.qs[player.step++]
  if(item.options[choice]===item.a)player.score++;else lives?.miss()
  }

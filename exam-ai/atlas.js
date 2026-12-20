@@ -37,8 +37,8 @@ function entry(){return '<div class="axentry">'+face(buddy())+'<div><b>Fox akade
 function hub(){
  cancel();window.foxSpeech?.stop();clearInterval(timer);quiz=null;room=null;epoch++
  const v=stat()
- view(card('Fox akademiyasi','<div class="row">'+btn('← Fanlar','go(0)','mini')+select().replace('go(tab)','Atlas.hub()')+'</div><div class="axentry">'+face(buddy())+'<div><b>'+chars[buddy()]+' bilan mashq</b><small>'+v.count+' javob · '+v.ok+' to‘g‘ri · '+(v.level||'Darajani aniqlang')+'</small></div></div><div class="axgrid axmenu">'+[
- ['01','Daraja testi','10 savol','begin(1)'],['02','Moslashuvchan mashq','1 200 variant · 8 savol','begin(0)'],['03','Orollar xaritasi','10 asosiy dars','map()'],['04','Jonli suhbat','English · animatsion ustoz','dialog()'],['05','Talaffuz','So‘zlarni tekshiring','pronounce()'],['06','Hikoyalar','Tanlovli sarguzasht','stories()'],['07','Liga va do‘stlar','Haftalik jamoa vazifasi','social()'],['08','Yutuqlar','Medallar va ustozlar','awards()'],['09','Telefon va eslatma','Oflayn · bildirishnomalar','mobile()']].map(([n,label,sub,cmd])=>action('<div class="axidx">'+symbol(n)+'<small>'+n+'</small></div><strong>'+label+'</strong><small>'+sub+'</small>',cmd)).join('')+'</div>'))
+ view(card('Fox akademiyasi','<div class="row">'+btn('← Fanlar','go(0)','mini')+select().replace('go(tab)','Atlas.hub()')+'</div><div class="axentry">'+face(buddy())+'<div><b>'+chars[buddy()]+' bilan mashq</b><small>'+v.count+' javob · '+v.ok+' to‘g‘ri · '+(v.level||'Darajani aniqlang')+'</small></div></div>'+shortcuts(v)+'<div class="axgrid axmenu">'+[
+ ['01','Daraja testi','10 savol','begin(1)'],['02','Moslashuvchan mashq','3 000 variant · 8 savol','begin(0)'],['03','Orollar xaritasi','10 asosiy dars','map()'],['04','Jonli suhbat','English · animatsion ustoz','dialog()'],['05','Talaffuz','So‘zlarni tekshiring','pronounce()'],['06','Hikoyalar','Tanlovli sarguzasht','stories()'],['07','Liga va do‘stlar','Haftalik jamoa vazifasi','social()'],['08','Yutuqlar','Medallar va ustozlar','awards()'],['09','Telefon va eslatma','Oflayn · bildirishnomalar','mobile()']].map(([n,label,sub,cmd])=>action('<div class="axidx">'+symbol(n)+'<small>'+n+'</small></div><strong>'+label+'</strong><small>'+sub+'</small>',cmd)).join('')+'</div>'))
 }
 function island(index){
  // Project a ring mesh with different shoreline heights into an orthographic camera.
@@ -65,52 +65,180 @@ function map(){
  const n=next()
  page('Bilim orollari','<div class="axsea">'+course.units.map((u,i)=>'<div class="axstop" style="--s:'+Math.round(Math.sin(i*1.38)*17)+'%;--t:'+i*45+'ms">'+island(i)+'<button aria-label="'+safe(u.title)+'" '+(i===n||done(i)?'onclick="start('+i+')"':'disabled')+' class="'+(done(i)?'won':i===n?'active':'')+'">'+(done(i)?'✓':i===n?'▶':i+1)+'</button><b>'+safe(u.title)+'</b>'+(i%3===2?'<small>'+(done(i)?'🏆 Nishon ochildi':'🔒 Bosqich mukofoti')+'</small>':'')+'</div>').join('')+'</div>'+action('Nishonlarni ko‘rish','awards()','wide'))
 }
-function begin(test){
+function mode(test,topic){return test?'level':topic<0?'mixed':'topic'+topic}
+function lesson(t){
+ const examples=[
+ [
+ ['Gapda harakatni bildirgan so‘zni toping. He, she, it bilan oddiy hozirgi zamonda ko‘p fe’llarga -s qo‘shiladi.','She reads a book. → U kitob o‘qiydi. Read — o‘qimoq.'],
+ ['Son ketidan kelgan ot nimani sanayotganingizni bildiradi.','I buy three apples. → Men uchta olma sotib olaman.'],
+ ['Rang is fe’lidan keyin ham, otning oldida ham keladi.','The bag is blue. → A blue bag — ko‘k sumka.'],
+ ['Where savoli joyni so‘raydi. Predlog va otni birga eslab qoling.','Where is Sara? She is at school. → Sara maktabda.'],
+ ['Oy bilan in, aniq sana bilan on ishlatiladi.','In May — mayda. On 5 May — 5-mayda.']
+ ],[
+ ['Gapdagi fe’lni toping. Ayrim fe’llarning o‘zagi tuslanganda o‘zgaradi.','Lesen → Er liest ein Buch. U kitob o‘qiydi.'],
+ ['Nemis tilida otlar bosh harf bilan yoziladi. Ko‘plik shaklini birlik bilan birga o‘rganing.','Das Buch → die Bücher. Zwei Bücher — ikkita kitob.'],
+ ['Sein fe’lidan keyin rangni bildirgan sifatga qo‘shimcha qo‘shilmaydi.','Das Auto ist rot. → Mashina qizil.'],
+ ['Wo? savoliga javob beruvchi joy birikmasini toping.','Wo ist Ali? Er ist im Park. → Ali bog‘da.'],
+ ['Oy nomi bosh harf bilan yoziladi. Oy uchun im, aniq kun uchun am ishlatiladi.','Im März — martda. Am 3. März — 3-martda.']
+ ],[
+ ['Avval qavs ichini hisoblang. Keyin ko‘paytirish va bo‘lish, so‘ng qo‘shish va ayirishni bajaring.','(4 + 3) × 3 = 21. Ammo 4 + 3 × 3 = 13.'],
+ ['Tenglikning ikkala tomonida bir xil amal bajaring. Avval erkin sonni, keyin koeffitsiyentni yo‘qoting.','3x + 5 = 20 → 3x = 15 → x = 5. Tekshirish: 3 × 5 + 5 = 20.'],
+ ['Sonning p foizini topish uchun uni p ga ko‘paytirib, 100 ga bo‘ling. Chegirmada chiqqan summani eski narxdan ayiring.','80 000 so‘mning 15 foizi 12 000 so‘m. Chegirmadan keyin 68 000 so‘m qoladi.'],
+ ['Perimetr tomonlar uzunliklarining yig‘indisi. Uchburchak yuzi asos bilan unga tushirilgan balandlik ko‘paytmasining yarmi.','4 va 6 sm tomonli to‘g‘ri to‘rtburchak perimetri 20 sm. Asosi 4, balandligi 6 sm bo‘lgan uchburchak yuzi 12 sm².'],
+ ['Har bir x o‘rniga berilgan sonni qo‘ying. Darajani ko‘paytirishdan oldin hisoblang.','f(x) = x² − 3x bo‘lsa, f(5) = 25 − 15 = 10.']
+ ],[
+ ['Qaratqich kelishigi kimning? nimaning? so‘roqlariga javob beradi.','Bolaning kitobi → bola + ning.'],
+ ['Tushum kelishigi kimni? nimani? so‘roqlariga javob beradi.','Kitobni o‘qidim → kitob + ni.'],
+ ['Jo‘nalish kelishigi kimga? nimaga? qayerga? so‘roqlariga javob beradi.','Maktabga bordim → maktab + ga.'],
+ ['O‘rin-payt kelishigi joy yoki vaqtni bildirishi mumkin.','Darsda yozdim → dars + da.'],
+ ['Chiqish kelishigi kimdan? nimadan? qayerdan? so‘roqlariga javob beradi.','Uydan chiqdim → uy + dan.']
+ ],[
+ ['Qo‘shni sonlarning ayirmasini toping. Bir xil qadamni oxirgi songa qo‘shing.','17, 13, 9, 5. Qadam −4. Keyingi son 1.'],
+ ['Oldinda va orqada turganlar soniga o‘zingizni qo‘shing. Ikki tomondan tartib raqami berilsa, birni ayiring.','Boshidan 4-, oxiridan 6-o‘rin: jami 4 + 6 − 1 = 9 kishi.'],
+ ['Har bir tanlovni boshqa guruhdagi barcha variant bilan birlashtirish mumkin bo‘lsa, sonlarni ko‘paytiring.','3 xil ko‘ylak va 2 xil shim → 3 × 2 = 6 juftlik.'],
+ ['Sutkada 24 soat bor. Natija 24 ga yetsa, 24 ni ayiring. Manfiy bo‘lsa, 24 qo‘shing.','22:00 dan 5 soat keyin 27 − 24 = 3, ya’ni 03:00.'],
+ ['Har bir tur uchun miqdorni alohida hisoblang. So‘ng yig‘indini toping.','3 ta velosiped va 2 ta avtomobilda 3 × 2 + 2 × 4 = 14 ta g‘ildirak bor.']
+ ]][p.c][t]
+ page(safe(atlasBank(p.c,t).topic),'<p>'+examples[0]+'</p><div class="axentry"><div><small>MISOL</small><b>'+examples[1]+'</b></div></div>'+action(stat().runs?.[mode(false,t)]?'Mashqni davom ettirish':'5 savol bilan sinash','begin(0,'+t+')','primary wide')+action('Boshqa mavzular','report()','wide'))
+}
+function studyDay(){return Math.floor((Date.now()+18000000)/86400000)}
+function ready(v){
+ return [...new Set([...v.due,...Object.keys(v.calendar||{}).map(Number).filter(id=>v.calendar[id].day<=studyDay())])]
+}
+function schedule(v,id,good){
+ const cal=v.calendar??={},prev=cal[id],d=studyDay()
+ if(!good){delete cal[id];return}
+ if(!v.due.includes(id)&&(!prev||prev.day>d))return
+ const stage=prev?prev.stage+1:0
+ if(stage>=3)delete cal[id]
+ else cal[id]={stage,day:d+[1,3,7][stage]}
+}
+function revision(){
  if(blocked())return
- sessionRun={test,v:stat(),rows:[],hits:0,total:test?10:8}
+ const v=stat(),saved=v.runs?.review,queue=saved?.queue||ready(v).slice(0,8)
+ if(!queue.length)return report()
+ const rows=(saved?.answers||[]).map(([id,opt])=>{const q=atlasBank(p.c,id);return {...q,opt,correct:q.a===opt}})
+ sessionRun={test:0,topic:-1,slot:'review',queue,v,rows,hits:rows.filter(x=>x.correct).length,total:queue.length,owner:key,c:p.c}
  ask()
+}
+function plan(v){
+ const n=ready(v).length,run=v.runs?.review
+ const nextDay=Math.min(...Object.values(v.calendar||{}).map(x=>x.day).filter(d=>d>studyDay()))
+ const count=run?run.total-run.answers.length:Math.min(n,8)
+ return (run||n?action(count?'Xatolarni takrorlash · '+count+' savol':'Takrorlash natijasi','revision()','wide primary'):'')+(Number.isFinite(nextDay)?'<small>Keyingi takrorlash '+(nextDay-studyDay())+' kundan keyin. Oraliqlar: 1, 3 va 7 kun.</small>':'')
+}
+function shortcuts(v){
+ let html=plan(v)+action('Darslar va natijalar →','report()','wide')
+ for(const topic of [-2,-1,0,1,2,3,4]){
+ const test=topic===-2,run=v.runs?.[mode(test,topic)]
+ if(!run)continue
+ const name=test?'Daraja testi':topic<0?'Shaxsiy mashq':atlasBank(p.c,topic).topic
+ html+=action((run.answers.length===run.total?'Natija':'Davom etish')+' · '+safe(name)+' · '+run.answers.length+'/'+run.total,'begin('+Number(test)+','+topic+')','primary wide')
+ }
+ return html
+}
+function report(){
+ const v=stat(),recent=v.recent||[]
+ const topics=Array.from({length:5},(_,t)=>{
+ const answers=recent.filter(x=>x.t===t),n=answers.length,ok=answers.filter(x=>x.good).length
+ return {t,n,ok,name:safe(atlasBank(p.c,t).topic),due:v.due.filter(id=>id%5===t).length}
+ })
+ const weak=topics.filter(x=>x.n>x.ok).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.due-a.due)[0]
+ const right=recent.filter(x=>x.good).length
+ let html='<div class="axentry">'+face(buddy())+'<div><b>'+v.ok+' / '+v.count+' to‘g‘ri</b><small>Jami · '+v.due.length+' ta xato takrorlash uchun</small></div></div>'
+ if(recent.length){
+ html+='<h2>Oxirgi '+recent.length+' javob · '+Math.round(100*right/recent.length)+'%</h2>'
+ if(weak)html+='<p>Avval «'+weak.name+'» mavzusini takrorlang. '+weak.n+' ta javobdan '+(weak.n-weak.ok)+' tasida xato bor.</p>'+action(weak.name+' · darsni ko‘rish','lesson('+weak.t+')','primary wide')
+ else html+='<p>Oxirgi javoblarda xato yo‘q.</p>'
+ }else html+='<p>Mavzular bo‘yicha tahlil birinchi yangi javobdan boshlanadi.</p>'+action('Daraja testi','begin(1)','primary wide')
+ html+=plan(v)+'<h2>Mavzular</h2><small>Shu qurilmada berilgan oxirgi 100 tagacha javob hisobga olinadi.</small>'
+ for(const x of topics){
+ const run=v.runs?.[mode(false,x.t)]
+ html+='<div class="axentry"><div><b>'+x.name+'</b><small>'+(x.n?x.ok+' / '+x.n+' to‘g‘ri · '+Math.round(x.ok*100/x.n)+'%':'Hali javob yo‘q')+'</small>'+(x.n?bar(x.ok,x.n):'')+'</div>'+action('Dars','lesson('+x.t+')','mini')+action(run?(run.answers.length===5?'Natija':'Davom etish'):'5 savol','begin(0,'+x.t+')','mini')+'</div>'
+ }
+ page('Natijalar tahlili',html)
+}
+function begin(test,topic=-1){
+ if(blocked())return
+ const v=stat(),slot=mode(test,topic),saved=v.runs?.[slot]
+ const rows=(saved?.answers||[]).map(([id,opt])=>{
+ const q=atlasBank(p.c,id)
+ return {...q,opt,correct:opt===q.a}
+ })
+ sessionRun={test,topic,slot,v,rows,hits:rows.filter(x=>x.correct).length,total:test?10:topic>=0?5:8,owner:key,c:p.c}
+ ask()
+}
+function checkpoint(r,id){
+ r.v.runs??={}
+ r.v.runs[r.slot]={queue:r.queue,answers:r.rows.map(x=>[x.i,x.opt]),total:r.total,id}
+ persist(r.v)
 }
 function ask(){
  const r=sessionRun,v=r.v,j=r.rows.length
+ if(r.owner!==key||r.c!==p.c)return hub()
  if(j===r.total){
+ delete v.runs[r.slot]
  const pct=Math.round(r.hits*100/j)
  if(r.test){v.level=pct>=80?'Yuqori':pct>=50?'O‘rta':'Boshlang‘ich';v.theta=(v.theta+(pct-60)/22)/2}
  persist(v)
- page('Natija · '+pct+'%','<div class="axscene">'+face(buddy())+'<b>'+r.hits+' / '+j+'</b></div><p>'+(r.test?'Mashq darajasi: '+v.level+'. Bu rasmiy imtihon bahosi emas.':'Keyingi mashqda xato qilingan mavzular tez-tez uchraydi.')+'</p>'+r.rows.filter(x=>!x.correct).map(x=>'<details><summary>'+safe(x.q)+'</summary><p>'+safe(x.a)+' · '+safe(x.why)+'</p></details>').join('')+action('Yangi mashq','begin(0)','primary wide')+action('Yutuqlar','awards()','wide'))
+ page('Natija · '+pct+'%','<div class="axscene">'+face(buddy())+'<b>'+r.hits+' / '+j+'</b></div><p>'+(r.test?'Mashq darajasi: '+v.level+'. Bu rasmiy imtihon bahosi emas.':'Keyingi mashqda xato qilingan mavzular tez-tez uchraydi.')+'</p>'+r.rows.filter(x=>!x.correct).map(x=>'<details><summary>'+safe(x.q)+'</summary><p>'+safe(x.a)+' · '+safe(x.why)+'</p><p>Sizning javobingiz: '+safe(x.opt)+'</p></details>').join('')+plan(v)+action('Natijalar tahlili','report()','primary wide')+action(r.topic>=0?'Yana 5 savol':'Shaxsiy mashq','begin(0,'+(r.topic>=0?r.topic:-1)+')','wide')+action('Yutuqlar','awards()','wide'))
  if(pct>=80)party()
  return
  }
  const used=new Set(r.rows.map(x=>x.i))
- let id=!r.test&&j%3===0?v.due.find(x=>!used.has(x)):null
+ const matches=x=>r.topic<0||x%5===r.topic
+ let id=r.queue?.[j]??v.runs?.[r.slot]?.id??(!r.test&&j%3===0?v.due.find(x=>matches(x)&&!used.has(x)):null)
  if(id==null){
- const candidates=Array.from({length:1200},(_,x)=>x).filter(x=>!used.has(x)&&(!r.test||x%5===j%5))
- // Estimate success via a logistic item-response model, then favor weak topics.
- const weight=x=>(r.test?Math.abs(Math.floor(x/100)-(j<5?2:9))*.15:Math.abs(chance(v,x)-.7)*4-v.weak[x%5]*.18+r.rows.filter(q=>q.t===x%5).length*.32)+Number(v.seen.includes(x))*3+Math.random()*.4
- id=candidates.map(x=>[x,weight(x)]).sort((a,b)=>a[1]-b[1])[0]?.[0]??j
+ const seen=new Set(v.seen),counts=[0,0,0,0,0]
+ for(const row of r.rows)counts[row.t]++
+ let best=Infinity
+ for(let x=0;x<(atlasBank.size||1200);x++){
+ if(!matches(x)||used.has(x)||(r.test&&x%5!==j%5))continue
+ const cost=(r.test?Math.abs(band(x)-(j<5?2:9))*.15:Math.abs(chance(v,x)-.7)*4-v.weak[x%5]*.18+counts[x%5]*.32)+(seen.has(x)?3:0)+Math.random()*.4
+ if(cost<best){best=cost;id=x}
  }
+ }
+ checkpoint(r,id)
  const q=atlasBank(p.c,id)
- page(r.test?'Daraja testi':'Shaxsiy mashq',bar(j+1,r.total)+(r.test?'<small>Darajani aniqlashda jon sarflanmaydi.</small>':'')+'<p>'+(j+1)+' / '+r.total+' · '+safe(q.topic)+'</p><h2>'+safe(q.q)+'</h2><div class="axgrid" id="axoptions"></div><div id="axfeedback" role="status"></div>')
+ page(r.queue?'Takrorlash':r.test?'Daraja testi':'Shaxsiy mashq',bar(j+1,r.total)+(r.test?'<small>Darajani aniqlashda jon sarflanmaydi.</small>':'')+'<p>'+(j+1)+' / '+r.total+' · '+safe(q.topic)+'</p><h2>'+safe(q.q)+'</h2><div class="axgrid" id="axoptions"></div><div id="axfeedback" role="status"></div>')
  const box=$('#axoptions')
  for(const opt of mix(q.choices)){
  const button=document.createElement('button');button.textContent=opt;box.append(button)
  button.onclick=()=>{
- if(sending||blocked()||button.disabled)return
+ if(sending||button.disabled||r!==sessionRun||r.owner!==key||r.c!==p.c||blocked())return
  const good=opt===q.a
  for(const el of box.children){el.disabled=true;if(el.textContent===q.a)el.classList.add('axgood')}
  if(!good)button.classList.add('axbad')
  v.theta=Math.max(-2.5,Math.min(2.5,v.theta+.48*(Number(good)-chance(v,id))))
  v.weak[q.t]=Math.max(0,Math.min(5,v.weak[q.t]+(good?-1:2)))
- v.count++;v.ok+=+good;if(good){today().good++;save()};r.hits+=+good;r.rows.push({...q,correct:good})
+ v.count++;v.ok+=+good;if(good){today().good++;save()};r.hits+=+good;r.rows.push({...q,opt,correct:good})
+ v.recent=[...(v.recent||[]),{t:q.t,good}].slice(-100)
+ schedule(v,id,good)
  v.seen=[...v.seen,id].slice(-130);v.due=v.due.filter(x=>x!==id)
  if(!good)v.due=[...v.due,id].slice(-40)
- persist(v);beep(good)
- $('#axfeedback').innerHTML='<div class="axentry '+(good?'axwin':'axtry')+'">'+face(buddy())+'<div><b>'+(good?'Ajoyib!':'Javob: '+safe(q.a))+'</b><p>'+safe(q.why)+'</p></div></div>'+action(j+1===r.total?'Natija':'Davom etish →','ask()','primary wide')
+ checkpoint(r,null);beep(good)
+ $('#axfeedback').innerHTML='<div class="axentry '+(good?'axwin':'axtry')+'">'+face(buddy())+'<div><b>'+(good?'Ajoyib!':'Javob: '+safe(q.a))+'</b><p>'+safe(q.why)+'</p></div></div>'+(good?'':'<button id="axcoach" class="wide" onclick="Atlas.coach()">Ziyo AI bilan tahlil · Go / Premium</button><small>1 ta AI so‘rovi ishlatiladi. Savol va tanlagan javobingiz yuboriladi.</small><p id="axnote" role="status"></p>')+action(j+1===r.total?'Natija':'Davom etish →','ask()','primary wide')
  if(!good&&!r.test)lose()
  }
  }
 }
+function band(id){return id<1200?Math.floor(id/100):Math.floor((id-1200)/150)}
+async function coach(){
+ const r=sessionRun,row=r?.rows.at(-1),el=$('#axcoach')
+ if(!el||!row||row.correct||r.owner!==key||r.c!==p.c||el.disabled)return
+ el.disabled=true
+ const note=$('#axnote')
+ note.textContent='Ziyo tushuntirish tayyorlamoqda…'
+ try{
+ const message='O‘zbek tilida qisqa tushuntiring. Mavzu: '+row.topic+'. Savol: '+row.q+' Tanlovim: '+row.opt+'. To‘g‘ri javob: '+row.a+'. Izoh: '+row.why+'. Xatoni tushuntiring va mustaqil yechish uchun bitta o‘xshash misol bering.'
+ const response=await fetch('/api/ziyo-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:[]}),signal:AbortSignal.timeout(30000)})
+ const data=await response.json()
+ if(!response.ok||!data.reply)throw Error(data.error||'Ziyo hozir javob bera olmadi.')
+ note.textContent=data.reply
+ }catch(e){note.textContent=e.message+' Savol izohini yuqorida ko‘rishingiz mumkin.';el.disabled=false}
+}
 function chance(v,id){
- const diff=p.c===2||p.c===4?(id%5)*.42+Math.floor(id/100)*.09-1.4:(id%5)*.12-.45
+ const diff=p.c===2||p.c===4?(id%5)*.42+band(id)*.09-1.4:(id%5)*.12-.45
  return 1/(1+Math.exp(diff-v.theta))
 }
 function awards(){
@@ -319,5 +447,5 @@ async function mobile(){
  }
  try{info.textContent=(await caches.match('/atlas-offline.html'))?'✓ Oflayn mashqlar saqlandi':'Oflayn nusxa hali tayyor emas.'}catch{info.textContent='Oflayn xotira mavjud emas.'}
 }
-return {hub,entry,map,begin,ask,awards,choose,pronounce,dialog,stories,scene,social,remove,mobile,cancel,face,buddy}
+return {hub,lesson,revision,entry,map,report,coach,begin,ask,awards,choose,pronounce,dialog,stories,scene,social,remove,mobile,cancel,face,buddy}
 })()

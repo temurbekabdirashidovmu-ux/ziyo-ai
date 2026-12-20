@@ -6,7 +6,7 @@ const uiFs = require('node:fs');
 const uiPath = require('node:path');
 const uiZlib = require('node:zlib');
 for (const [route, name, type] of [...['atlas.js','atlas-bank.js','atlas.css','atlas-offline.html'].map(n=>['/'+n,n,(n.endsWith('.css')?'text/css':n.endsWith('.html')?'text/html':'text/javascript')+'; charset=utf-8']),['/voice.js','voice.js','text/javascript; charset=utf-8'],['/learn','learn.html','text/html; charset=utf-8'],['/fox.js','fox.js','text/javascript; charset=utf-8'],['/fox-data.js','fox-data.cjs','text/javascript; charset=utf-8'],['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/speaking-recorder.js','speaking-recorder.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
-  files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name))).toString('base64')};
+  files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name)),{params:{[uiZlib.constants.BROTLI_PARAM_QUALITY]:5}}).toString('base64')};
 }
 const lessons = [
   [
@@ -105,11 +105,21 @@ function lessonHTML(row) {
   const [,subject,demo,topic,q,a,q2,a2] = row;
   const article = guides.includes(row);
   const title = article ? subject+' — '+topic+' | Exam AI Temur' : subject+' testlari — '+topic+' | Exam AI Temur';
-  const markup = `<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  const tip={
+ 'matematika':'Foiz masalasida 100% qaysi son ekanini yozing. Narx ikkinchi marta o‘zgarganda asos ham o‘zgaradi.',
+ 'ingliz-tili':'Avval vaqtni bildirgan so‘zlarni toping. Tugagan vaqt aniq ko‘rsatilgan bo‘lsa, Past Simple ishlating.',
+ 'nemis-tili':'Ot bilan birga uning artiklini ham yozib boring. Keyin gapdagi vazifasiga qarab kelishikni aniqlang.',
+ 'ona-tili':'Avval kesimni toping. Undan otga savol bering: kimga, kimni yoki kimdan? So‘ng qo‘shimchani tekshiring.',
+ 'mantiq':'Shartni teskarisiga o‘girib xulosa qilishdan oldin unga zid bitta misol topishga harakat qiling.',
+ 'ielts-writing':'Har bir asosiy fikrga sabab va misol qo‘shing. Misol fikringizni qanday isbotlashini bir jumlada yozing.',
+ 'cefr-speaking':'Javobingizni yozib oling. Ikkinchi urinishda bir xil so‘zni takrorlamasdan mazmunni saqlang.',
+ 'multilevel-reading':'Matndan javobingizga dalil bo‘ladigan jumlani belgilang. Matnda aytilmagan fikr bilan inkor etilgan fikrni ajrating.'
+ }[row[0]]
+ const markup = `<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title><link rel="canonical" href="${baseURL+lessonPath(row)}">
 <meta name="description" content="${topic} bo‘yicha ikki savolni yeching, javob va izohlarni tekshiring. Exam AI Temur bilan bepul mashq qiling.">
 <style>body{background:#f4f6ff;color:#192442;font:17px/1.6 system-ui;max-width:680px;margin:4vh auto;padding:18px}a,summary{color:#4732ac;font-weight:650;cursor:pointer}h1{line-height:1.2}article{background:white;border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 4px 18px #2632640d}h2{font-size:1.1em;margin:0 0 12px}main>a{background:#4938bd;color:white;display:inline-block;padding:12px 20px;border-radius:12px;text-decoration:none}nav{margin-top:30px;line-height:2}</style>
-<body><a href="/">← Exam AI Temur</a><main><p>${subject} ${article?'· Mustaqil mashq':'testlari'}</p><h1>${topic}</h1>
+<body><a href="/">← Exam AI Temur</a><main><p>${subject} ${article?'· Mustaqil mashq':'testlari'}</p><h1>${topic}</h1><p>${tip}</p>
 ${[[q,a],[q2,a2]].map(([question,answer],i)=>'<article><h2>'+(i+1)+'. '+question+'</h2><details><summary>Javob va izoh</summary><p>'+answer+'</p></details></article>').join('')}
 <a href="/?demo=${demo}">Bepul testni boshlash →</a></main><nav>${lessonLinks}</nav></body></html>`;
   return article ? markup.replaceAll('<details>', '<details open>').replace('Bepul testni boshlash','Ingliz tili testini boshlash') : markup;
@@ -213,7 +223,11 @@ async function validate(token, nonce) {
 }
 if(process.env.EXAM_SUPABASE_KEY&&process.env.EXAM_SUPABASE_URL)require('./fox-cloud.cjs').ready().then(()=>console.info('Exam Fox cloud ready')).catch(e=>console.warn('Exam Fox cloud offline',e.message.slice(0,45)))
 http.createServer(async (req,res)=>{
-  const url=new URL(req.url,'http://localhost');
+  res.setHeader('X-Content-Type-Options','nosniff')
+  res.setHeader('Referrer-Policy','strict-origin-when-cross-origin')
+  res.setHeader('Content-Security-Policy',"object-src 'none'; base-uri 'self'; frame-ancestors 'self'")
+  let url
+  try{url=new URL(req.url,'http://localhost')}catch{res.writeHead(400);return res.end()}
   const path=url.pathname==='/'&&!['hub','ziyo','plans','mock','challenge','demo','plan','benchmark','accountDeleted','login','page'].some(k=>url.searchParams.has(k))?'/learn':url.pathname;
   if(['GET','HEAD'].includes(req.method)&&Object.hasOwn(require('./fox-voice.cjs').items,path))return require('./fox-voice.cjs')(path,res,req.method==='HEAD')
   if (['GET','HEAD'].includes(req.method) && pageCache.has(path))
@@ -233,7 +247,7 @@ http.createServer(async (req,res)=>{
     return res.end(req.method === 'HEAD' ? undefined : body);
   }
   const cookies=Object.fromEntries((req.headers.cookie||'').split(';').map(x=>x.trim().split('=')));
-  res.setHeader('X-Content-Type-Options','nosniff');
+
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   let session=unpack(cookies['__Host-session']||'');
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};

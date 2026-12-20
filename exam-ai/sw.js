@@ -1,4 +1,4 @@
-const NAME='exam-fox-offline-v4',files=['/atlas-bank.js','/atlas-offline.html','/icons/icon-192.png','/icons/icon-512.png']
+const NAME='exam-fox-offline-v5',files=['/atlas-bank.js','/atlas-offline.html','/icons/icon-192.png','/icons/icon-512.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{await (await caches.open(NAME)).addAll(files);await self.skipWaiting()})()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('exam-fox-offline-')&&name!==NAME)await caches.delete(name);await clients.claim()})()))
 self.addEventListener('fetch',e=>{
