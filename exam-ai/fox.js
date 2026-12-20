@@ -153,20 +153,20 @@ function repeatScore(){talk(lastSummary,true)}
 function quests(){
  let d=today(),ready=d.xp>=p.goal&&d.good>=10&&d.n>=2
  view(`<div class="center"><section class="card"><h2>🎯 Kunlik topshiriqlar</h2>${tasks()}${d.claim?'🎁 Mukofot olindi':ready?btn('🎁 20 olmos olish','claim()','primary wide'):'<p>Uchala vazifani bajaring va 20 olmos oling.</p>'}</section>
- <section class="card"><h2>Do‘kon · 💎 ${p.gems}</h2><p>Olmoslar faqat mashqlarda yig‘iladi.</p>${p.freeze?'❄️ Bir kunlik himoya faol':btn('❄️ Seriyani bir kun saqlash · 30 💎','buy(30)')}${p.boost?'<p>⚡ Keyingi darsda 2× XP faol</p>':btn('⚡ Keyingi darsda 2× XP · 15 💎','buy(15)')}<p id="note" role="status"></p></section></div>`)
+ <section class="card"><h2>Do‘kon · 💎 ${p.gems}</h2><p>Olmoslar faqat mashqlarda yig‘iladi.</p>${wardrobe()}${p.freeze?'❄️ Bir kunlik himoya faol':btn('❄️ Seriyani bir kun saqlash · 30 💎','buy(30)')}${p.boost?'<p>⚡ Keyingi darsda 2× XP faol</p>':btn('⚡ Keyingi darsda 2× XP · 15 💎','buy(15)')}<p id="note" role="status"></p></section></div>`)
 }
 function buy(cost){if(p.gems<cost){$('#note').textContent='Yana '+(cost-p.gems)+' ta olmos kerak.';return}p.gems-=cost;if(cost===30)p.freeze=1;else p.boost=true;go(3)}
 function claim(){let d=today();if(!d.claim&&d.xp>=p.goal&&d.good>=10&&d.n>=2){d.claim=true;p.gems+=20;party();go(3)}}
 function profile(){
  let week=Array.from({length:7},(_,i)=>day()-6+i)
- view(`<section class="card center"><h1>${safe(p.avatar)} ${label()}</h1>${btn("Profilni tanlash yoki ochish","profiles()")}${btn("Dars natijalari","reportFox()")}${['🦊','🐼','🦁','🐣'].map((v,i)=>btn(v,'avatar('+i+')','mini')).join(' ')}
+ view(`<section class="card center"><h1>${safe(currentFace())} ${label()}</h1>${btn("Profilni tanlash yoki ochish","profiles()")}${btn("Dars natijalari","reportFox()")}${foxTools()}${['🦊','🐼','🦁','🐣'].map((v,i)=>btn(v,'avatar('+i+')','mini')).join(' ')}
  <h2 style="margin-top:20px">${leagues[Math.min(9,Math.floor(p.xp/250))]} · ${p.xp} XP</h2>${bar(p.xp>=2250?250:p.xp%250,250)}<p>${p.xp>=2250?'Eng yuqori unvon':'Keyingi unvongacha '+(250-p.xp%250)+' XP'}</p>
  <h3>Oxirgi 7 kun</h3><div class="row">${week.map(i=>'<small>'+new Date(i*86400000).getUTCDate()+'<br>'+(p.days[i]?.xp?'🔥':'○')+'</small>').join('')}</div><p>${week.reduce((v,i)=>v+(p.days[i]?.xp||0),0)} XP · ${Object.keys(p.done).length} / 50 mavzu</p>
  ${courses.map((c,i)=>'<div class="row"><b>'+c.name+'</b><small>'+c.units.filter((_,j)=>p.done[i+'-'+j]).length+'/'+c.units.length+'</small></div>').join('')}
  <hr><label>Kunlik maqsad <select onchange="p.goal=+this.value;save()">${[10,30,50,100].map(v=>'<option '+(p.goal===v?'selected':'')+' value="'+v+'">'+v+' XP</option>').join('')}</select></label>
  ${btn('Ovoz effektlari: '+(p.sound?'yoqilgan':'o‘chiq'),'p.sound=!p.sound;go(4)')}<p>${identity==='guest'?'Mehmon natijalari shu brauzerda saqlanadi.':'Google hisobidagi profillar qurilmalar orasida sinxronlanadi.'} Umumiy qurilmada mashqdan so‘ng hisobdan chiqing.</p><p>${foxControl()} <small data-voice-status></small></p><p><small>Ovoz TTS v1 · birinchi tinglashda model yuklanadi (21 MB + ijro moduli). <a href="https://huggingface.co/ali10x/ovoz-tts-v1">OvozAI</a> · <a href="/voice/LICENSE">Apache 2.0</a></small></p><a href="/?hub=1">Exam AI bosh sahifasi</a></section>`)
 }
-function avatar(i){p.avatar=['🦊','🐼','🦁','🐣'][i];go(4)}
+function avatar(i){const a=looks();delete a.active;try{localStorage.setItem(skinKey(),JSON.stringify(a))}catch{}p.avatar=['🦊','🐼','🦁','🐣'][i];go(4)}
 function certificate(){if(next()>=0)return
  view('<div class="card center" style="border:6px double var(--main)">'+fox+'<h1>Exam AI Learn</h1><h2>Kursni tugatish guvohnomasi</h2><input placeholder="Ismingiz" aria-label="Ismingiz"><h2>'+course.name+'</h2><p>10 ta mavzu yakunlandi. To‘liq ball olingan mavzular: '+course.units.filter((u,i)=>done(i)===6).length+' / 10</p><p>'+new Date().toLocaleDateString()+' · Shaxsiy mashq natijasi. Rasmiy hujjat emas.</p>'+btn('Chop etish / PDF','print()','primary wide')+back()+'</div>')}
 function battle(){view(`<section class="center card">${fox}<h1>Do‘stlar bellashuvi</h1><p>2–8 ishtirokchi · 6 savol · 10 daqiqa. Xona oching va kodni do‘stlaringizga bering. Natija barcha qatnashchilarga ko‘rinadi.</p>${select()}${btn('Xona yaratish','enter(true)','primary wide')}<input id="code" maxlength="8" placeholder="Xona kodi" aria-label="Xona kodi">${btn('Kod bilan kirish','enter(false)')}<p id="status" role="status"></p><hr>${btn('Ikki kishi bir qurilmada','localGame()')}<p>Xona vaqtinchalik. Server yangilansa yoki sahifani yopsangiz, o‘yin uzilishi mumkin.</p></section>`)}
@@ -404,16 +404,16 @@ function welcome(){
  }
  const nick=safe(p.alias)
  const d=today()
- view(`<div class="welcome" id="welcome"><div>
- <div class="row" style="margin-bottom:14px">${btn(safe(p.avatar)+' '+label()+' ▾','profiles()','mini')}<small>${life.plan.toUpperCase()} · ${profileLimit} profil</small>${identity==='guest'?'<a class="mini" href="/?login=1">Kirish ↗</a>':''}${foxControl()}</div>
+ view(`${life.plan==='free'?'<div class="fxUpgrade"><a href="/?plans=1">✦ Go va Premium · Tariflar →</a></div>':''}<div class="welcome" id="welcome"><div>
+ <div class="row" style="margin-bottom:14px">${btn(safe(currentFace())+' '+label()+' ▾','profiles()','mini')}<small>${life.plan.toUpperCase()} · ${profileLimit} profil</small>${identity==='guest'?'<a class="mini" href="/?login=1">Kirish ↗</a>':''}${foxControl()}</div>
  <small data-voice-status></small><section class="intro">${fox}<div><small>EXAM FOX · 1 / 2</small><h1>Nimani o‘rganmoqchisiz?</h1><p>${p.alias?'Salom, '+nick+'! ':''}Fanni tanlang. Keyin bugungi vaqtni belgilaymiz.</p></div></section>
- ${Atlas.entry()}${resumePanel()}<div class="pick">${courses.map((x,i)=>{
+ ${foxAssignment()}${Atlas.entry()}${resumePanel()}<div class="pick">${courses.map((x,i)=>{
  let best=x.units.filter((_,j)=>p.done[i+'-'+j]).length
  return btn('<i>'+x.icon+'</i><span>'+x.name+'<small>'+best+'/10 mavzu · 60 savol + 1 200 mashq</small></span>','pickCourse('+i+')','')
  }).join('')}</div>
  ${btn('📱 Telefonga o‘rnatish va oflayn mashqlar','Atlas.mobile()','wide mini')}${learningCard()}${p.minutes&&!paused(p.c,next())?btn('▶ '+course.name+' · '+p.minutes+' daqiqa davom etish','beginDaily('+p.minutes+')','primary wide'):''}
  <div class="card"><div class="row"><h2>Bugungi maqsad</h2><b>${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daq.</b></div>${bar(d.seconds||0,(p.minutes||10)*60)}<p>${d.good} ta to‘g‘ri javob · ${d.xp} XP</p><div class="row">${btn('🗺 3D xarita','Atlas.map()','mini')}${btn('📊 Hisobot','reportFox()','mini')}${btn('🏆 Reyting','boardFox()','mini')}</div></div></div>
- <aside>${identity!=='guest'?btn(syncText||'☁ Profilni sinxronlash','syncProfiles()','wide mini sync-badge'):''}${shortcuts()}<section class="card"><h2>Kunlik vazifalar</h2>${tasks()}${btn('Mukofotlar','go(3)')}<small>${identity==='guest'?'Mehmon · Natijalar shu brauzerda':cloudState||'Hisob yuklanmoqda…'}</small></section></aside></div>`)
+ <aside>${identity!=='guest'?btn(syncText||'☁ Profilni sinxronlash','syncProfiles()','wide mini sync-badge'):''}${shortcuts()}${foxTools()}<section class="card"><h2>Kunlik vazifalar</h2>${tasks()}${btn('Mukofotlar','go(3)')}<small>${identity==='guest'?'Mehmon · Natijalar shu brauzerda':cloudState||'Hisob yuklanmoqda…'}</small></section></aside></div>`)
 }
 function pickCourse(i){
  p.c=i;save()
@@ -584,7 +584,7 @@ setInterval(()=>{if(!document.hidden&&started&&identity!=='guest')syncProfiles()
 
 function checkpoint(){
  if(quiz.mode<0)return
- const data={c:p.c,u:quiz.mode,order:quiz.rows.map(r=>r.id),marks:quiz.rows.slice(0,quiz.i+1).map(r=>quiz.passed?.includes(r.id)?1:0),time:Date.now()}
+ const data={c:p.c,u:quiz.mode,order:quiz.rows.map(r=>r.id),attempts:quiz.rows.slice(0,quiz.i+1).map(r=>quiz.wrong.find(w=>w.id===r.id)?.attemptText??null),marks:quiz.rows.slice(0,quiz.i+1).map(r=>quiz.passed?.includes(r.id)?1:0),time:Date.now()}
  try{localStorage.setItem(key+'.pause.'+p.c+'.'+quiz.mode,JSON.stringify(data))}catch{}
 }
 function paused(c,u){
@@ -599,7 +599,7 @@ function resumeFox(c,u){
  p.c=c;save()
  const rows=x.order.map(id=>course.units[u].rows[id%6])
  const passed=[],wrong=[],answers=[]
- x.marks.forEach((ok,i)=>{let r=rows[i];if(ok)passed.push(r.id);else wrong.push(r);answers[r.id%6]=ok?r.a:null})
+ x.marks.forEach((ok,i)=>{let r=rows[i];if(ok)passed.push(r.id);else{const v=x.attempts?.[i];wrong.push(typeof v==='string'||typeof v==='number'?{...r,attemptText:v}:r)}answers[r.id%6]=ok?r.a:null})
  quiz={mode:u,rows,passed,wrong,answers,i:x.marks.length,score:passed.length,lock:false}
  activity=Date.now()
  if(quiz.i===6)finish();else question()
@@ -716,5 +716,75 @@ function showPromo(){
  io.observe(spot);spot.cleanup=()=>io.disconnect()
  }else spot.classList.add('run')
 }
+
+
+// Local study tools. Assignment URLs contain only a course and a lesson number.
+function foxTools(){
+ return '<div class="fxTools">'+btn('📅 Shaxsiy reja','weekPlan()')+btn('📈 Ota-ona hisoboti','familyWeek()')+btn('📚 O‘qituvchi','teacherLink()')+btn('↗ Do‘stni taklif qilish','inviteFox()')+'</div>'
+}
+function foxAssignment(){
+ const m=/^#lesson-(\d{1,2})-(\d{1,2})$/.exec(location.hash)
+ if(!m)return ''
+ const c=+m[1],u=+m[2],lesson=courses[c]?.units[u]
+ if(!lesson)return ''
+ return '<section class="card"><small>TOPSHIRIQ · '+safe(courses[c].name)+'</small><h2>'+safe(lesson.title)+'</h2>'+btn('Darsni ochish →','openAssignment('+c+','+u+')','primary wide')+btn('Yopish','dismissLesson()','mini')+'</section>'
+}
+function dismissLesson(){history.replaceState(null,'',location.pathname+location.search);go(0)}
+function openAssignment(c,u){if(blocked())return;p.c=c;save();start(u)}
+function shareLink(url){
+ return '<label>Havola<input class="wide" id="fxLink" readonly value="'+safe(url)+'"></label>'+btn('Havolani nusxalash','copyFoxLink()','primary wide')+'<p role="status" id="fxCopied"></p>'
+}
+async function copyFoxLink(){
+ const input=$('#fxLink'),out=$('#fxCopied')
+ try{await navigator.clipboard.writeText(input.value);out.textContent='Havola nusxalandi.'}
+ catch{input.focus();input.select();out.textContent='Havolani tanlab, nusxalang.'}
+}
+function inviteFox(){
+ view('<section class="card center">'+back()+'<h1>Do‘stni taklif qilish</h1><p>Do‘stingizga Exam Fox havolasini yuboring. Birga o‘ynash uchun bellashuv xonasini oching va kodni ulashing.</p>'+shareLink(location.origin+'/')+btn('Bellashuv ochish','go(2)')+btn('Liga va do‘stlar','Atlas.social()')+'</section>')
+}
+function teacherLink(c=p.c,u=0){
+ const item=courses[c].units[u]
+ view('<section class="center card">'+back()+'<h1>O‘qituvchi uchun topshiriq</h1><label>Fan<select class="wide" onchange="teacherLink(+this.value,0)">'+courses.map((x,i)=>'<option value="'+i+'" '+(i===c?'selected':'')+'>'+safe(x.name)+'</option>').join('')+'</select></label><label>Mavzu<select class="wide" onchange="teacherLink('+c+',+this.value)">'+courses[c].units.map((x,i)=>'<option value="'+i+'" '+(i===u?'selected':'')+'>'+safe(x.title)+'</option>').join('')+'</select></label><p>'+item.rows.length+' savol · Natija o‘quvchi profilida qoladi. Hisobotni o‘quvchidan so‘rang.</p>'+shareLink(location.origin+'/#lesson-'+c+'-'+u)+'<details><summary>Savollarni ko‘rish</summary><ol>'+item.rows.map(r=>'<li>'+safe(r.q)+'</li>').join('')+'</ol></details></section>')
+}
+function familyWeek(){
+ const days=Array.from({length:7},(_,i)=>day()-6+i),values=days.map(n=>p.days[n]||{})
+ const sum=k=>values.reduce((s,v)=>s+(Number(v[k])||0),0)
+ const max=Math.max(1,...values.map(v=>v.xp||0))
+ view('<section class="center card">'+back()+'<small> OXIRGI 7 KUN · '+label()+'</small><h1>Ota-ona hisoboti</h1><p>Tanlangan profil · barcha fanlar</p><h2>'+Math.floor(sum('seconds')/60)+' daqiqa · '+sum('good')+' ta to‘g‘ri javob</h2><p>'+sum('xp')+' XP · '+sum('perfect')+' ta xatosiz mashq</p>'+days.map((n,i)=>'<div class="fxDay"><span>'+new Date(n*86400000).toISOString().slice(5,10).split('-').reverse().join('.')+'</span>'+bar(values[i].xp||0,max)+'<b>'+(values[i].xp||0)+' XP</b></div>').join('')+'<p>Takrorlash kerak: '+courses.reduce((s,_,i)=>s+due(i).length,0)+' ta savol.</p>'+btn('Profil tanlash','profiles()')+btn('Dars natijalari','reportFox()')+'</section>')
+}
+function weekPlan(){
+ const pending=due(p.c).length,n=next(),minutes=p.minutes||10
+ const topics=course.units.filter((_,i)=>!done(i)).map(x=>x.title)
+ const plan=Array.from({length:7},(_,i)=>i===6?'Aralash sinov':i===3?'Xatolarni takrorlash':i===0&&pending?pending+' ta savolni takrorlash':topics.shift()||'Aralash mashq')
+ view('<section class="center card">'+back()+'<h1>Shaxsiy reja</h1>'+select().replace('go(tab)','weekPlan()')+'<p>'+minutes+' daqiqa / kun · Natijaga qarab yangilanadi</p>'+plan.map((x,i)=>'<p><b>'+(i?i+1+'-kun':'Bugun')+'</b> · '+safe(x)+'</p>').join('')+btn('Bugungi mashq →',pending?'repeatNow('+p.c+')':'start('+n+')','primary wide')+(life.plan==='free'?'<a href="/?plans=1">Ziyo AI tavsiyasi · Go va Premium</a>':btn('Ziyo AI bilan rejani aniqlashtirish','planAdvice(this)'))+'<p id="fxAdvice" role="status" style="white-space:pre-line"></p></section>')
+}
+async function planAdvice(button){
+ const out=$('#fxAdvice');button.disabled=true;out.textContent='Ziyo reja tayyorlayapti…'
+ try{
+ const message='O‘zbek tilida 7 kunlik qisqa o‘quv rejasi tuz. Fan: '+course.name+'. Kuniga '+(p.minutes||10)+' daqiqa. Tugallangan mavzular: '+course.units.filter((_,i)=>done(i)).length+'. Takrorlash uchun '+due(p.c).length+' savol. Keyingi mavzu: '+(course.units[next()]?.title||'umumiy takrorlash')+'. Har kun uchun aniq mashq yoz.'
+ const r=await fetch('/api/ziyo-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:[]}),signal:AbortSignal.timeout(35000)})
+ const data=await r.json()
+ out.textContent=r.ok&&data.reply?data.reply:data.error||'Tavsiya olinmadi.'
+ }catch{out.textContent='Aloqani tekshirib, qayta urinib ko‘ring.'}finally{button.disabled=false}
+}
+const foxSkins=['🐯','🐬','🦉','🐲']
+function skinKey(){return key+'.looks'}
+function looks(){return readJSON(skinKey(),{})||{}}
+function currentFace(){return foxSkins[looks().active]||p.avatar}
+function wardrobe(){
+ const own=looks()
+ return '<h3>Avatarlar · shu qurilmada</h3><div class="fxTools">'+foxSkins.map((icon,i)=>btn(icon+' '+(own.active===i?'Tanlangan':own[i]?'Tanlash':(i+1)*10+' 💎'),'wearFox('+i+')')).join('')+'</div><p id="skinStatus" role="status"></p>'
+}
+function wearFox(i){
+ const own=looks(),cost=own[i]?0:(i+1)*10
+ if(!foxSkins[i]||p.gems<cost){$('#skinStatus').textContent='Yana '+(cost-p.gems)+' olmos kerak.';return}
+ own[i]=true;own.active=i
+ try{localStorage.setItem(skinKey(),JSON.stringify(own))}catch{$('#skinStatus').textContent='Saqlab bo‘lmadi.';return}
+ p.gems-=cost;go(3)
+}
+const fxStyle=document.createElement('style')
+fxStyle.textContent='.fxTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px auto}.fxTools button{min-width:0;white-space:normal;overflow-wrap:anywhere;margin:0;padding:12px 6px;font-size:clamp(13px,2vw,16px)}.fxDay{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;margin:15px 0}.fxDay progress{width:100%;min-width:0;margin:0}.fxUpgrade{display:flex;justify-content:center;margin:10px auto 18px}.fxUpgrade a{display:inline-flex;align-items:center;justify-content:center;text-align:center;border-radius:999px;padding:13px 24px;color:#fff;background:linear-gradient(110deg,#4937b3,#7430a3);font-weight:800;text-decoration:none;box-shadow:0 4px 0 #321d70}.fxUpgrade a:active{transform:translateY(2px)}@media(max-width:520px){.fxUpgrade a{font-size:15px}.card select,#fxLink{min-width:0;max-width:100%;box-sizing:border-box}.fxDay{font-size:13px}}'
+document.head.append(fxStyle)
+window.addEventListener('hashchange',()=>{if(started&&!quiz&&foxAssignment())go(0)})
 
 refreshLife(true)
