@@ -114,8 +114,8 @@ function schedule(v,id,good){
  else cal[id]={stage,day:d+[1,3,7][stage]}
 }
 function revision(){
- if(blocked())return
  const v=stat(),saved=v.runs?.review,queue=saved?.queue||ready(v).slice(0,8)
+ if(!(saved&&saved.answers.length===saved.total)&&blocked())return
  if(!queue.length)return report()
  const rows=(saved?.answers||[]).map(([id,opt])=>{const q=atlasBank(p.c,id);return {...q,opt,correct:q.a===opt}})
  sessionRun={test:0,topic:-1,slot:'review',queue,v,rows,hits:rows.filter(x=>x.correct).length,total:queue.length,owner:key,c:p.c}
@@ -128,7 +128,7 @@ function plan(v){
  return (run||n?action(count?'Xatolarni takrorlash · '+count+' savol':'Takrorlash natijasi','revision()','wide primary'):'')+(Number.isFinite(nextDay)?'<small>Keyingi takrorlash '+(nextDay-studyDay())+' kundan keyin. Oraliqlar: 1, 3 va 7 kun.</small>':'')
 }
 function shortcuts(v){
- let html=plan(v)+action('Darslar va natijalar →','report()','wide')
+ let html=plan(v)+action('Darslar va natijalar →','report()','wide')+(v.earnedAt?action('Fan sertifikati','certificate()','wide primary'):'')
  for(const topic of [-2,-1,0,1,2,3,4]){
  const test=topic===-2,run=v.runs?.[mode(test,topic)]
  if(!run)continue
@@ -136,6 +136,41 @@ function shortcuts(v){
  html+=action((run.answers.length===run.total?'Natija':'Davom etish')+' · '+safe(name)+' · '+run.answers.length+'/'+run.total,'begin('+Number(test)+','+topic+')','primary wide')
  }
  return html
+}
+function scores(v){return Array.from({length:5},(_,i)=>v.best?.[i]??null)}
+function progressCard(v){
+ const marks=scores(v),n=marks.filter(x=>x>=4).length
+ const next=marks.findIndex(x=>x<4)
+ return '<div class="axentry"><div><small>FAN SERTIFIKATI</small><b>'+n+' / 5 mavzu</b>'+bar(n,5)+'<small>Har bir mavzuning 5 savolli mashqida kamida 4 ta to‘g‘ri javob kerak. Eng yaxshi urinish hisoblanadi.</small></div></div>'+
+ (n===5?action('Sertifikatni ochish','certificate()','wide primary'):action('Keyingi dars · '+safe(atlasBank(p.c,next).topic),'lesson('+next+')','wide'))
+}
+function certificate(){
+ const v=stat(),marks=scores(v)
+ if(!marks.every(x=>x>=4))return report()
+ const stamp=new Date(v.earnedAt).toLocaleDateString('en-GB',{timeZone:'Asia/Tashkent'})
+ page('Fan sertifikati','<label>Ism yoki taxallus (ixtiyoriy)<input id="axname" maxlength="48" autocomplete="off" placeholder="Ismingiz" style="display:block;width:100%;margin:8px 0"></label><small>Ism faqat shu sahifada ishlatiladi.</small>'+
+ '<article id="axpaper" style="margin:20px auto;padding:clamp(14px,4vw,42px);background:#fffdf6;color:#16284d;border:6px double #ad843b;border-radius:14px;text-align:center;overflow-wrap:anywhere">'+
+ '<strong style="letter-spacing:.18em;color:#146453">EXAM AI · FOX</strong><h2 style="font: bold clamp(24px,5vw,42px) Georgia;color:#16284d;margin:16px 0">Yutuq sertifikati</h2>'+
+ '<div id="axrecipient" dir="auto" style="font:bold 24px Georgia"></div><p style="color:#16284d">'+safe(course.name)+' fanidan 5 ta mavzu muvaffaqiyatli yakunlandi.</p>'+
+ '<b style="font-size:30px;color:#146453">'+marks.reduce((a,b)=>a+b,0)+' / 25</b><div style="margin:16px auto;text-align:left;max-width:370px">'+
+ marks.map((x,i)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #ded7be;padding:8px 0"><span>'+safe(atlasBank(p.c,i).topic)+'</span><strong>'+x+' / 5</strong></div>').join('')+
+ '</div><div>'+stamp+' · Eng yaxshi natijalar</div><div style="font-size:12px;margin-top:12px">Exam AI ichki yutug‘i. Rasmiy malaka hujjati emas.</div></article>'+
+ '<button id="axprint" class="primary wide">Chop etish / PDF saqlash</button>'+action('Natijalarga qaytish','report()','wide'))
+ $('#axname').oninput=e=>{$('#axrecipient').textContent=e.target.value.trim()}
+ $('#axprint').onclick=()=>{
+ const sheet=document.createElement('style')
+ sheet.textContent='@media print{@page{margin:16mm}body,html{display:block!important;background:white!important;padding:0!important;margin:0!important}body>*:not(#axcopy){display:none!important}#axcopy{display:block!important;break-inside:avoid;font:16px/1.4 Arial}}'
+ const copy=$('#axpaper').cloneNode(true);copy.id='axcopy';copy.hidden=true
+ copy.querySelector('[id]').removeAttribute('id')
+ document.head.append(sheet);document.body.append(copy)
+ function cleanup(){sheet.remove();copy.remove()}
+ window.addEventListener('afterprint',cleanup,{once:true})
+ try{window.print()}catch{cleanup()}
+ }
+}
+function historyList(v){
+ if(!v.history?.length)return ''
+ return '<details><summary>Oxirgi mashqlar · '+v.history.length+'</summary>'+v.history.map(h=>'<div class="axentry"><div><b>'+safe(h.label)+'</b><small>'+new Date(h.at).toLocaleString('en-GB',{timeZone:'Asia/Tashkent',dateStyle:'short',timeStyle:'short'})+' · Toshkent</small></div><strong>'+Number(h.hits)+' / '+Number(h.total)+'</strong></div>').join('')+'</details>'
 }
 function report(){
  const v=stat(),recent=v.recent||[]
@@ -151,16 +186,16 @@ function report(){
  if(weak)html+='<p>Avval «'+weak.name+'» mavzusini takrorlang. '+weak.n+' ta javobdan '+(weak.n-weak.ok)+' tasida xato bor.</p>'+action(weak.name+' · darsni ko‘rish','lesson('+weak.t+')','primary wide')
  else html+='<p>Oxirgi javoblarda xato yo‘q.</p>'
  }else html+='<p>Mavzular bo‘yicha tahlil birinchi yangi javobdan boshlanadi.</p>'+action('Daraja testi','begin(1)','primary wide')
- html+=plan(v)+'<h2>Mavzular</h2><small>Shu qurilmada berilgan oxirgi 100 tagacha javob hisobga olinadi.</small>'
+ html+=plan(v)+progressCard(v)+historyList(v)+'<h2>Mavzular</h2><small>Shu qurilmada berilgan oxirgi 100 tagacha javob hisobga olinadi.</small>'
  for(const x of topics){
  const run=v.runs?.[mode(false,x.t)]
- html+='<div class="axentry"><div><b>'+x.name+'</b><small>'+(x.n?x.ok+' / '+x.n+' to‘g‘ri · '+Math.round(x.ok*100/x.n)+'%':'Hali javob yo‘q')+'</small>'+(x.n?bar(x.ok,x.n):'')+'</div>'+action('Dars','lesson('+x.t+')','mini')+action(run?(run.answers.length===5?'Natija':'Davom etish'):'5 savol','begin(0,'+x.t+')','mini')+'</div>'
+ html+='<div class="axentry"><div><b>'+x.name+'</b><small>'+(v.best?.[x.t]!=null?'Eng yaxshi: '+v.best[x.t]+'/5 · ':'')+(x.n?x.ok+' / '+x.n+' to‘g‘ri · '+Math.round(x.ok*100/x.n)+'%':'Hali javob yo‘q')+'</small>'+(x.n?bar(x.ok,x.n):'')+'</div>'+action('Dars','lesson('+x.t+')','mini')+action(run?(run.answers.length===5?'Natija':'Davom etish'):'5 savol','begin(0,'+x.t+')','mini')+'</div>'
  }
  page('Natijalar tahlili',html)
 }
 function begin(test,topic=-1){
- if(blocked())return
  const v=stat(),slot=mode(test,topic),saved=v.runs?.[slot]
+ if(!(saved&&saved.answers.length===saved.total)&&blocked())return
  const rows=(saved?.answers||[]).map(([id,opt])=>{
  const q=atlasBank(p.c,id)
  return {...q,opt,correct:opt===q.a}
@@ -177,11 +212,20 @@ function ask(){
  const r=sessionRun,v=r.v,j=r.rows.length
  if(r.owner!==key||r.c!==p.c)return hub()
  if(j===r.total){
+ if(r.finished)return report()
+ r.finished=true
  delete v.runs[r.slot]
+ const label=r.queue?'Takrorlash':r.test?'Daraja testi':r.topic<0?'Shaxsiy mashq':atlasBank(p.c,r.topic).topic
+ v.history=[{label,at:Date.now(),hits:r.hits,total:j},...(v.history||[])].slice(0,10)
+ if(!r.test&&!r.queue&&r.topic>=0&&j===5){
+ v.best??={}
+ v.best[r.topic]=Math.max(v.best[r.topic]||0,r.hits)
+ if(scores(v).every(x=>x>=4))v.earnedAt??=Date.now()
+ }
  const pct=Math.round(r.hits*100/j)
  if(r.test){v.level=pct>=80?'Yuqori':pct>=50?'O‘rta':'Boshlang‘ich';v.theta=(v.theta+(pct-60)/22)/2}
  persist(v)
- page('Natija · '+pct+'%','<div class="axscene">'+face(buddy())+'<b>'+r.hits+' / '+j+'</b></div><p>'+(r.test?'Mashq darajasi: '+v.level+'. Bu rasmiy imtihon bahosi emas.':'Keyingi mashqda xato qilingan mavzular tez-tez uchraydi.')+'</p>'+r.rows.filter(x=>!x.correct).map(x=>'<details><summary>'+safe(x.q)+'</summary><p>'+safe(x.a)+' · '+safe(x.why)+'</p><p>Sizning javobingiz: '+safe(x.opt)+'</p></details>').join('')+plan(v)+action('Natijalar tahlili','report()','primary wide')+action(r.topic>=0?'Yana 5 savol':'Shaxsiy mashq','begin(0,'+(r.topic>=0?r.topic:-1)+')','wide')+action('Yutuqlar','awards()','wide'))
+ page('Natija · '+pct+'%','<div class="axscene">'+face(buddy())+'<b>'+r.hits+' / '+j+'</b></div><p>'+(r.test?'Mashq darajasi: '+v.level+'. Bu rasmiy imtihon bahosi emas.':'Keyingi mashqda xato qilingan mavzular tez-tez uchraydi.')+'</p>'+r.rows.filter(x=>!x.correct).map(x=>'<details><summary>'+safe(x.q)+'</summary><p>'+safe(x.a)+' · '+safe(x.why)+'</p><p>Sizning javobingiz: '+safe(x.opt)+'</p></details>').join('')+(r.topic>=0?progressCard(v):'')+plan(v)+action('Natijalar tahlili','report()','primary wide')+action(r.topic>=0?'Yana 5 savol':'Shaxsiy mashq','begin(0,'+(r.topic>=0?r.topic:-1)+')','wide')+action('Yutuqlar','awards()','wide'))
  if(pct>=80)party()
  return
  }
@@ -200,7 +244,7 @@ function ask(){
  }
  checkpoint(r,id)
  const q=atlasBank(p.c,id)
- page(r.queue?'Takrorlash':r.test?'Daraja testi':'Shaxsiy mashq',bar(j+1,r.total)+(r.test?'<small>Darajani aniqlashda jon sarflanmaydi.</small>':'')+'<p>'+(j+1)+' / '+r.total+' · '+safe(q.topic)+'</p><h2>'+safe(q.q)+'</h2><div class="axgrid" id="axoptions"></div><div id="axfeedback" role="status"></div>')
+ page(r.queue?'Takrorlash':r.test?'Daraja testi':'Shaxsiy mashq',bar(j,r.total)+(r.test?'<small>Darajani aniqlashda jon sarflanmaydi.</small>':'')+'<p>'+(j+1)+' / '+r.total+' · '+safe(q.topic)+'</p><h2>'+safe(q.q)+'</h2><div class="axgrid" id="axoptions"></div><div id="axfeedback" role="status"></div>')
  const box=$('#axoptions')
  for(const opt of mix(q.choices)){
  const button=document.createElement('button');button.textContent=opt;box.append(button)
@@ -218,6 +262,10 @@ function ask(){
  if(!good)v.due=[...v.due,id].slice(-40)
  checkpoint(r,null);beep(good)
  $('#axfeedback').innerHTML='<div class="axentry '+(good?'axwin':'axtry')+'">'+face(buddy())+'<div><b>'+(good?'Ajoyib!':'Javob: '+safe(q.a))+'</b><p>'+safe(q.why)+'</p></div></div>'+(good?'':'<button id="axcoach" class="wide" onclick="Atlas.coach()">Ziyo AI bilan tahlil · Go / Premium</button><small>1 ta AI so‘rovi ishlatiladi. Savol va tanlagan javobingiz yuboriladi.</small><p id="axnote" role="status"></p>')+action(j+1===r.total?'Natija':'Davom etish →','ask()','primary wide')
+ const meter=main.querySelector('progress')
+ if(meter)meter.value=j+1
+ $('#axfeedback .primary')?.focus({preventScroll:true})
+ $('#axfeedback').scrollIntoView({block:'nearest'})
  if(!good&&!r.test)lose()
  }
  }
@@ -447,5 +495,6 @@ async function mobile(){
  }
  try{info.textContent=(await caches.match('/atlas-offline.html'))?'✓ Oflayn mashqlar saqlandi':'Oflayn nusxa hali tayyor emas.'}catch{info.textContent='Oflayn xotira mavjud emas.'}
 }
-return {hub,lesson,revision,entry,map,report,coach,begin,ask,awards,choose,pronounce,dialog,stories,scene,social,remove,mobile,cancel,face,buddy}
+return {hub,certificate,lesson,revision,entry,map,report,coach,begin,ask,awards,choose,pronounce,dialog,stories,scene,social,remove,mobile,cancel,face,buddy}
 })()
+
