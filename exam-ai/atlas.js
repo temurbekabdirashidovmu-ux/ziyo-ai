@@ -14,7 +14,16 @@ const buddy=()=>Math.max(0,Math.min(11,Number(get().buddy)||0))
 const action=(label,command,cls='')=>btn(label,'Atlas.'+command,cls)
 const card=(title,body)=>'<section class="card ax"><small>EXAM AI · '+course.name+'</small><h1>'+title+'</h1>'+body+'</section>'
 let sessionRun,rec,call=null,utter,installEvent
+function cameraOff(){
+ if(call?.stream){call.stream.getTracks().forEach(t=>t.stop());call.stream=null}
+ const video=document.querySelector('#axself')
+ if(video){video.srcObject=null;video.hidden=true}
+ const b=document.querySelector('#axcamera');if(b)b.textContent='Kamerani yoqish'
+}
+window.addEventListener('pagehide',cameraOff)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cameraOff()})
 function cancel(){
+ cameraOff()
  if(rec){rec.onresult=null;try{rec.abort()}catch{}rec=null}
  if(utter){window.speechSynthesis?.cancel();utter=null}
  call=null
@@ -27,12 +36,33 @@ function entry(){return '<div class="axentry">'+face(buddy())+'<div><b>Fox akade
 function hub(){
  cancel();window.foxSpeech?.stop();clearInterval(timer);quiz=null;room=null;epoch++
  const v=stat()
- view(card('Fox akademiyasi','<div class="row">'+btn('← Fanlar','go(0)','mini')+select().replace('go(tab)','Atlas.hub()')+'</div><div class="axentry">'+face(buddy())+'<div><b>'+chars[buddy()]+' bilan mashq</b><small>'+v.count+' javob · '+v.ok+' to‘g‘ri · '+(v.level||'Darajani aniqlang')+'</small></div></div><div class="axgrid">'+[
- ['01','Daraja testi','10 savol','begin(1)'],['02','Moslashuvchan mashq','1 200 variant · 8 savol','begin(0)'],['03','Orollar xaritasi','10 asosiy dars','map()'],['04','Jonli suhbat','English · animatsion ustoz','dialog()'],['05','Talaffuz','So‘zlarni tekshiring','pronounce()'],['06','Hikoyalar','Tanlovli sarguzasht','stories()'],['07','Liga va do‘stlar','Haftalik jamoa vazifasi','social()'],['08','Yutuqlar','Medallar va ustozlar','awards()'],['09','Telefon va eslatma','Oflayn · bildirishnomalar','mobile()']].map(([n,label,sub,cmd])=>action('<small>'+n+'</small><strong>'+label+'</strong><small>'+sub+'</small>',cmd)).join('')+'</div>'))
+ view(card('Fox akademiyasi','<div class="row">'+btn('← Fanlar','go(0)','mini')+select().replace('go(tab)','Atlas.hub()')+'</div><div class="axentry">'+face(buddy())+'<div><b>'+chars[buddy()]+' bilan mashq</b><small>'+v.count+' javob · '+v.ok+' to‘g‘ri · '+(v.level||'Darajani aniqlang')+'</small></div></div><div class="axgrid axmenu">'+[
+ ['01','Daraja testi','10 savol','begin(1)'],['02','Moslashuvchan mashq','1 200 variant · 8 savol','begin(0)'],['03','Orollar xaritasi','10 asosiy dars','map()'],['04','Jonli suhbat','English · animatsion ustoz','dialog()'],['05','Talaffuz','So‘zlarni tekshiring','pronounce()'],['06','Hikoyalar','Tanlovli sarguzasht','stories()'],['07','Liga va do‘stlar','Haftalik jamoa vazifasi','social()'],['08','Yutuqlar','Medallar va ustozlar','awards()'],['09','Telefon va eslatma','Oflayn · bildirishnomalar','mobile()']].map(([n,label,sub,cmd])=>action('<div class="axidx">'+symbol(n)+'<small>'+n+'</small></div><strong>'+label+'</strong><small>'+sub+'</small>',cmd)).join('')+'</div>'))
 }
+function island(index){
+ // Project a ring mesh with different shoreline heights into an orthographic camera.
+ const ring=(r,h)=>Array.from({length:16},(_,k)=>{
+ const angle=k*Math.PI/8,scale=r*(1+.05*Math.sin(k*3+index))
+ return [Math.cos(angle)*scale,h,Math.sin(angle)*scale]
+ })
+ const project=([x,y,z])=>(95+x).toFixed(1)+','+(64+z*.42-y).toFixed(1)
+ const rim=ring(76,13),cliff=ring(70,-5),bottom=ring(46,-22)
+ const poly=(pts,c)=>'<polygon fill="'+c+'" stroke="'+c+'" points="'+pts.map(project).join(' ')+'"/>'
+ let svg='<svg class="land" viewBox="0 0 190 129" aria-hidden="true"><ellipse cx="95" cy="91" rx="86" ry="32" fill="#1456a3" opacity=".24"/>'
+ for(let k=0;k<8;k++){
+ const j=k+1
+ svg+=poly([cliff[k],cliff[j],bottom[j],bottom[k]],['#925a40','#b2724b','#7c4a3e'][k%3])
+ svg+=poly([rim[k],rim[j],cliff[j],cliff[k]],['#298467','#239c68','#257e59'][k%3])
+ }
+ svg+=poly(rim,'#7dde88')
+ for(const x of [37,143,153])svg+='<path d="M'+x+' 42v10" stroke="#62392e" stroke-width="4"/><path d="M'+(x-10)+' 43l10 -30 10 30Z" fill="#13635d"/><path d="M'+(x-8)+' 32l8 -26 8 26Z" fill="#1ea37c"/>'
+ return svg+'</svg>'
+}
+const glyphs=['M5 4h14v17H5z M8 9l2 2 5-5 M9 16h6','M3 16h4v5H3z M10 10h4v11h-4z M17 3h4v18h-4z','M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3z M8 3v15 M16 6v15','M3 6h12v12H3z M15 10l6-4v12l-6-4','M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v4','M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14','M6 4h12v6a6 6 0 0 1-12 0z M6 6H2q0 7 5 6 M18 6h4q0 7-5 6 M12 16v5 M7 21h10','M7 13l-2 9 7-4 7 4-2-9 M19 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0','M6 2h12v20H6z M11 18h2 M9 6h6']
+const symbol=n=>'<svg class="axicon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="'+glyphs[Number(n)-1]+'"/></svg>'
 function map(){
  const n=next()
- page('Bilim orollari','<div class="axsea">'+course.units.map((u,i)=>'<div class="axstop" style="--s:'+Math.round(Math.sin(i*1.38)*17)+'%;--t:'+i*45+'ms"><button '+(i===n||done(i)?'onclick="start('+i+')"':'disabled')+' class="'+(done(i)?'won':i===n?'active':'')+'">'+(done(i)?'✓':i===n?'▶':i+1)+'</button><b>'+safe(u.title)+'</b>'+(i%3===2?'<small>'+(done(i)?'🏆 Nishon ochildi':'🔒 Bosqich mukofoti')+'</small>':'')+'</div>').join('')+'</div>'+action('Nishonlarni ko‘rish','awards()','wide'))
+ page('Bilim orollari','<div class="axsea">'+course.units.map((u,i)=>'<div class="axstop" style="--s:'+Math.round(Math.sin(i*1.38)*17)+'%;--t:'+i*45+'ms">'+island(i)+'<button aria-label="'+safe(u.title)+'" '+(i===n||done(i)?'onclick="start('+i+')"':'disabled')+' class="'+(done(i)?'won':i===n?'active':'')+'">'+(done(i)?'✓':i===n?'▶':i+1)+'</button><b>'+safe(u.title)+'</b>'+(i%3===2?'<small>'+(done(i)?'🏆 Nishon ochildi':'🔒 Bosqich mukofoti')+'</small>':'')+'</div>').join('')+'</div>'+action('Nishonlarni ko‘rish','awards()','wide'))
 }
 function begin(test){
  if(blocked())return
@@ -43,7 +73,7 @@ function ask(){
  const r=sessionRun,v=r.v,j=r.rows.length
  if(j===r.total){
  const pct=Math.round(r.hits*100/j)
- if(r.test)v.level=pct>=80?'Yuqori':pct>=50?'O‘rta':'Boshlang‘ich'
+ if(r.test){v.level=pct>=80?'Yuqori':pct>=50?'O‘rta':'Boshlang‘ich';v.theta=(v.theta+(pct-60)/22)/2}
  persist(v)
  page('Natija · '+pct+'%','<div class="axscene">'+face(buddy())+'<b>'+r.hits+' / '+j+'</b></div><p>'+(r.test?'Mashq darajasi: '+v.level+'. Bu rasmiy imtihon bahosi emas.':'Keyingi mashqda xato qilingan mavzular tez-tez uchraydi.')+'</p>'+r.rows.filter(x=>!x.correct).map(x=>'<details><summary>'+safe(x.q)+'</summary><p>'+safe(x.a)+' · '+safe(x.why)+'</p></details>').join('')+action('Yangi mashq','begin(0)','primary wide')+action('Yutuqlar','awards()','wide'))
  if(pct>=80)party()
@@ -52,9 +82,9 @@ function ask(){
  const used=new Set(r.rows.map(x=>x.i))
  let id=!r.test&&j%3===0?v.due.find(x=>!used.has(x)):null
  if(id==null){
- const candidates=Array.from({length:90},()=>Math.floor(Math.random()*1200)).filter(x=>!used.has(x)&&(!r.test||x%5===j%5))
+ const candidates=Array.from({length:1200},(_,x)=>x).filter(x=>!used.has(x)&&(!r.test||x%5===j%5))
  // Estimate success via a logistic item-response model, then favor weak topics.
- const weight=x=>Math.abs(chance(v,x)-.7)*4+Number(v.seen.includes(x))*3-(r.test?0:v.weak[x%5]*.18)+Math.random()*.18
+ const weight=x=>(r.test?Math.abs(Math.floor(x/100)-(j<5?2:9))*.15:Math.abs(chance(v,x)-.7)*4-v.weak[x%5]*.18+r.rows.filter(q=>q.t===x%5).length*.32)+Number(v.seen.includes(x))*3+Math.random()*.4
  id=candidates.map(x=>[x,weight(x)]).sort((a,b)=>a[1]-b[1])[0]?.[0]??j
  }
  const q=atlasBank(p.c,id)
@@ -69,7 +99,7 @@ function ask(){
  if(!good)button.classList.add('axbad')
  v.theta=Math.max(-2.5,Math.min(2.5,v.theta+.48*(Number(good)-chance(v,id))))
  v.weak[q.t]=Math.max(0,Math.min(5,v.weak[q.t]+(good?-1:2)))
- v.count++;v.ok+=+good;r.hits+=+good;r.rows.push({...q,correct:good})
+ v.count++;v.ok+=+good;if(good){today().good++;save()};r.hits+=+good;r.rows.push({...q,correct:good})
  v.seen=[...v.seen,id].slice(-130);v.due=v.due.filter(x=>x!==id)
  if(!good)v.due=[...v.due,id].slice(-40)
  persist(v);beep(good)
@@ -124,15 +154,26 @@ function pronounce(){
 }
 function dialog(){
  const prompts=['What do you like to do after school?','How often do you do that?','Who do you usually spend time with?','What would you like to try next?']
- page('English · Fox Live','<div class="axscene">'+face(buddy())+'<div><small>'+chars[buddy()]+' · English</small><h2 id="axline">'+prompts[0]+'</h2></div></div><p>Animatsion suhbat. Kamera kerak emas. Mikrofon nutqingizni brauzer orqali matnga aylantiradi. Shaxsiy ma’lumot yozmang.</p>'+(identity!=='guest'&&life.plan!=='free'?'<label><input type="checkbox" id="axai"> Ziyo AI bilan suhbat · javob matni AI xizmatiga yuboriladi, har navbat 1 so‘rov.</label>':'<p>Amaliy suhbat · Ziyo AI javoblari Go va Premium hisoblarida.</p>')+'<p><button id="axplay">▶ Tinglash</button> <button id="axmic">🎙 Gapirish</button></p><form id="axform"><input maxlength="220" id="axreply" placeholder="I enjoy playing football…" aria-label="Inglizcha javob" required><button class="primary">Yuborish</button></form><p id="axstatus" role="status"></p><div id="axchat"></div>'+action('Suhbatni tugatish','hub()','wide'))
+ page('English · Fox Live','<div class="axscene">'+face(buddy())+'<div><small>'+chars[buddy()]+' · English</small><h2 id="axline">'+prompts[0]+'</h2></div></div><p>Video oynasi ixtiyoriy. Kamera tasviri faqat qurilmada ko‘rinadi, saqlanmaydi va AIga uzatilmaydi. Mikrofon nutqingizni brauzer orqali matnga aylantiradi. Shaxsiy ma’lumot yozmang.</p>'+(identity!=='guest'&&life.plan!=='free'?'<label><input type="checkbox" id="axai"> Ziyo AI bilan suhbat · javob matni AI xizmatiga yuboriladi, har navbat 1 so‘rov.</label>':'<p>Amaliy suhbat · Ziyo AI javoblari Go va Premium hisoblarida.</p>')+'<video autoplay playsinline muted hidden id="axself"></video><p><button id="axplay">▶ Tinglash</button> <button id="axmic">🎙 Gapirish</button> <button id="axcamera">Kamerani yoqish</button></p><form id="axform"><input maxlength="220" id="axreply" placeholder="I enjoy playing football…" aria-label="Inglizcha javob" required><button class="primary">Yuborish</button></form><p id="axstatus" role="status"></p><div id="axchat"></div>'+action('Suhbatni tugatish','hub()','wide'))
  const current=call={turn:0,history:[]},line=$('#axline'),box=$('#axreply'),status=$('#axstatus'),form=$('#axform')
+ $('#axcamera').onclick=async()=>{
+ if(current.stream){cameraOff();return}
+ const b=$('#axcamera');b.disabled=true
+ try{
+ const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240}},audio:false})
+ if(call!==current||document.hidden||!b.isConnected){stream.getTracks().forEach(t=>t.stop());return}
+ current.stream=stream
+ const v=$('#axself');v.srcObject=stream;v.hidden=false;b.textContent='Kamerani o‘chirish'
+ }catch{status.textContent='Kamera mavjud emas yoki ruxsat berilmadi. Ovoz bilan davom eting.'}
+ finally{b.disabled=false}
+ }
  $('#axplay').onclick=()=>speak(line.textContent)
  $('#axmic').onclick=()=>listen(text=>{box.value=text.slice(0,220);status.textContent='Matnni tekshirib, yuboring.'})
  form.onsubmit=async e=>{
  e.preventDefault()
  const answer=box.value.trim(),before=line.textContent
- if(!answer||current.busy)return
- current.busy=true
+ if(!answer||current.busy||form.hidden)return
+ current.busy=true;box.disabled=true;$('#axmic').disabled=true;form.querySelector('button').disabled=true
  const turn=++current.turn
  let reply=prompts[turn]||'Well done! Try the next conversation tomorrow.'
  status.textContent=''
@@ -148,10 +189,10 @@ function dialog(){
  }catch{status.textContent='AI javobi mavjud emas. Tayyor suhbat davom etadi.'}
  }
  if(call!==current||!line.isConnected)return
- current.busy=false;box.value=''
+ current.busy=false;box.value='';box.disabled=false;$('#axmic').disabled=false;form.querySelector('button').disabled=false
  $('#axchat').insertAdjacentHTML('afterbegin','<p>'+safe(before)+'<br><b>'+safe(answer)+'</b></p>')
  line.textContent=reply;if(p.narrate!==false)speak(reply)
- if(turn>=4&&!$('#axai')?.checked){form.hidden=true;$('#axmic').hidden=true}
+ if(turn>=4&&!$('#axai')?.checked){form.hidden=true;$('#axmic').hidden=true;cameraOff()}
  }
  if(p.narrate!==false)speak(prompts[0])
 }

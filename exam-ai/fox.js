@@ -145,7 +145,7 @@ function profile(){
  view(`<section class="card center"><h1>${safe(p.avatar)} ${label()}</h1>${btn("Profilni tanlash yoki ochish","profiles()")}${btn("Dars natijalari","reportFox()")}${['🦊','🐼','🦁','🐣'].map((v,i)=>btn(v,'avatar('+i+')','mini')).join(' ')}
  <h2 style="margin-top:20px">${leagues[Math.min(9,Math.floor(p.xp/250))]} · ${p.xp} XP</h2>${bar(p.xp>=2250?250:p.xp%250,250)}<p>${p.xp>=2250?'Eng yuqori unvon':'Keyingi unvongacha '+(250-p.xp%250)+' XP'}</p>
  <h3>Oxirgi 7 kun</h3><div class="row">${week.map(i=>'<small>'+new Date(i*86400000).getUTCDate()+'<br>'+(p.days[i]?.xp?'🔥':'○')+'</small>').join('')}</div><p>${week.reduce((v,i)=>v+(p.days[i]?.xp||0),0)} XP · ${Object.keys(p.done).length} / 50 mavzu</p>
- ${courses.map((c,i)=>'<div class="row"><b>'+c.name+'</b><small>'+c.units.filter((_,j)=>p.done[i+'-'+j]).length+'/4</small></div>').join('')}
+ ${courses.map((c,i)=>'<div class="row"><b>'+c.name+'</b><small>'+c.units.filter((_,j)=>p.done[i+'-'+j]).length+'/'+c.units.length+'</small></div>').join('')}
  <hr><label>Kunlik maqsad <select onchange="p.goal=+this.value;save()">${[10,30,50,100].map(v=>'<option '+(p.goal===v?'selected':'')+' value="'+v+'">'+v+' XP</option>').join('')}</select></label>
  ${btn('Ovoz effektlari: '+(p.sound?'yoqilgan':'o‘chiq'),'p.sound=!p.sound;go(4)')}<p>${identity==='guest'?'Mehmon natijalari shu brauzerda saqlanadi.':'Google hisobidagi profillar qurilmalar orasida sinxronlanadi.'} Umumiy qurilmada mashqdan so‘ng hisobdan chiqing.</p><p>${foxControl()} <small data-voice-status></small></p><p><small>Ovoz TTS v1 · birinchi tinglashda model yuklanadi (21 MB + ijro moduli). <a href="https://huggingface.co/ali10x/ovoz-tts-v1">OvozAI</a> · <a href="/voice/LICENSE">Apache 2.0</a></small></p><a href="/?hub=1">Exam AI bosh sahifasi</a></section>`)
 }
@@ -292,6 +292,7 @@ async function refreshLife(force=false){
   }catch{}
  }
  started=true;go(0);loadCloud();syncProfiles()
+ if(new URLSearchParams(location.search).get('academy')==='1')Atlas.hub()
  }else if(data.left===0&&(quiz||room||$('#opts')||$('#left')))blocked()
  else if(data.left!==0&&$('#countdown'))go(0)
  }catch{
