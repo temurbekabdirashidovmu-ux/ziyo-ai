@@ -127,9 +127,23 @@ ${[[q,a],[q2,a2]].map(([question,answer],i)=>'<article><h2>'+(i+1)+'. '+question
 const pageCache = new Map(pages.map(row=>[lessonPath(row),Buffer.from(lessonHTML(row))]));
 const assets = new Map();
 function serveCached(req,res,body,type,compressed=false) {
-  const headers = {'Content-Type':type,'Cache-Control':'no-cache','ETag':body.tag};
-  if(compressed) headers['Content-Encoding']='br';
+  const headers = {'Content-Type':type,'Cache-Control':'no-cache'};
+  if(compressed){
+    headers.Vary='Accept-Encoding';
+    const encodings=new Map((req.headers['accept-encoding']||'').toLowerCase().split(',').map(entry=>{
+      const [name,q='1']=entry.trim().split(/\s*;\s*q\s*=\s*/);
+      return [name,Number(q)];
+    }));
+    if((encodings.get('br')??encodings.get('*')??0)>0)headers['Content-Encoding']='br';
+    else if((encodings.get('identity')??(encodings.get('*')===0?0:1))>0){
+      try{body.plain??=tagged(uiZlib.brotliDecompressSync(body.bytes))}
+      catch{res.writeHead(500,{"Cache-Control":"no-store"});return res.end()}
+      body=body.plain;
+    }else{res.writeHead(406,{'Vary':'Accept-Encoding'});return res.end()}
+  }
+  headers.ETag=body.tag;
   const unchanged = req.headers['if-none-match']===body.tag;
+  if(!unchanged)headers['Content-Length']=body.bytes.length;
   res.writeHead(unchanged?304:200,headers);
   res.end(unchanged||req.method==='HEAD'?undefined:body.bytes);
 }
@@ -224,6 +238,8 @@ async function validate(token, nonce) {
 if(process.env.EXAM_SUPABASE_KEY&&process.env.EXAM_SUPABASE_URL)require('./fox-cloud.cjs').ready().then(()=>console.info('Exam Fox cloud ready')).catch(e=>console.warn('Exam Fox cloud offline',e.message.slice(0,45)))
 http.createServer(async (req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff')
+  res.setHeader('Permissions-Policy','camera=(self), microphone=(self), geolocation=()')
+  res.setHeader('X-Frame-Options','SAMEORIGIN')
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin')
   res.setHeader('Content-Security-Policy',"object-src 'none'; base-uri 'self'; frame-ancestors 'self'")
   let url
