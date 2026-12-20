@@ -13,7 +13,7 @@ function persist(v){let o=get();o[p.c]=v;put(o)}
 const buddy=()=>Math.max(0,Math.min(11,Number(get().buddy)||0))
 const action=(label,command,cls='')=>btn(label,'Atlas.'+command,cls)
 const card=(title,body)=>'<section class="card ax"><small>EXAM AI · '+course.name+'</small><h1>'+title+'</h1>'+body+'</section>'
-let sessionRun,rec,call=null,utter,installEvent
+let sessionRun,rec,call=null,utter
 function cameraOff(){
  if(call?.stream){call.stream.getTracks().forEach(t=>t.stop());call.stream=null}
  const video=document.querySelector('#axself')
@@ -33,7 +33,11 @@ function page(title,content){
  cancel();window.foxSpeech?.stop();clearInterval(timer);quiz=null;room=null;epoch++
  view(card(title,'<div class="axback">'+action('← Markaz','hub()','mini')+btn('Fanlar','go(0)','mini')+'</div>'+content))
 }
-function entry(){return '<div class="axentry">'+face(buddy())+'<div><b>Fox akademiyasi</b><small>Daraja testi · Liga · Jonli suhbat</small></div>'+action('Ochish →','hub()','primary')+'</div>'}
+function entry(){
+ const canInstall=window.ExamInstall&&!navigator.standalone&&!window.Capacitor?.isNativePlatform?.()&&!matchMedia('(display-mode: standalone)').matches
+ if(canInstall)queueMicrotask(window.ExamInstall.sync)
+ const install=canInstall?'<button id="axinstall" type="button" class="wide" onclick="ExamInstall.start()">Ilovani o‘rnatish</button>':''
+ return install+'<div class="axentry">'+face(buddy())+'<div><b>Fox akademiyasi</b><small>Daraja testi · Liga · Jonli suhbat</small></div>'+action('Ochish →','hub()','primary')+'</div>'}
 function hub(){
  cancel();window.foxSpeech?.stop();clearInterval(timer);quiz=null;room=null;epoch++
  const v=stat()
@@ -539,12 +543,15 @@ async function social(){
  }
 }
 function remove(i){put({...get(),codes:get().codes.filter((_,j)=>i!==j)});social()}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e})
 async function mobile(){
- page('Telefon va eslatma','<h2>Exam AI ilovasi</h2><p>iPhone: Safari → Ulashish → Bosh ekranga qo‘shish. Android: Chrome menyusi → Ilovani o‘rnatish.</p><button id="axinstall">O‘rnatish</button><p id="axready"></p><a class="btn wide" href="/atlas-offline.html">Oflayn mashqlarga o‘tish</a><h2>Kunlik eslatma</h2><p>Toshkent vaqti. Bir hisobga bitta qurilma. iPhone’da bosh ekrandagi ilovadan foydalaning.</p>'+(identity==='guest'?'<a href="/?login=1">Bildirishnomalar uchun hisobga kiring</a>':'<input type="time" id="axtime" aria-label="Vaqt" value="18:00"><button id="axpush">Yoqish</button> <button id="axoff">O‘chirish</button>')+'<p id="axstatus" role="status"></p>')
+ page('Telefon va eslatma','<h2>Exam AI ilovasi</h2><p>Exam AI’ni bosh ekrandan oching va oflayn mashq qiling.</p><button id="axinstall">O‘rnatish</button><p id="axready"></p><a class="btn wide" href="/atlas-offline.html">Oflayn mashqlarga o‘tish</a><h2>Kunlik eslatma</h2><p>Toshkent vaqti. Bir hisobga bitta qurilma. iPhone’da bosh ekrandagi ilovadan foydalaning.</p>'+(identity==='guest'?'<a href="/?login=1">Bildirishnomalar uchun hisobga kiring</a>':'<input type="time" id="axtime" aria-label="Vaqt" value="18:00"><button id="axpush">Yoqish</button> <button id="axoff">O‘chirish</button>')+'<p id="axstatus" role="status"></p>')
  const out=$('#axstatus'),info=$('#axready')
- $('#axinstall').onclick=async()=>{if(installEvent){await installEvent.prompt();installEvent=null}else info.textContent='Brauzer menyusidan bosh ekranga qo‘shing.'}
+ if(window.ExamInstall){
+ $('#axinstall').onclick=window.ExamInstall.start
+ window.ExamInstall.sync()
+ }else{
+ $('#axinstall').onclick=()=>{info.textContent='Safari: Ulashish → Bosh ekranga qo‘shish. Chrome yoki Edge: menyu → Ilovani o‘rnatish.'}
+ }
  if($('#axpush')){
  const on=$('#axpush'),off=$('#axoff'),clock=$('#axtime')
  const busy=v=>{on.disabled=off.disabled=clock.disabled=v}
