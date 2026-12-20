@@ -1,0 +1,108 @@
+'use strict'
+const {ready,store,bucket,serial}=require('./fox-cloud.cjs')
+const crypto=require('node:crypto')
+const prefix='object/'+bucket+'/'
+const read=path=>store(path.replace('object/','object/authenticated/')+'?v='+Date.now())
+const pushPath='reminders/'
+let pair, cache
+async function keys(){
+ await ready()
+ if(!pair)pair=serial('reminder-key',async()=>{
+ const path=prefix+'reminder-key.json'
+ let data=await read(path)
+ if(!data){
+ const {privateKey}=crypto.generateKeyPairSync('ec',{namedCurve:'prime256v1'})
+ const jwk=privateKey.export({format:'jwk'})
+ try{await store(path,'POST',jwk);data=jwk}catch{data=await read(path)}
+ }
+ const pub=Buffer.concat([Buffer.from([4]),Buffer.from(data.x,'base64url'),Buffer.from(data.y,'base64url')]).toString('base64url')
+ return {pub,privateKey:crypto.createPrivateKey({key:data,format:'jwk'})}
+ }).catch(e=>{pair=null;throw e})
+ return pair
+}
+function validEndpoint(s){
+ if(typeof s!=='string'||s.length>2048)return false
+ try{
+ const u=new URL(s)
+ return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&!u.hash&&(
+ u.hostname==='fcm.googleapis.com'&&/^\/((wp|fcm)\/)?send\//.test(u.pathname)||
+ u.hostname==='web.push.apple.com'&&u.pathname.length>8||
+ u.hostname==='updates.push.services.mozilla.com'&&u.pathname.startsWith('/wpush/')||
+ /^[a-z0-9-]+\.notify\.windows\.com$/.test(u.hostname)&&u.pathname.startsWith('/w/'))
+ }catch{return false}
+}
+function token(endpoint,k){
+ const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url')
+ const msg=enc({typ:'JWT',alg:'ES256'})+'.'+enc({aud:new URL(endpoint).origin,exp:Math.floor(Date.now()/1000)+3600,sub:'https://exam-ai-temur.onrender.com/'})
+ return msg+'.'+crypto.sign('sha256',Buffer.from(msg),{key:k.privateKey,dsaEncoding:'ieee-p1363'}).toString('base64url')
+}
+async function tick(){
+ if(!process.env.EXAM_SUPABASE_URL)return
+ await ready()
+ const now=new Date(Date.now()+18000000).toISOString(),time=now.slice(11,16),date=now.slice(0,10)
+ for(let offset=0;offset<5000;offset+=100){
+ const list=await store('object/list/'+bucket,'POST',{prefix:pushPath+time.replace(':','')+'/',limit:100,offset})
+ for(const row of list){
+ if(!/^[a-f0-9]{64}\.json$/.test(row.name))continue
+ const path=prefix+pushPath+time.replace(':','')+'/'+row.name
+ await serial(row.name,async()=>{
+ const r=await read(path)
+ if(!r||!validEndpoint(r.endpoint)||r.last===date)return
+ const k=await keys()
+ const res=await fetch(r.endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(7000),headers:{TTL:'900',Authorization:'vapid t='+token(r.endpoint,k)+', k='+k.pub}})
+ if(res.ok)await store(path,'POST',{...r,last:date},true)
+ if([404,410].includes(res.status))await store('object/'+bucket,'DELETE',{prefixes:[path.slice(prefix.length)]})
+ }).catch(()=>{})
+ }
+ if(list.length<100)break
+ }
+}
+if(process.env.EXAM_SUPABASE_URL)setInterval(()=>tick().catch(()=>{}),60000).unref()
+const weekStart=now=>Math.floor((now+18000000-4*86400000)/604800000)*604800000+4*86400000-18000000
+async function scores(database,sign){
+ const start=weekStart(Date.now())
+ if(cache&&cache.start===start&&Date.now()-cache.at<30000)return cache.data
+ const q=new URLSearchParams({select:'user_sub,bank,score,created_at',bank:'like.Fox *',created_at:'gte.'+new Date(start-604800000).toISOString(),order:'created_at.desc',limit:1000})
+ const data=new Map()
+ for(const r of await database('exam_results?'+q)){
+ const m=/^Fox (\d+) · /.exec(r.bank)
+ if(!m)continue
+ const code=sign('study-buddy:'+r.user_sub+':'+m[1]).slice(0,16)
+ if(!data.has(code))data.set(code,[new Map(),new Map()])
+ const tally=data.get(code)[Date.parse(r.created_at)<start?1:0]
+ tally.set(r.bank,Math.max(tally.get(r.bank)||0,Number(r.score)||0))
+ }
+ const totals=new Map([...data].map(([id,maps])=>[id,maps.map(m=>[...m.values()].reduce((x,y)=>x+y,0))]))
+ cache={start,at:Date.now(),data:totals}
+ return totals
+}
+async function handler({req,session,send,sign,database,limit}){
+ if(!session)return send(401,{})
+ if(req.method!=='POST')return send(405,{})
+ let raw=''
+ try{
+ for await(const chunk of req){raw+=chunk;if(raw.length>4096)return send(413,{})}
+ const {slot,action,codes,time,endpoint}=JSON.parse(raw)
+ if(!Number.isInteger(slot)||slot<1||slot>limit)return send(400,{})
+ if(action==='league'){
+ if(!Array.isArray(codes)||codes.length>12||codes.some(x=>typeof x!=='string'||!/^[-_a-zA-Z0-9]{16}$/.test(x)))return send(400,{})
+ const mine=sign('study-buddy:'+session.sub+':'+slot).slice(0,16)
+ const totals=await scores(database,sign)
+ return send(200,{mine,stats:[mine,...codes].map(x=>totals.get(x)||[0,0])})
+ }
+ if(action==='key')return send(200,{pub:(await keys()).pub})
+ if(action!=='remind'||(time!==null&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))||(time!==null&&!validEndpoint(endpoint)))return send(400,{})
+ await ready()
+ const file=crypto.createHash('sha256').update('remind:'+session.sub).digest('hex')+'.json'
+ return await serial(file,async()=>{
+ const index=prefix+'clock-'+file
+ const prev=await read(index)
+ const next=time?pushPath+time.replace(':','')+'/'+file:null
+ if(prev?.path&&prev.path!==next)await store('object/'+bucket,'DELETE',{prefixes:[prev.path]})
+ await store(index,'POST',{path:next},true)
+ if(next)await store(prefix+next,'POST',{endpoint},true)
+ return send(200,{ok:true})
+ })
+ }catch{return send(503,{})}
+}
+module.exports={handler,weekStart,validEndpoint}

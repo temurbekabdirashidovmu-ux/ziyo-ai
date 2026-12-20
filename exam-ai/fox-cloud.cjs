@@ -35,7 +35,11 @@ function serial(id,fn){
 async function remove(sub){
  return serial(sub,async()=>{
  const meta=await store('bucket/'+bucket)
- if(meta)await store('object/'+bucket,'DELETE',{prefixes:[pathFor(sub)]})
+ if(meta){
+ const clock='clock-'+createHash('sha256').update('remind:'+sub).digest('hex')+'.json'
+ const reminder=await store('object/authenticated/'+bucket+'/'+clock+'?v='+Date.now())
+ await store('object/'+bucket,'DELETE',{prefixes:[pathFor(sub),clock,...(reminder?.path?[reminder.path]:[])]})
+ }
  })
 }
 function profile(data){
@@ -105,4 +109,4 @@ async function handler({req,send,session,limit,check}){
  return send(200,{version:next.version})
  }).catch(e=>{console.warn('Fox cloud unavailable',e.message.slice(0,50));return send(503,{})})
 }
-module.exports={handler,remove,profile,ready}
+module.exports={store,bucket,serial,handler,remove,profile,ready}

@@ -1,0 +1,17 @@
+<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam AI · Oflayn mashqlar</title><style>
+body{background:#f2f4ff;color:#1d2448;font:17px/1.55 system-ui;margin:6vh auto;padding:16px;max-width:550px}main{background:white;border-radius:28px;padding:24px}button,a{display:block;padding:16px;border-radius:16px;border:none;color:#302073;background:#eeeaff;margin:9px 0;font:bold 16px system-ui;cursor:pointer}button{width:100%}button:disabled{opacity:.8}small{color:#5537ac;font-weight:bold}progress{width:100%;accent-color:#6047dd}
+</style><main><small>EXAM AI · OFLAYN</small><div id="lesson"></div><a href="/">Onlayn rejimga qaytish</a></main>
+<script src="/atlas-bank.js"></script><script>
+const box=document.querySelector('#lesson'),names=['Ingliz tili','Nemis tili','Matematika','Ona tili','Mantiq']
+let c,n,h,ids
+function add(t,fn){let b=document.createElement('button');b.textContent=t;b.onclick=fn;box.append(b)}
+function choose(){box.innerHTML='<h1>Oflayn mashq</h1><p>Internet talab qilinmaydi. Natija faqat shu qurilmada saqlanadi. Liga ballari berilmaydi.</p>';names.forEach((x,i)=>add(x,()=>{c=i;n=h=0;ids=new Set();task()}))}
+function task(){
+ if(n===8){box.innerHTML='<h1>'+h+' / 8</h1>';try{let key='bestOffline'+c,record=Math.max(h,Number(localStorage.getItem(key))||0);localStorage.setItem(key,record);box.innerHTML+='<p>Rekord: '+record+' / 8</p>'}catch{}add('Boshiga',choose);return}
+ let i;do{i=Math.floor(Math.random()*1200)}while(ids.has(i));ids.add(i)
+ let q=atlasBank(c,i);box.innerHTML='<h2>'+names[c]+' · '+(++n)+'/8</h2><progress value="'+n+'" max="8"></progress><p>'+q.q+'</p>'
+ for(const a of q.choices.sort(()=>Math.random()-.5))add(a,()=>{box.querySelectorAll('button').forEach(b=>b.disabled=true);const good=q.a===a;h+=+good;let p=document.createElement('p');p.textContent=(good?'To‘g‘ri! ':'Javob: '+q.a+'. ')+q.why;box.append(p);add('Davom etish',task)})
+}
+choose()
+</script></html>

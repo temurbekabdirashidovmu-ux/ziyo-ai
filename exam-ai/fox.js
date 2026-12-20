@@ -29,6 +29,7 @@ const back=()=>btn('← Ortga','go(tab)','mini')
 const select=()=>'<select aria-label="Fan" onchange="p.c=+this.value;save();go(tab)">'+courses.map((c,i)=>'<option value="'+i+'" '+(i===p.c?'selected':'')+'>'+c.icon+' · '+c.name+'</option>').join('')+'</select>'
 function view(s){main.querySelector(".fxspot")?.cleanup?.();main.innerHTML=s;paint();scrollTo(0,0)}
 function go(n){
+ Atlas.cancel()
  epoch++;clearInterval(timer);window.foxSpeech?.stop();window.speechSynthesis?.cancel();quiz=null;room=null;tab=n;save()
  $('nav').innerHTML=['🏡 Yo‘l','🎧 Mashq','🏆 Bellashuv','🎯 Vazifalar','🦊 Profil'].map((s,i)=>btn('<b>'+s.split(' ')[0]+'</b>'+s.split(' ')[1],'go('+i+')',i===n?'on':'')).join('')
  ;[welcome,practice,battle,quests,profile][n]()
@@ -48,7 +49,7 @@ function home(){
  <aside><div class="card"><h2>🦊 Exam Fox</h2><p>3 ta xatodan keyin jonlar 1 soatda tiklanadi. Go va Premiumda jonlar cheksiz.</p>${foxControl()}</div><div class="card"><h2>🎯 Bugungi vazifalar</h2>${tasks()}${btn('Mukofotlar →','go(3)')}</div><div class="card"><h2>⚔️ Do‘st bilan duel</h2><p>Bir xil 6 savol. Kim ko‘proq to‘g‘ri topadi?</p>${btn('Bellashuvga kirish','go(2)','wide primary')}</div><div class="card"><h2>🤖 Ziyo</h2><p>Qiyin mavzuni birga tahlil qiling.</p><a href="/?ziyo=1">AI ustozga savol berish ↗</a></div></aside></div>`)
 }
 function errors(){return course.units.flatMap(u=>u.rows).filter(r=>p.errors[unitKey(r.id)])}
-function practice(){view(`<section class="center card"><h1>Mashq maydoni</h1>${btn('↻ Takrorlash rejasi','reviewCenter()')}${select()}${btn('🧩 Juftini toping','matchPairs()')}${course.lang?btn('📖 Audio hikoya','story()'):''}${btn('🔄 Xatolarim · '+errors().length,'start(-2)')}${btn('⏱ Tezkor sinov · 60 soniya','start(-3)')}${btn('🏆 Aralash sinov · 12 savol','start(-1)')}${course.lang?btn('🎧 Tinglash','start(-4)')+btn('✍️ Yozish','start(-5)')+btn('🧩 Gap tuzish','start(-6)')+btn('🎙 Talaffuz','voice()'):''}<a class="btn wide" href="/?mock=1">Imtihon sinovlari ↗</a><a class="btn wide" href="/?ziyo=1">Ziyo AI bilan suhbat ↗</a></section>`)}
+function practice(){view(`<section class="center card"><h1>Mashq maydoni</h1>${Atlas.entry()}${btn('↻ Takrorlash rejasi','reviewCenter()')}${select()}${btn('🧩 Juftini toping','matchPairs()')}${course.lang?btn('📖 Audio hikoya','story()'):''}${btn('🔄 Xatolarim · '+errors().length,'start(-2)')}${btn('⏱ Tezkor sinov · 60 soniya','start(-3)')}${btn('🏆 Aralash sinov · 12 savol','start(-1)')}${course.lang?btn('🎧 Tinglash','start(-4)')+btn('✍️ Yozish','start(-5)')+btn('🧩 Gap tuzish','start(-6)')+btn('🎙 Talaffuz','voice()'):''}<a class="btn wide" href="/?mock=1">Imtihon sinovlari ↗</a><a class="btn wide" href="/?ziyo=1">Ziyo AI bilan suhbat ↗</a></section>`)}
 function say(q){window.foxSpeech?.stop();if(!window.speechSynthesis)return; speechSynthesis.cancel();let a=new SpeechSynthesisUtterance(q);a.lang=course.lang;a.rate=.85;speechSynthesis.speak(a)}
 function voice(){if(blocked())return;let r=mix(course.units[2].rows)[0]
  view('<div class="card center">'+back()+fox+'<h2>'+r.q+'</h2><p>'+r.a+'</p><button id="play">🔊 Tinglash</button><button id="mic" class="primary wide">🎙 Gapirish</button><p id="heard" role="status"></p>'+btn('Keyingi ibora','voice()')+'</div>')
@@ -95,6 +96,7 @@ function answer(ok,correct,index){
  rememberAttempt(r,ok);checkpoint();save();beep(ok);talk(ok?"Ajoyib! To‘g‘ri javob.":"Javobni ko‘rib chiqamiz. "+r.why);if(!ok)lose()
  $('#feedback').innerHTML='<div class="feedback '+(ok?'yes':'no')+'"><b>'+(ok?'Ajoyib!':'Javob: '+correct)+'</b><br>'+r.why+'</div>'+btn(quiz.i+1===quiz.rows.length?'Natija':'Davom etish →','advance()','primary wide')
  $('#feedback').append?.(coachPanel(r,ok))
+ $('#feedback').insertAdjacentHTML('afterbegin','<div class="axentry '+(ok?'axwin':'axtry')+'">'+Atlas.face(Atlas.buddy())+'<b>'+(ok?'Barakalla!':'Birga tahlil qilamiz')+'</b></div>')
  $('#feedback').scrollIntoView({block:'nearest'})
 }
 function advance(){if(sending||!quiz?.lock)return;if(++quiz.i===quiz.rows.length)finish();else question()}
@@ -387,9 +389,9 @@ function welcome(){
  view(`<div class="welcome" id="welcome"><div>
  <div class="row" style="margin-bottom:14px">${btn(safe(p.avatar)+' '+label()+' ▾','profiles()','mini')}<small>${life.plan.toUpperCase()} · ${profileLimit} profil</small>${identity==='guest'?'<a class="mini" href="/?login=1">Kirish ↗</a>':''}${foxControl()}</div>
  <small data-voice-status></small><section class="intro">${fox}<div><small>EXAM FOX · 1 / 2</small><h1>Nimani o‘rganmoqchisiz?</h1><p>${p.alias?'Salom, '+nick+'! ':''}Fanni tanlang. Keyin bugungi vaqtni belgilaymiz.</p></div></section>
- ${resumePanel()}<div class="pick">${courses.map((x,i)=>{
+ ${Atlas.entry()}${resumePanel()}<div class="pick">${courses.map((x,i)=>{
  let best=x.units.filter((_,j)=>p.done[i+'-'+j]).length
- return btn('<i>'+x.icon+'</i><span>'+x.name+'<small>'+best+'/10 mavzu · 60 savol</small></span>','pickCourse('+i+')','')
+ return btn('<i>'+x.icon+'</i><span>'+x.name+'<small>'+best+'/10 mavzu · 60 savol + 1 200 mashq</small></span>','pickCourse('+i+')','')
  }).join('')}</div>
  ${learningCard()}${p.minutes&&!paused(p.c,next())?btn('▶ '+course.name+' · '+p.minutes+' daqiqa davom etish','beginDaily('+p.minutes+')','primary wide'):''}
  <div class="card"><div class="row"><h2>Bugungi maqsad</h2><b>${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daq.</b></div>${bar(d.seconds||0,(p.minutes||10)*60)}<p>${d.good} ta to‘g‘ri javob · ${d.xp} XP</p><div class="row">${btn('🗺 Darslar','home()','mini')}${btn('📊 Hisobot','reportFox()','mini')}${btn('🏆 Reyting','boardFox()','mini')}</div></div></div>
@@ -398,7 +400,7 @@ function welcome(){
 function pickCourse(i){
  p.c=i;save()
  const n=next()
- view(`<div class="center card"><div class="row">${back()}<small>${course.name} · 2 / 2</small></div>${fox}<h1>Kuniga qancha shug‘ullanmoqchisiz?</h1><p>${n<0?'Aralash sinov':course.units[n].title} · ${n<0?12:6} savol</p><div class="pick">${[5,10,15,20,30,45].map((m,j)=>btn('<i>'+m+'</i><span>daqiqa<small>'+['Yengil','Qisqa','Odatiy','Faol','Intensiv','Chuqur'][j]+'</small></span>','beginDaily('+m+')',p.minutes===m?'on':'')).join('')}</div><small>Vaqtni tanlashingiz bilan mashq boshlanadi. Har bir darsdan keyin natijani ko‘rasiz.</small>${btn('Mavzularni ko‘rish','home()')}</div>`)
+ view(`<div class="center card"><div class="row">${back()}<small>${course.name} · 2 / 2</small></div>${fox}<h1>Kuniga qancha shug‘ullanmoqchisiz?</h1><p>${n<0?'Aralash sinov':course.units[n].title} · ${n<0?12:6} savol</p><div class="pick">${[5,10,15,20,30,45].map((m,j)=>btn('<i>'+m+'</i><span>daqiqa<small>'+['Yengil','Qisqa','Odatiy','Faol','Intensiv','Chuqur'][j]+'</small></span>','beginDaily('+m+')',p.minutes===m?'on':'')).join('')}</div><small>Vaqtni tanlashingiz bilan mashq boshlanadi. Har bir darsdan keyin natijani ko‘rasiz.</small>${btn('3D xarita','Atlas.map()')+btn('Daraja testi','Atlas.begin(1)')+btn('Mavzularni ko‘rish','home()')}</div>`)
  talk(course.name+'. Kuniga qancha vaqt ajratasiz?')
 }
 function beginDaily(minutes){

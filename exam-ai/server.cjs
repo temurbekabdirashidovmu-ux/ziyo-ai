@@ -1,10 +1,11 @@
+const atlas=require('./atlas-server.cjs');
 const http = require('node:http');
 const crypto = require('node:crypto');
 const files = require('./assets.json');
 const uiFs = require('node:fs');
 const uiPath = require('node:path');
 const uiZlib = require('node:zlib');
-for (const [route, name, type] of [['/voice.js','voice.js','text/javascript; charset=utf-8'],['/learn','learn.html','text/html; charset=utf-8'],['/fox.js','fox.js','text/javascript; charset=utf-8'],['/fox-data.js','fox-data.cjs','text/javascript; charset=utf-8'],['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/speaking-recorder.js','speaking-recorder.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
+for (const [route, name, type] of [...['atlas.js','atlas-bank.js','atlas.css','atlas-offline.html'].map(n=>['/'+n,n,(n.endsWith('.css')?'text/css':n.endsWith('.html')?'text/html':'text/javascript')+'; charset=utf-8']),['/voice.js','voice.js','text/javascript; charset=utf-8'],['/learn','learn.html','text/html; charset=utf-8'],['/fox.js','fox.js','text/javascript; charset=utf-8'],['/fox-data.js','fox-data.cjs','text/javascript; charset=utf-8'],['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/speaking-recorder.js','speaking-recorder.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
   files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name))).toString('base64')};
 }
 const lessons = [
@@ -288,7 +289,7 @@ http.createServer(async (req,res)=>{
   const orderRoute=['/api/orders','/api/admin/orders','/api/order-prices'].includes(path);
   const foxApi=['/api/fox-status','/api/fox-miss','/api/fox-room','/api/fox-room/create'].includes(path);
   const foxResults=path==='/api/fox-results'||path==='/api/fox-board'
-  const accountApi=path==="/api/fox-cloud"||foxResults||foxApi||(orderRoute&&path!=='/api/order-prices')||['/api/ziyo-chat','/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks','/api/bank-package'].includes(path)||audioFiles.has(path);
+  const accountApi=path==='/api/atlas'||path==="/api/fox-cloud"||foxResults||foxApi||(orderRoute&&path!=='/api/order-prices')||['/api/ziyo-chat','/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks','/api/bank-package'].includes(path)||audioFiles.has(path);
   let accountRow;
   if(accountApi&&session){
     if(session.generation){
@@ -296,6 +297,12 @@ http.createServer(async (req,res)=>{
       catch{return send(503,{error:'Hisob bazasi vaqtincha mavjud emas.'});}
     }
     if(!accountRow||accountRow.session_generation!==session.generation)session=null;
+  }
+  if(path==='/api/atlas'){
+    if(!origin||req.headers.origin!==origin)return send(403,{})
+    if(!session||req.headers['x-fox-account']!==sign('learn:'+session.sub))return send(401,{})
+    const limit=require('./fox-results.cjs').limitFor(permissionsFor(session,accountRow).plan)
+    return atlas.handler({req,session,send,sign,database,limit})
   }
   if(path==='/api/fox-cloud'){
    if(!session||req.headers['x-fox-account']!==sign('learn:'+session.sub))return send(401,{})
@@ -456,4 +463,3 @@ http.createServer(async (req,res)=>{
   if(!file||!['GET','HEAD'].includes(req.method))return send(404,{});
   return serveCached(req,res,assetBody(path,file),file.type,true);
 }).listen(Number(process.env.PORT||3000),'0.0.0.0');
-

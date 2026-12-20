@@ -1,0 +1,221 @@
+'use strict'
+const Atlas=(()=>{
+const chars=['Fox','Lola','Miro','Ziyo','Nola','Chaqmoq','Yulduz','Bodom','Tomchi','Quyosh','Sadaf','Olov']
+const colors=['#ff913f','#ef639a','#45b4d1','#7266df','#39ac91','#f6b33d','#855ac3','#ba7549','#4799ef','#fea93c','#ce6ca8','#fa705a']
+const animal=['tulki','quyon','ayiq','boyqush','mushuk','it','pingvin','sichqon','kit','sher','panda','ajdar']
+function face(i){
+ const c=colors[i],ears=['M12 40L7 6L42 26 M88 40L93 6L58 26','M25 37Q-2 -19 39 10L44 30 M75 37Q102 -19 61 10L56 30','M17 43A16 16 0 1 1 37 24 M83 43A16 16 0 1 0 63 24','M16 44L8 13L48 29 M84 44L92 13L52 29','M15 38L15 5L42 23 M85 38L85 5L58 23','M31 23Q0 7 3 64L23 55 M69 23Q100 7 97 64L77 55','','M25 52A22 22 0 1 1 43 24 M75 52A22 22 0 1 0 57 24','M37 28Q22 -11 50 18Q77 -11 63 28','M10 49L1 22L26 20L37 1L53 16L72 3L79 22L99 28L90 53L99 80L68 82L52 99L29 85L3 80Z','M16 47A17 17 0 1 1 39 23 M84 47A17 17 0 1 0 61 23','M17 42L7 4L35 26L50 2L66 26L93 4L83 42']
+ return '<svg class="axpet" viewBox="0 0 100 102" role="img" aria-label="'+chars[i]+' · '+animal[i]+'"><path fill="'+(i===10?'#253151':c)+'" d="'+ears[i]+'"/><rect x="10" y="18" width="80" height="74" rx="35" fill="'+(i===9?'#ffe490':c)+'"/><ellipse cx="50" cy="63" rx="32" ry="25" fill="#fff7e9"/>'+[33,67].map(x=>'<circle cx="'+x+'" cy="49" r="15" fill="'+(i===10?'#273756':'#fff')+'"/><g class="axeye"><circle cx="'+x+'" cy="49" r="8" fill="#19223c"/><circle cx="'+(x+2)+'" cy="46" r="3" fill="white"/></g>').join('')+'<path d="M44 60L56 60L50 66Z" fill="'+([3,6].includes(i)?'#fe9d1d':'#1f2e43')+'"/><path class="axlip" d="M40 70Q50 84 60 70Z" fill="#bd4361" stroke="#4d273d" stroke-width="2"/></svg>'
+}
+const get=()=>readJSON(key+'.atlas',{}),put=o=>{try{localStorage.setItem(key+'.atlas',JSON.stringify(o))}catch{}}
+function stat(){let o=get();return o[p.c]||{theta:0,count:0,ok:0,weak:[0,0,0,0,0],due:[],seen:[],level:null}}
+function persist(v){let o=get();o[p.c]=v;put(o)}
+const buddy=()=>Math.max(0,Math.min(11,Number(get().buddy)||0))
+const action=(label,command,cls='')=>btn(label,'Atlas.'+command,cls)
+const card=(title,body)=>'<section class="card ax"><small>EXAM AI · '+course.name+'</small><h1>'+title+'</h1>'+body+'</section>'
+let sessionRun,rec,call=null,utter,installEvent
+function cancel(){
+ if(rec){rec.onresult=null;try{rec.abort()}catch{}rec=null}
+ if(utter){window.speechSynthesis?.cancel();utter=null}
+ call=null
+}
+function page(title,content){
+ cancel();window.foxSpeech?.stop();clearInterval(timer);quiz=null;room=null;epoch++
+ view(card(title,'<div class="axback">'+action('← Markaz','hub()','mini')+btn('Fanlar','go(0)','mini')+'</div>'+content))
+}
+function entry(){return '<div class="axentry">'+face(buddy())+'<div><b>Fox akademiyasi</b><small>Daraja testi · Liga · Jonli suhbat</small></div>'+action('Ochish →','hub()','primary')+'</div>'}
+function hub(){
+ cancel();window.foxSpeech?.stop();clearInterval(timer);quiz=null;room=null;epoch++
+ const v=stat()
+ view(card('Fox akademiyasi','<div class="row">'+btn('← Fanlar','go(0)','mini')+select().replace('go(tab)','Atlas.hub()')+'</div><div class="axentry">'+face(buddy())+'<div><b>'+chars[buddy()]+' bilan mashq</b><small>'+v.count+' javob · '+v.ok+' to‘g‘ri · '+(v.level||'Darajani aniqlang')+'</small></div></div><div class="axgrid">'+[
+ ['01','Daraja testi','10 savol','begin(1)'],['02','Moslashuvchan mashq','1 200 variant · 8 savol','begin(0)'],['03','Orollar xaritasi','10 asosiy dars','map()'],['04','Jonli suhbat','English · animatsion ustoz','dialog()'],['05','Talaffuz','So‘zlarni tekshiring','pronounce()'],['06','Hikoyalar','Tanlovli sarguzasht','stories()'],['07','Liga va do‘stlar','Haftalik jamoa vazifasi','social()'],['08','Yutuqlar','Medallar va ustozlar','awards()'],['09','Telefon va eslatma','Oflayn · bildirishnomalar','mobile()']].map(([n,label,sub,cmd])=>action('<small>'+n+'</small><strong>'+label+'</strong><small>'+sub+'</small>',cmd)).join('')+'</div>'))
+}
+function map(){
+ const n=next()
+ page('Bilim orollari','<div class="axsea">'+course.units.map((u,i)=>'<div class="axstop" style="--s:'+Math.round(Math.sin(i*1.38)*17)+'%;--t:'+i*45+'ms"><button '+(i===n||done(i)?'onclick="start('+i+')"':'disabled')+' class="'+(done(i)?'won':i===n?'active':'')+'">'+(done(i)?'✓':i===n?'▶':i+1)+'</button><b>'+safe(u.title)+'</b>'+(i%3===2?'<small>'+(done(i)?'🏆 Nishon ochildi':'🔒 Bosqich mukofoti')+'</small>':'')+'</div>').join('')+'</div>'+action('Nishonlarni ko‘rish','awards()','wide'))
+}
+function begin(test){
+ if(blocked())return
+ sessionRun={test,v:stat(),rows:[],hits:0,total:test?10:8}
+ ask()
+}
+function ask(){
+ const r=sessionRun,v=r.v,j=r.rows.length
+ if(j===r.total){
+ const pct=Math.round(r.hits*100/j)
+ if(r.test)v.level=pct>=80?'Yuqori':pct>=50?'O‘rta':'Boshlang‘ich'
+ persist(v)
+ page('Natija · '+pct+'%','<div class="axscene">'+face(buddy())+'<b>'+r.hits+' / '+j+'</b></div><p>'+(r.test?'Mashq darajasi: '+v.level+'. Bu rasmiy imtihon bahosi emas.':'Keyingi mashqda xato qilingan mavzular tez-tez uchraydi.')+'</p>'+r.rows.filter(x=>!x.correct).map(x=>'<details><summary>'+safe(x.q)+'</summary><p>'+safe(x.a)+' · '+safe(x.why)+'</p></details>').join('')+action('Yangi mashq','begin(0)','primary wide')+action('Yutuqlar','awards()','wide'))
+ if(pct>=80)party()
+ return
+ }
+ const used=new Set(r.rows.map(x=>x.i))
+ let id=!r.test&&j%3===0?v.due.find(x=>!used.has(x)):null
+ if(id==null){
+ const candidates=Array.from({length:90},()=>Math.floor(Math.random()*1200)).filter(x=>!used.has(x)&&(!r.test||x%5===j%5))
+ // Estimate success via a logistic item-response model, then favor weak topics.
+ const weight=x=>Math.abs(chance(v,x)-.7)*4+Number(v.seen.includes(x))*3-(r.test?0:v.weak[x%5]*.18)+Math.random()*.18
+ id=candidates.map(x=>[x,weight(x)]).sort((a,b)=>a[1]-b[1])[0]?.[0]??j
+ }
+ const q=atlasBank(p.c,id)
+ page(r.test?'Daraja testi':'Shaxsiy mashq',bar(j+1,r.total)+(r.test?'<small>Darajani aniqlashda jon sarflanmaydi.</small>':'')+'<p>'+(j+1)+' / '+r.total+' · '+safe(q.topic)+'</p><h2>'+safe(q.q)+'</h2><div class="axgrid" id="axoptions"></div><div id="axfeedback" role="status"></div>')
+ const box=$('#axoptions')
+ for(const opt of mix(q.choices)){
+ const button=document.createElement('button');button.textContent=opt;box.append(button)
+ button.onclick=()=>{
+ if(sending||blocked()||button.disabled)return
+ const good=opt===q.a
+ for(const el of box.children){el.disabled=true;if(el.textContent===q.a)el.classList.add('axgood')}
+ if(!good)button.classList.add('axbad')
+ v.theta=Math.max(-2.5,Math.min(2.5,v.theta+.48*(Number(good)-chance(v,id))))
+ v.weak[q.t]=Math.max(0,Math.min(5,v.weak[q.t]+(good?-1:2)))
+ v.count++;v.ok+=+good;r.hits+=+good;r.rows.push({...q,correct:good})
+ v.seen=[...v.seen,id].slice(-130);v.due=v.due.filter(x=>x!==id)
+ if(!good)v.due=[...v.due,id].slice(-40)
+ persist(v);beep(good)
+ $('#axfeedback').innerHTML='<div class="axentry '+(good?'axwin':'axtry')+'">'+face(buddy())+'<div><b>'+(good?'Ajoyib!':'Javob: '+safe(q.a))+'</b><p>'+safe(q.why)+'</p></div></div>'+action(j+1===r.total?'Natija':'Davom etish →','ask()','primary wide')
+ if(!good&&!r.test)lose()
+ }
+ }
+}
+function chance(v,id){
+ const diff=p.c===2||p.c===4?(id%5)*.42+Math.floor(id/100)*.09-1.4:(id%5)*.12-.45
+ return 1/(1+Math.exp(diff-v.theta))
+}
+function awards(){
+ const o=get(),v=stat()
+ const badges=[['Ilk qadam',v.count,1],['Bilimdon',v.ok,20],['Usta',v.ok,100],['Izchil',p.streak,3],['Marafon',p.streak,7],['Hikoyachi',o.stories||0,1],['Notiq',o.spoken||0,3],['Sinovchi',v.level?1:0,1],...([2,5,8].map(i=>['Orol '+(i+1),done(i)?1:0,1]))]
+ page('Yutuqlar','<div class="axgrid">'+badges.map(([label,n,max])=>'<div class="axmedal">'+(n>=max?'🏅':'○')+' '+label+bar(Math.min(n,max),max)+'<small>'+Math.min(n,max)+' / '+max+'</small></div>').join('')+'</div><h2>Ustoz tanlang</h2><p>Inglizcha suhbat va hikoyalarda ovoz sur’ati va ohangi o‘zgaradi.</p><div class="axgrid pets">'+chars.map((name,i)=>action(face(i)+name+(i===buddy()?' ✓':''),'choose('+i+')')).join('')+'</div>')
+}
+function choose(i){put({...get(),buddy:i});awards();speak('Hello! I am '+chars[i]+'.')}
+function speak(text){
+ const el=$('.axscene')||$('.pets')
+ if(!window.speechSynthesis)return
+ speechSynthesis.cancel()
+ const u=utter=new SpeechSynthesisUtterance(text),i=buddy(),voices=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang))
+ u.lang='en-US';if(voices.length)u.voice=voices[i%voices.length]
+ u.rate=.80+i%4*.065;u.pitch=.84+Math.floor(i/4)*.16
+ u.onstart=()=>el?.classList.add('axspeaking')
+ u.onend=u.onerror=()=>{if(u===utter)el?.classList.remove('axspeaking')}
+ speechSynthesis.speak(u)
+}
+function listen(fn){
+ const out=$('#axstatus'),R=window.SpeechRecognition||window.webkitSpeechRecognition
+ if(!R){out.textContent='Nutqni tanish mavjud emas. Chrome yoki Safari brauzerini sinang.';return}
+ if(rec)return
+ const mic=rec=new R();mic.lang='en-US';mic.interimResults=false
+ mic.onresult=e=>{out.textContent='';fn(e.results[0][0].transcript)}
+ mic.onend=()=>{if(rec===mic)rec=null}
+ mic.onerror=()=>{out.textContent='Ovoz aniqlanmadi. Mikrofon ruxsatini tekshiring yoki qayta urining.'}
+ try{window.speechSynthesis?.cancel();mic.start();out.textContent='Tinglayapman…'}catch{mic.onerror();rec=null}
+}
+function pronounce(){
+ const lines=['I read a book every morning','Can I have a glass of water','My favorite sport is football','We arrived at the station early','The weather is beautiful today','I would like to study abroad']
+ const line=mix(lines)[0]
+ page('Talaffuz mashqi','<div class="axscene">'+face(buddy())+'<b>'+line+'</b></div><p>Inglizcha gapni takrorlang. Brauzer nutqni matnga aylantiradi. Bu fonetik baho emas.</p><button id="axplay">▶ Tinglash</button> <button class="primary" id="axmic">Mikrofon</button><p id="axstatus" role="status"></p><div id="axwords"></div>'+action('Boshqa gap','pronounce()','wide'))
+ $('#axplay').onclick=()=>speak(line)
+ $('#axmic').onclick=()=>listen(text=>{
+ let words=norm(text).split(' '),idx=0,count=0
+ const feedback=norm(line).split(' ').map(w=>{const k=words.indexOf(w,idx);if(k>=0){idx=k+1;count++}return '<button class="'+(k<0?'axbad':'axgood')+'">'+w+'</button>'}).join(' ')
+ $('#axwords').innerHTML='<p>Eshitildi: '+safe(text)+'</p>'+feedback+'<p>'+count+' / '+line.split(' ').length+' so‘z mos. So‘zni bosib qayta tinglang.</p>'
+ $('#axwords').querySelectorAll('button').forEach(b=>b.onclick=()=>speak(b.textContent))
+ if(count===line.split(' ').length){let o=get();put({...o,spoken:(o.spoken||0)+1})}
+ })
+}
+function dialog(){
+ const prompts=['What do you like to do after school?','How often do you do that?','Who do you usually spend time with?','What would you like to try next?']
+ page('English · Fox Live','<div class="axscene">'+face(buddy())+'<div><small>'+chars[buddy()]+' · English</small><h2 id="axline">'+prompts[0]+'</h2></div></div><p>Animatsion suhbat. Kamera kerak emas. Mikrofon nutqingizni brauzer orqali matnga aylantiradi. Shaxsiy ma’lumot yozmang.</p>'+(identity!=='guest'&&life.plan!=='free'?'<label><input type="checkbox" id="axai"> Ziyo AI bilan suhbat · javob matni AI xizmatiga yuboriladi, har navbat 1 so‘rov.</label>':'<p>Amaliy suhbat · Ziyo AI javoblari Go va Premium hisoblarida.</p>')+'<p><button id="axplay">▶ Tinglash</button> <button id="axmic">🎙 Gapirish</button></p><form id="axform"><input maxlength="220" id="axreply" placeholder="I enjoy playing football…" aria-label="Inglizcha javob" required><button class="primary">Yuborish</button></form><p id="axstatus" role="status"></p><div id="axchat"></div>'+action('Suhbatni tugatish','hub()','wide'))
+ const current=call={turn:0,history:[]},line=$('#axline'),box=$('#axreply'),status=$('#axstatus'),form=$('#axform')
+ $('#axplay').onclick=()=>speak(line.textContent)
+ $('#axmic').onclick=()=>listen(text=>{box.value=text.slice(0,220);status.textContent='Matnni tekshirib, yuboring.'})
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ const answer=box.value.trim(),before=line.textContent
+ if(!answer||current.busy)return
+ current.busy=true
+ const turn=++current.turn
+ let reply=prompts[turn]||'Well done! Try the next conversation tomorrow.'
+ status.textContent=''
+ if($('#axai')?.checked){
+ status.textContent='Ziyo javob tayyorlamoqda…'
+ try{
+ const message='English practice. Respond in simple English only, gently correct one mistake and ask one related follow-up. Maximum 35 words. Teacher: '+before+' Student: '+answer
+ const res=await fetch('/api/ziyo-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:current.history}),signal:AbortSignal.timeout(35000)})
+ const data=await res.json()
+ if(!res.ok||!data.reply)throw Error()
+ reply=data.reply.slice(0,600);current.history=[...current.history,{question:message,reply}].slice(-3)
+ status.textContent='Ziyo AI'
+ }catch{status.textContent='AI javobi mavjud emas. Tayyor suhbat davom etadi.'}
+ }
+ if(call!==current||!line.isConnected)return
+ current.busy=false;box.value=''
+ $('#axchat').insertAdjacentHTML('afterbegin','<p>'+safe(before)+'<br><b>'+safe(answer)+'</b></p>')
+ line.textContent=reply;if(p.narrate!==false)speak(reply)
+ if(turn>=4&&!$('#axai')?.checked){form.hidden=true;$('#axmic').hidden=true}
+ }
+ if(p.narrate!==false)speak(prompts[0])
+}
+const tales=[
+ ['So‘nggi avtobus','🚌','The last bus leaves at six. It is five fifty now.','How much time do we have?','Ten minutes','Fifty minutes','We catch the bus. A passenger drops a ticket.','What should we do?','Give it back','Hide it','We get home on time.'],
+ ['Yo‘qolgan kalit','🗝️','My key is under the blue chair.','Where should we look?','Under the chair','On the table','The key opens a box with three letters.','We read one. How many are left?','Two','Four','The last letter is a party invitation!'],
+ ['Final','⚽','It is the final. Our team needs one goal to win.','Which player protects the goal?','The goalkeeper','The referee','The score is two to two. We score once.','What is the score now?','Three to two','Two to three','The crowd cheers. We win the cup!']
+]
+function stories(){page('Hikoya tanlang',tales.map(([title,icon],i)=>action(icon+' '+title,'scene('+i+',0)','wide')).join(''))}
+function scene(i,j){
+ const t=tales[i],k=2+j*4
+ page(t[0],'<div class="axscene">'+face(buddy())+'<strong class="axprop">'+t[1]+'</strong><b>'+t[k]+'</b></div>'+bar(j+1,3)+(j===2?'<h2>Hikoya yakunlandi!</h2>'+action('Yana bir hikoya','stories()','primary wide'):'<h2>'+t[k+1]+'</h2>'+mix([t[k+2],t[k+3]]).map(a=>'<button class="wide axpick">'+a+'</button>').join('')+'<p id="axstatus" role="status"></p>')+'<button id="axplay">▶ Qayta tinglash</button>')
+ if(j===2){const o=get();put({...o,stories:(o.stories||0)+1});party()}
+ main.querySelectorAll('.axpick').forEach(b=>b.onclick=()=>{if(b.textContent===t[k+2])scene(i,j+1);else{$('#axstatus').textContent='Yana tinglab ko‘ring.';b.disabled=true;beep(false)}})
+ $('#axplay').onclick=()=>speak(t[k]);if(p.narrate!==false)speak(t[k])
+}
+async function api(action,params={}){
+ const res=await fetch('/api/atlas',{method:'POST',headers:{'content-type':'application/json','x-fox-account':identity},body:JSON.stringify({action,slot:activeSlot,...params}),signal:AbortSignal.timeout(18000)})
+ if(!res.ok)throw Error('Serverga ulanib bo‘lmadi. Hisobingizni tekshiring.')
+ return res.json()
+}
+const tier=n=>['Bronza','Kumush','Oltin','Safir','Olmos'][[12,30,60,100].filter(x=>n>=x).length]
+async function social(){
+ const codes=get().codes||[]
+ page('Haftalik liga','<p>Dushanba 00:00 dan boshlab · Toshkent vaqti. Har mavzuda eng yaxshi natija olinadi. Oxirgi ikki haftadagi 1 000 tagacha asosiy dars natijasi hisoblanadi.</p><div id="axliga" role="status">Hisoblanmoqda…</div>'+btn('🏆 Umumiy reyting','boardFox()')+btn('Do‘stlar bilan bellashuv','battle()'))
+ const el=$('#axliga')
+ const monday=day()-((day()+3)%7)
+ let stats=[[0,0]],mine
+ for(let j=0;j<14;j++)stats[0][Math.floor(j/7)]+=p.days[monday+6-j]?.good||0
+ if(identity!=='guest'){
+ try{({stats,mine}=await api('league',{codes}))}catch{el.textContent='Reytingni olish imkoni bo‘lmadi.';return}
+ }
+ if(!el.isConnected)return
+ const [score,prior]=stats[0],team=stats.reduce((a,x)=>a+x[0],0)
+ el.innerHTML='<div class="axscene">'+face(buddy())+'<div><small>O‘tgan hafta · '+tier(prior)+'</small><h2>'+tier(score)+' · '+score+'</h2><small>12 Kumush · 30 Oltin · 60 Safir · 100 Olmos</small></div></div>'+(mine?
+ '<h2>Jamoa maqsadi · '+team+' / 50</h2>'+bar(Math.min(50,team),50)+'<p>'+(team>=50?'🏅 Maqsad bajarildi!':'Hafta oxirigacha birga 50 ta to‘g‘ri javob to‘plang.')+'</p><p>Kodingizni faqat tanishlarga bering. Kod orqali haftalik ballarni ko‘rish mumkin. Ro‘yxat shu qurilmada saqlanadi.</p><code>'+safe(mine)+'</code>'+codes.map((c,i)=>'<div class="row"><b>Do‘st · '+safe(c.slice(-4))+' · '+stats[i+1][0]+'</b>'+action('Olib tashlash','remove('+i+')','mini')+'</div>').join('')+'<form id="axadd"><input id="axcode" maxlength="16" placeholder="Do‘st kodi" aria-label="Do‘st kodi"><button>Qo‘shish</button></form><p id="axmsg"></p>':'<p>Mehmon ligasi qurilmadagi to‘g‘ri javoblarni hisoblaydi. Do‘stlar uchun <a href="/?login=1">hisobga kiring</a>.</p>')
+ if(mine)$('#axadd').onsubmit=e=>{
+ e.preventDefault();const code=$('#axcode').value.trim()
+ if(!/^[-_a-zA-Z0-9]{16}$/.test(code)||code===mine||codes.includes(code)||codes.length>=12){$('#axmsg').textContent='16 belgili yangi kod kiriting. Eng ko‘pi 12 ta.';return}
+ put({...get(),codes:[...codes,code]});social()
+ }
+}
+function remove(i){put({...get(),codes:get().codes.filter((_,j)=>i!==j)});social()}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e})
+async function mobile(){
+ page('Telefon va eslatma','<h2>Exam AI ilovasi</h2><p>iPhone: Safari → Ulashish → Bosh ekranga qo‘shish. Android: Chrome menyusi → Ilovani o‘rnatish.</p><button id="axinstall">O‘rnatish</button><p id="axready"></p><a class="btn wide" href="/atlas-offline.html">Oflayn mashqlarga o‘tish</a><h2>Kunlik eslatma</h2><p>Toshkent vaqti. Bir hisobga bitta qurilma. iPhone’da bosh ekrandagi ilovadan foydalaning.</p>'+(identity==='guest'?'<a href="/?login=1">Bildirishnomalar uchun hisobga kiring</a>':'<input type="time" id="axtime" aria-label="Vaqt" value="18:00"><button id="axpush">Yoqish</button> <button id="axoff">O‘chirish</button>')+'<p id="axstatus" role="status"></p>')
+ const out=$('#axstatus'),info=$('#axready')
+ $('#axinstall').onclick=async()=>{if(installEvent){await installEvent.prompt();installEvent=null}else info.textContent='Brauzer menyusidan bosh ekranga qo‘shing.'}
+ if($('#axpush')){
+ $('#axpush').onclick=async()=>{
+ const time=$('#axtime').value
+ if(!time||!('Notification'in window)||!('PushManager'in window)||!navigator.serviceWorker?.controller){out.textContent='Vaqtni tanlang. Xizmat tayyor bo‘lmasa ilovani qayta oching.';return}
+ try{
+ if(await Notification.requestPermission()!=='granted'){out.textContent='Bildirishnomaga ruxsat berilmadi.';return}
+ const {pub}=await api('key'),reg=await navigator.serviceWorker.ready
+ const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pub})
+ await api('remind',{time,endpoint:sub.endpoint})
+ out.textContent='Kunlik eslatma saqlandi · '+time
+ }catch{out.textContent='Eslatma saqlanmadi. Brauzer va tarmoqni tekshiring.'}
+ }
+ $('#axoff').onclick=async()=>{try{await api('remind',{time:null});out.textContent='Eslatma o‘chirildi.'}catch{out.textContent='O‘chirilmadi. Qayta urinib ko‘ring.'}}
+ }
+ try{info.textContent=(await caches.match('/atlas-offline.html'))?'✓ Oflayn mashqlar saqlandi':'Oflayn nusxa hali tayyor emas.'}catch{info.textContent='Oflayn xotira mavjud emas.'}
+}
+return {hub,entry,map,begin,ask,awards,choose,pronounce,dialog,stories,scene,social,remove,mobile,cancel,face,buddy}
+})()
