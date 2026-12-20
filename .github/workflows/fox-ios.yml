@@ -1,0 +1,38 @@
+name: Exam AI Fox iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [fox-ios-xcode]
+    paths:
+      - 'FoxXcode/**'
+      - '.github/workflows/fox-ios.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select workspace
+        run: |
+          unzip -q FoxXcode/Exam_AI_Fox_Xcode.zip -d "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/FoxXcode"
+          test -f App.xcworkspace/contents.xcworkspacedata
+          chmod +x 'Pods/Target Support Files/Pods-App/Pods-App-frameworks.sh'
+          echo "PROJECT=$PWD" >> "$GITHUB_ENV"
+      - name: Build for iPhone without signing
+        run: bash "$PROJECT/DeviceBuild.command"
+      - name: Launch on iOS Simulator and check the bridge
+        run: bash "$PROJECT/Simulator.command"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Fox-iOS-check
+          path: |
+            ${{ runner.temp }}/FoxXcode/Output/Academy.png
+            ${{ runner.temp }}/FoxXcode/Output/ExamAI-Simulator.zip
+            ${{ runner.temp }}/FoxXcode/Output/*.log
+          retention-days: 3
