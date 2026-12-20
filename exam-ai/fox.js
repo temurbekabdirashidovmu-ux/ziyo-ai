@@ -90,17 +90,17 @@ function question(){
  box.innerHTML='<input class="wide" aria-label="Javob" autocomplete="off" '+(build?'readonly':'')+'><div id="words"></div><button class="primary wide" id="check">Tekshirish</button>'
  let input=box.querySelector('input')
  if(build){mix(r.q.split(' ')).forEach(w=>{let b=document.createElement('button');b.textContent=w;b.onclick=()=>{input.value=(input.value+' '+w).trim();b.disabled=true};$('#words').append(b)});$('#words').insertAdjacentHTML('beforeend',btn('↺','question()','mini'))}
- $('#check').onclick=()=>{if(input.value.trim())answer(norm(input.value)===norm(r.q),r.q)}
+ $('#check').onclick=()=>{if(input.value.trim())answer(norm(input.value)===norm(r.q),r.q,input.value.trim())}
  input.onkeydown=e=>{if(e.key==='Enter')$('#check').click()}
- }else opts.forEach((v,j)=>{let b=document.createElement('button');b.className='answer';b.textContent='ABCD'[j]+'   ·   '+v;b.onclick=()=>{box.querySelectorAll('button').forEach((x,k)=>{if(opts[k]===r.a)x.classList.add('yes')});if(v!==r.a)b.classList.add('no');answer(v===r.a,r.a,j)};box.append(b)})
+ }else opts.forEach((v,j)=>{let b=document.createElement('button');b.className='answer';b.textContent='ABCD'[j]+'   ·   '+v;b.onclick=()=>{box.querySelectorAll('button').forEach((x,k)=>{if(opts[k]===r.a)x.classList.add('yes')});if(v!==r.a)b.classList.add('no');answer(v===r.a,r.a,v)};box.append(b)})
 }
-function answer(ok,correct,index){
+function answer(ok,correct,attemptText){
  if(!quiz||quiz.lock||sending)return
  quiz.lock=true
  let r=quiz.rows[quiz.i]
  quiz.answers[r.id%6]=ok?r.a:null
  document.querySelectorAll('#choices button,#choices input').forEach(x=>x.disabled=true)
- if(ok){quiz.score++;(quiz.passed??=[]).push(r.id);delete p.errors[unitKey(r.id)]}else{quiz.wrong.push(r);p.errors[unitKey(r.id)]=true}
+ if(ok){quiz.score++;(quiz.passed??=[]).push(r.id);delete p.errors[unitKey(r.id)]}else{quiz.wrong.push({...r,attemptText});p.errors[unitKey(r.id)]=true}
  rememberAttempt(r,ok);checkpoint();save();beep(ok);talk(ok?"Ajoyib! To‘g‘ri javob.":"Javobni ko‘rib chiqamiz. "+r.why);if(!ok)lose()
  $('#feedback').innerHTML='<div class="feedback '+(ok?'yes':'no')+'"><b>'+(ok?'Ajoyib!':'Javob: '+correct)+'</b><br>'+r.why+'</div>'+btn(quiz.i+1===quiz.rows.length?'Natija':'Davom etish →','advance()','primary wide')
  $('#feedback').append?.(coachPanel(r,ok))
@@ -108,6 +108,15 @@ function answer(ok,correct,index){
  $('#feedback').scrollIntoView({block:'nearest'})
 }
 function advance(){if(sending||!quiz?.lock)return;if(++quiz.i===quiz.rows.length)finish();else question()}
+function mistakeReview(wrong,mode){
+ if(!wrong.length)return ''
+ const reverse=mode===-5||mode===-6
+ return '<section style="text-align:left;overflow-wrap:anywhere"><h2>Xatolar tahlili · '+wrong.length+'</h2><p>Avval o‘zingiz javob berib ko‘ring. Keyin javobni ochib, solishtiring.</p>'+wrong.map((r,i)=>
+ '<article style="border-top:1px solid currentColor;padding:14px 0"><b>'+(i+1)+'. '+safe(reverse?r.a:r.q)+'</b>'+
+ (r.attemptText!=null?'<p>Sizning javobingiz: <s>'+safe(r.attemptText)+'</s></p>':'')+
+ '<details><summary style="cursor:pointer;padding:12px 0;font-weight:700">Javob va izoh</summary><div class="feedback yes">To‘g‘ri javob: <b>'+safe(reverse?r.q:r.a)+'</b></div>'+
+ (r.why?'<p>'+safe(r.why)+'</p>':'')+'</details></article>').join('')+'</section>'
+}
 function finish(){
  if(blocked())return
  clearInterval(timer)
@@ -126,7 +135,7 @@ function finish(){
  const percent=Math.round(score/rows.length*100)
  const summary=(p.alias?p.alias+', ':'')+rows.length+' ta savoldan '+score+' tasi to‘g‘ri. Natija '+percent+' foiz. '+xp+' ball oldingiz.'
  save()
- view(`<div class="card center">${fox}<h1>${perfect?'Mukammal!':mode>=0&&score<4?'Yana bir urinib ko‘ramiz!':'Mashq tugadi!'}</h1><h2>${score} / ${rows.length} · ${Math.round(100*score/rows.length)}%</h2><p>⚡ +${xp} XP · 💎 +${score+(perfect?5:0)} · 🔥 ${p.streak} kun</p>${wrong.map(r=>'<p>'+r.q+' → <b>'+r.a+'</b></p>').join('')}${btn('🔊 Natijani tinglash','repeatScore()')}<p id="saved"></p><p>${safe(nextReview())}</p><div class="tag">Bugun · ${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daqiqa ${bar(d.seconds||0,(p.minutes||10)*60)}</div>${mode>=0&&score>=4&&next()>=0?btn('Keyingi dars →','start(next())','primary wide'):''}${btn('Xaritaga qaytish',islandLesson?'leaveLesson()':'home()','wide')}${mode===-8?btn('Takrorlash rejasi','reviewCenter()'):mode!==-2||errors().length?btn('Takrorlash','start('+mode+')'):''}${next()<0?btn('Guvohnoma','certificate()'):''}</div>`)
+ view(`<div class="card center">${fox}<h1>${perfect?'Mukammal!':mode>=0&&score<4?'Yana bir urinib ko‘ramiz!':'Mashq tugadi!'}</h1><h2>${score} / ${rows.length} · ${Math.round(100*score/rows.length)}%</h2><p>⚡ +${xp} XP · 💎 +${score+(perfect?5:0)} · 🔥 ${p.streak} kun</p>${mistakeReview(wrong,mode)}${btn('🔊 Natijani tinglash','repeatScore()')}<p id="saved"></p><p>${safe(nextReview())}</p><div class="tag">Bugun · ${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daqiqa ${bar(d.seconds||0,(p.minutes||10)*60)}</div>${mode>=0&&score>=4&&next()>=0?btn('Keyingi dars →','start(next())','primary wide'):''}${btn('Xaritaga qaytish',islandLesson?'leaveLesson()':'home()','wide')}${mode===-8?btn('Takrorlash rejasi','reviewCenter()'):mode!==-2||errors().length?btn('Takrorlash','start('+mode+')'):''}${next()<0?btn('Guvohnoma','certificate()'):''}</div>`)
  lastSummary=summary;talk(summary)
  const mascot=main.querySelector?.('.fox')
  if(mascot){
