@@ -309,7 +309,7 @@ async function refreshLife(force=false){
    }
   }catch{}
  }
- started=true;go(0);loadCloud();syncProfiles();mobileShortcut()
+ started=true;go(0);loadCloud();syncProfiles();queueMicrotask(mobileShortcut)
  if(new URLSearchParams(location.search).get('academy')==='1')Atlas.hub()
  }else if(data.left===0&&(quiz||room||$('#opts')||$('#left')))blocked()
  else if(data.left!==0&&$('#countdown'))go(0)
@@ -829,6 +829,25 @@ function wearFox(i){
 const fxStyle=document.createElement('style')
 fxStyle.textContent='.fxTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px auto}.fxTools button{min-width:0;white-space:normal;overflow-wrap:anywhere;margin:0;padding:12px 6px;font-size:clamp(13px,2vw,16px)}.fxDay{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;margin:15px 0}.fxDay progress{width:100%;min-width:0;margin:0}.fxUpgrade{display:flex;justify-content:center;margin:10px auto 18px}.fxUpgrade a{display:inline-flex;align-items:center;justify-content:center;text-align:center;border-radius:999px;padding:13px 24px;color:#fff;background:linear-gradient(110deg,#4937b3,#7430a3);font-weight:800;text-decoration:none;box-shadow:0 4px 0 #321d70}.fxUpgrade a:active{transform:translateY(2px)}@media(max-width:520px){.fxUpgrade a{font-size:15px}.card select,#fxLink{min-width:0;max-width:100%;box-sizing:border-box}.fxDay{font-size:13px}}'
 document.head.append(fxStyle)
-window.addEventListener('hashchange',()=>{if(started&&!quiz&&foxAssignment())go(0)})
+function mobileShortcut(){
+ if(!started||quiz)return
+ const open=new Map([['#week',weekPlan],['#review',reviewCenter],['#teacher',teacherLink]]).get(location.hash)
+ if(!open)return
+ window.history.replaceState(null,'',location.pathname+location.search)
+ open()
+}
+window.addEventListener('hashchange',()=>{if(started&&!quiz&&foxAssignment())go(0);else mobileShortcut()})
+function networkBanner(){
+ const el=document.getElementById('fxNetwork')
+ if(navigator.onLine){el?.remove();return}
+ if(el)return
+ const note=document.createElement('div')
+ note.id='fxNetwork';note.className='card center';note.setAttribute('role','status')
+ note.innerHTML='Internet uzildi. <a href="/atlas-offline.html">Oflayn mashqlarga o‘tish →</a>'
+ main.before(note)
+}
+window.addEventListener('online',networkBanner)
+window.addEventListener('offline',networkBanner)
+networkBanner()
 
 refreshLife(true)
