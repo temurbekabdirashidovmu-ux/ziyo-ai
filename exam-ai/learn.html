@@ -46,9 +46,21 @@ header,nav,.row,.stats{display:flex;align-items:center;gap:12px}header,nav{backg
 @keyframes shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .resume{margin:14px 0;background:var(--soft);padding:14px;border-radius:20px}.resume button{display:flex;text-align:left;align-items:center;justify-content:space-between;gap:12px}.resume small{display:block;font-weight:700;font-size:12px}.resume b{color:var(--main);white-space:nowrap;font-size:14px}.studyRow{text-align:left;padding:16px;border:1px solid var(--edge);margin:12px 0;border-radius:17px}.studyRow p{margin:3px 0}.trend{margin:20px 0 4px;text-align:left}.trend strong{color:var(--main)}.weekBars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px auto;align-items:end}.weekBars>div{display:flex;align-items:center;flex-direction:column;gap:5px}.weekBars i{width:65%;max-width:34px;border-radius:7px;background:linear-gradient(#9381ff,#6442e7);transform-origin:bottom;animation:weekRise .45s ease-out}.weekBars>div:last-child i{background:linear-gradient(#38d9b9,#089b81)}.weekBars small{font-size:11px;font-variant-numeric:tabular-nums}.trend>small{font-weight:500}@keyframes weekRise{from{transform:scaleY(.03)}}@media(prefers-reduced-motion:reduce){.weekBars i{animation:none}}
+@media(max-width:620px){header a .brand-temur{font-size:13px}header a .brand-temur{display:inline}header a{max-width:85px;line-height:1.15}}
+.subject-index{max-width:920px;margin:18px auto;padding:16px 5%;color:var(--ink);text-align:center;font-size:15px;line-height:1.55}
+.subject-index h2{font-size:19px;margin:0}.subject-index a{display:inline-block;padding:8px;color:inherit;text-decoration:underline;text-underline-offset:4px}
+@media print{.subject-index{display:none}}
 </style>
-<header><a href="/?hub=1" aria-label="Exam AI — barcha bo‘limlar">Exam AI <em>☰</em></a><strong id="lives" aria-live="polite"></strong><div class="stats"></div><button class="mini" id="theme" aria-label="Rang rejimi">◐</button></header>
-<aside hidden id="sponsor"><small>REKLAMA</small> <a href="/?plans=1">Go va Premium · Cheksiz jonlar, reklamasiz mashqlar →</a></aside><main><section class="card center"><h1>Nimani o‘rganmoqchisiz?</h1><p>Ingliz tili · Nemis tili · Matematika · Ona tili · Mantiq</p><progress></progress></section></main><!--guides--><nav></nav>
+<header><a href="/?hub=1" aria-label="Exam AI Temur — barcha bo‘limlar">Exam AI <span class="brand-temur">Temur</span> <em>☰</em></a><strong id="lives" aria-live="polite"></strong><div class="stats"></div><button class="mini" id="theme" aria-label="Rang rejimi">◐</button></header>
+<aside hidden id="sponsor"><small>REKLAMA</small> <a href="/?plans=1">Go va Premium · Cheksiz jonlar, reklamasiz mashqlar →</a></aside><main><section class="card center"><h1>Nimani o‘rganmoqchisiz?</h1><p>Ingliz tili · Nemis tili · Matematika · Ona tili · Mantiq</p><progress></progress></section></main><section class="subject-index" aria-label="Fanlar bo‘yicha bepul testlar">
+<h2>Exam AI Temur bilan imtihonga tayyorlaning</h2>
+<p>Qisqa mashq uchun quyidagi fanlardan birini tanlang. Avval ikki savolni mustaqil yeching, keyin javobingizni izoh bilan solishtiring.</p>
+<a href="/testlar/matematika">Matematika testlari</a>
+<a href="/testlar/ingliz-tili">Ingliz tili testlari</a>
+<a href="/testlar/nemis-tili">Nemis tili testlari</a>
+<a href="/testlar/ona-tili">Ona tili testlari</a>
+<a href="/testlar/mantiq">Mantiq testlari</a>
+</section><!--guides--><nav></nav>
 <template id="mascot"><svg class="fox" viewBox="0 0 200 196" role="img" aria-label="Kulib turgan Exam Fox">
 <ellipse cx="100" cy="181" rx="73" ry="8" fill="#251269" opacity=".2"/>
 <g class="tail"><path fill="#f68021" d="M116 159Q180 190 185 105Q213 193 118 178Z"/><path fill="#fff2db" d="M185 105Q199 137 184 157L168 145Q182 135 185 105"/></g>
