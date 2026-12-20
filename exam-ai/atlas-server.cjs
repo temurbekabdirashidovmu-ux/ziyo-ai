@@ -36,10 +36,10 @@ function token(endpoint,k){
  const msg=enc({typ:'JWT',alg:'ES256'})+'.'+enc({aud:new URL(endpoint).origin,exp:Math.floor(Date.now()/1000)+3600,sub:'https://exam-ai-temur.onrender.com/'})
  return msg+'.'+crypto.sign('sha256',Buffer.from(msg),{key:k.privateKey,dsaEncoding:'ieee-p1363'}).toString('base64url')
 }
-async function tick(){
+async function tick(at=Date.now()){
  if(!process.env.EXAM_SUPABASE_URL)return
  await ready()
- const now=new Date(Date.now()+18000000).toISOString(),time=now.slice(11,16),date=now.slice(0,10)
+ const now=new Date(at+18000000).toISOString(),time=now.slice(11,16),date=now.slice(0,10)
  for(let offset=0;offset<5000;offset+=100){
  const list=await store('object/list/'+bucket,'POST',{prefix:pushPath+time.replace(':','')+'/',limit:100,offset})
  for(const row of list){
@@ -57,7 +57,21 @@ async function tick(){
  if(list.length<100)break
  }
 }
-if(process.env.EXAM_SUPABASE_URL)setInterval(()=>tick().catch(()=>{}),60000).unref()
+let previous=Date.now()-60000, running=false
+async function schedule(){
+ if(running)return
+ running=true
+ try{
+ const now=Math.floor(Date.now()/60000)*60000
+ for(let t=Math.max(now-120000,Math.floor(previous/60000)*60000+60000);t<=now;t+=60000){
+ await tick(t);previous=t
+ }
+ }finally{running=false}
+}
+if(process.env.EXAM_SUPABASE_URL){
+ const run=()=>schedule().catch(()=>console.warn('Reminder storage temporarily unavailable'))
+ setTimeout(run,3000).unref();setInterval(run,30000).unref()
+}
 const weekStart=now=>Math.floor((now+18000000-4*86400000)/604800000)*604800000+4*86400000-18000000
 async function scores(database,sign){
  const start=weekStart(Date.now())
@@ -87,22 +101,31 @@ async function handler({req,session,send,sign,database,limit}){
  if(action==='league'){
  if(!Array.isArray(codes)||codes.length>12||codes.some(x=>typeof x!=='string'||!/^[-_a-zA-Z0-9]{16}$/.test(x)))return send(400,{})
  const mine=sign('study-buddy:'+session.sub+':'+slot).slice(0,16)
+ if(codes.includes(mine)||new Set(codes).size!==codes.length)return send(400,{})
  const totals=await scores(database,sign)
  return send(200,{mine,stats:[mine,...codes].map(x=>totals.get(x)||[0,0])})
  }
  if(action==='key')return send(200,{pub:(await keys()).pub})
- if(action!=='remind'||(time!==null&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))||(time!==null&&!validEndpoint(endpoint)))return send(400,{})
+ if(action!=='status'&&(action!=='remind'||(time!==null&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))||(time!==null&&!validEndpoint(endpoint))))return send(400,{})
  await ready()
  const file=crypto.createHash('sha256').update('remind:'+session.sub).digest('hex')+'.json'
  return await serial(file,async()=>{
  const index=prefix+'clock-'+file
  const prev=await read(index)
+ if(action==='status'){
+ const existing=prev?.path?await read(prefix+prev.path):null
+ const digits=prev?.path?.split('/')[1]
+ return send(200,{time:existing&&digits?digits.slice(0,2)+':'+digits.slice(2):null})
+ }
  const next=time?pushPath+time.replace(':','')+'/'+file:null
+ if(next){
+ const old=prev?.path===next?await read(prefix+next):null
+ await store(prefix+next,'POST',{endpoint,last:old?.last||null},true)
+ }
  if(prev?.path&&prev.path!==next)await store('object/'+bucket,'DELETE',{prefixes:[prev.path]})
  await store(index,'POST',{path:next},true)
- if(next)await store(prefix+next,'POST',{endpoint},true)
  return send(200,{ok:true})
  })
  }catch{return send(503,{})}
 }
-module.exports={handler,weekStart,validEndpoint}
+module.exports={handler,weekStart,validEndpoint,tick}

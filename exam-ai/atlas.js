@@ -23,6 +23,7 @@ function cameraOff(){
 window.addEventListener('pagehide',cameraOff)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cameraOff()})
 function cancel(){
+ if(window.Capacitor?.isNativePlatform?.())window.Capacitor.Plugins.TextToSpeech?.stop().catch(()=>{})
  cameraOff()
  if(rec){rec.onresult=null;try{rec.abort()}catch{}rec=null}
  if(utter){window.speechSynthesis?.cancel();utter=null}
@@ -118,38 +119,87 @@ function awards(){
  page('Yutuqlar','<div class="axgrid">'+badges.map(([label,n,max])=>'<div class="axmedal">'+(n>=max?'🏅':'○')+' '+label+bar(Math.min(n,max),max)+'<small>'+Math.min(n,max)+' / '+max+'</small></div>').join('')+'</div><h2>Ustoz tanlang</h2><p>Inglizcha suhbat va hikoyalarda ovoz sur’ati va ohangi o‘zgaradi.</p><div class="axgrid pets">'+chars.map((name,i)=>action(face(i)+name+(i===buddy()?' ✓':''),'choose('+i+')')).join('')+'</div>')
 }
 function choose(i){put({...get(),buddy:i});awards();speak('Hello! I am '+chars[i]+'.')}
-function speak(text){
+function speak(text,speed){
  const el=$('.axscene')||$('.pets')
- if(!window.speechSynthesis)return
+ const tts=window.Capacitor?.Plugins?.TextToSpeech
+ if(tts&&window.Capacitor.isNativePlatform()){
+ el?.classList.add('axspeaking')
+ tts.speak({text,lang:'en-US',rate:speed||.85+buddy()%4*.05,pitch:.9+Math.floor(buddy()/4)*.1}).catch(()=>{const o=$('#axstatus');if(o)o.textContent='Ovoz sintezi ishlamadi.'}).finally(()=>el?.classList.remove('axspeaking'))
+ return
+ }
+ if(!window.speechSynthesis){const box=$('#axstatus');if(box)box.textContent='Ovoz sintezi mavjud emas.';return}
  speechSynthesis.cancel()
  const u=utter=new SpeechSynthesisUtterance(text),i=buddy(),voices=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang))
  u.lang='en-US';if(voices.length)u.voice=voices[i%voices.length]
- u.rate=.80+i%4*.065;u.pitch=.84+Math.floor(i/4)*.16
+ u.rate=speed||.80+i%4*.065;u.pitch=.84+Math.floor(i/4)*.16
  u.onstart=()=>el?.classList.add('axspeaking')
  u.onend=u.onerror=()=>{if(u===utter)el?.classList.remove('axspeaking')}
  speechSynthesis.speak(u)
 }
 function listen(fn){
  const out=$('#axstatus'),R=window.SpeechRecognition||window.webkitSpeechRecognition
+ const native=window.Capacitor?.Plugins?.SpeechRecognition
+ if(native&&window.Capacitor.isNativePlatform()){
+ if(rec)return
+ const session=rec={abort:()=>native.stop().catch(()=>{})}
+ ;(async()=>{
+ try{
+ await window.Capacitor.Plugins.TextToSpeech?.stop()
+ if(!(await native.available()).available)throw Error()
+ if((await native.requestPermissions()).speechRecognition!=='granted'){out.textContent='Mikrofonga ruxsat berilmadi.';return}
+ if(rec!==session||!out.isConnected)return
+ out.textContent='Tinglayapman…'
+ const r=await native.start({language:'en-US',maxResults:1,popup:true,partialResults:false})
+ if(rec===session&&out.isConnected){out.textContent='';if(!r.matches?.[0])throw Error();fn(r.matches[0])}
+ }catch{out.textContent='Nutq tanilmadi. Qayta urining.'}finally{if(rec===session)rec=null}
+ })()
+ return
+ }
  if(!R){out.textContent='Nutqni tanish mavjud emas. Chrome yoki Safari brauzerini sinang.';return}
  if(rec)return
  const mic=rec=new R();mic.lang='en-US';mic.interimResults=false
  mic.onresult=e=>{out.textContent='';fn(e.results[0][0].transcript)}
- mic.onend=()=>{if(rec===mic)rec=null}
- mic.onerror=()=>{out.textContent='Ovoz aniqlanmadi. Mikrofon ruxsatini tekshiring yoki qayta urining.'}
+ mic.onend=()=>{if(rec===mic){rec=null;if(out.textContent==='Tinglayapman…')out.textContent='Ovoz eshitilmadi. Qayta urining.'}}
+ mic.onerror=()=>{if(rec===mic)rec=null;out.textContent='Ovoz aniqlanmadi. Mikrofon ruxsatini tekshiring yoki qayta urining.'}
  try{window.speechSynthesis?.cancel();mic.start();out.textContent='Tinglayapman…'}catch{mic.onerror();rec=null}
 }
+function alignWords(target,heard){
+ const tokenize=t=>t.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9']+/g,' ').trim().split(/ +/).filter(Boolean).slice(0,90)
+ const a=tokenize(target),b=tokenize(heard)
+ const d=Array.from({length:a.length+1},(_,i)=>Array.from({length:b.length+1},(_,j)=>i+j))
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+Number(a[i-1]!==b[j-1]))
+ let i=a.length,j=b.length
+ const parts=[]
+ while(i||j){
+ if(i&&j&&d[i][j]===d[i-1][j-1]+Number(a[i-1]!==b[j-1]))parts.push({word:a[--i],heard:b[--j]})
+ else if(i&&d[i][j]===d[i-1][j]+1)parts.push({word:a[--i],heard:''})
+ else parts.push({word:'',heard:b[--j]})
+ }
+ return {parts:parts.reverse(),errors:d[a.length][b.length],total:a.length}
+}
+const hints={
+ morning:'morning · /ˈmɔːrnɪŋ/ · Urg‘u birinchi bo‘g‘inda.',
+ water:'water · /ˈwɔːtər/ · Birinchi bo‘g‘inni urg‘u bilan ayting.',
+ football:'football · /ˈfʊtbɔːl/ · Birinchi unli qisqa.',
+ station:'station · /ˈsteɪʃən/ · “tion” qismini “shən” deb ayting.',
+ weather:'weather · /ˈweðər/ · “th” tovushida ovoz ishtirok etadi.',
+ abroad:'abroad · /əˈbrɔːd/ · Urg‘u ikkinchi bo‘g‘inda.'
+}
+let lastLine=''
 function pronounce(){
  const lines=['I read a book every morning','Can I have a glass of water','My favorite sport is football','We arrived at the station early','The weather is beautiful today','I would like to study abroad']
- const line=mix(lines)[0]
- page('Talaffuz mashqi','<div class="axscene">'+face(buddy())+'<b>'+line+'</b></div><p>Inglizcha gapni takrorlang. Brauzer nutqni matnga aylantiradi. Bu fonetik baho emas.</p><button id="axplay">▶ Tinglash</button> <button class="primary" id="axmic">Mikrofon</button><p id="axstatus" role="status"></p><div id="axwords"></div>'+action('Boshqa gap','pronounce()','wide'))
+ const line=lastLine=mix(lines.filter(s=>s!==lastLine))[0]
+ const focus=Object.keys(hints).find(k=>line.includes(k))
+ page('Talaffuz mashqi','<div class="axscene">'+face(buddy())+'<b>'+line+'</b></div><p>'+hints[focus]+'</p><p>Gapni takrorlang. So‘zlar mosligi tekshiriladi. Bu fonetik baho emas. Nutqni tanish uchun qurilma internetdan foydalanishi mumkin.</p><button id="axplay">▶ Tinglash</button> <button id="axslow">Sekin</button> <button class="primary" id="axmic">Mikrofon</button><p id="axstatus" role="status"></p><div id="axwords"></div>'+action('Boshqa gap','pronounce()','wide'))
  $('#axplay').onclick=()=>speak(line)
+ $('#axslow').onclick=()=>speak(line,.66)
  $('#axmic').onclick=()=>listen(text=>{
- let words=norm(text).split(' '),idx=0,count=0
- const feedback=norm(line).split(' ').map(w=>{const k=words.indexOf(w,idx);if(k>=0){idx=k+1;count++}return '<button class="'+(k<0?'axbad':'axgood')+'">'+w+'</button>'}).join(' ')
- $('#axwords').innerHTML='<p>Eshitildi: '+safe(text)+'</p>'+feedback+'<p>'+count+' / '+line.split(' ').length+' so‘z mos. So‘zni bosib qayta tinglang.</p>'
- $('#axwords').querySelectorAll('button').forEach(b=>b.onclick=()=>speak(b.textContent))
- if(count===line.split(' ').length){let o=get();put({...o,spoken:(o.spoken||0)+1})}
+ const {parts,total,errors}=alignWords(line,text)
+ const feedback=parts.map(({word,heard})=>'<button class="'+(word===heard?'axgood':'axbad')+'">'+safe(word||heard)+'</button>').join(' ')
+ const missed=parts.filter(x=>x.word!==x.heard).map(x=>!x.word?'Ortiqcha: '+x.heard:!x.heard?'Tushib qoldi: '+x.word:'Eshitildi: '+x.heard+' → kerakli so‘z: '+x.word)
+ $('#axwords').innerHTML='<p>Eshitildi: '+safe(text)+'</p>'+feedback+'<p>'+parts.filter(x=>x.word===x.heard).length+' / '+total+' so‘z mos. So‘zni bosib qayta tinglang.</p>'+missed.map(x=>'<p>'+safe(x)+'</p>').join('')
+ $('#axwords').querySelectorAll('button').forEach(b=>b.onclick=()=>speak(b.textContent,.7))
+ if(!errors){let o=get();put({...o,spoken:(o.spoken||0)+1})}
  })
 }
 function dialog(){
@@ -175,24 +225,27 @@ function dialog(){
  if(!answer||current.busy||form.hidden)return
  current.busy=true;box.disabled=true;$('#axmic').disabled=true;form.querySelector('button').disabled=true
  const turn=++current.turn
+ const usingAI=!!$("#axai")?.checked
+ if($("#axai"))$("#axai").disabled=true
  let reply=prompts[turn]||'Well done! Try the next conversation tomorrow.'
  status.textContent=''
- if($('#axai')?.checked){
+ if(usingAI){
  status.textContent='Ziyo javob tayyorlamoqda…'
  try{
- const message='English practice. Respond in simple English only, gently correct one mistake and ask one related follow-up. Maximum 35 words. Teacher: '+before+' Student: '+answer
+ const message='English practice. Respond in simple English only, gently correct one mistake and ask one related follow-up. Maximum 35 words. Teacher: '+before.slice(0,420)+' Student: '+answer
  const res=await fetch('/api/ziyo-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:current.history}),signal:AbortSignal.timeout(35000)})
  const data=await res.json()
- if(!res.ok||!data.reply)throw Error()
+ if(!res.ok||!data.reply){status.textContent=data.error||'Ziyo javob bermadi.';throw Error()}
  reply=data.reply.slice(0,600);current.history=[...current.history,{question:message,reply}].slice(-3)
  status.textContent='Ziyo AI'
- }catch{status.textContent='AI javobi mavjud emas. Tayyor suhbat davom etadi.'}
+ }catch{if(!line.isConnected)return;if(status.textContent.includes('tayyorlamoqda'))status.textContent='AI javobi mavjud emas.';status.textContent+=' Tayyor suhbatga qaytildi.';$('#axai').checked=false}
  }
  if(call!==current||!line.isConnected)return
  current.busy=false;box.value='';box.disabled=false;$('#axmic').disabled=false;form.querySelector('button').disabled=false
  $('#axchat').insertAdjacentHTML('afterbegin','<p>'+safe(before)+'<br><b>'+safe(answer)+'</b></p>')
  line.textContent=reply;if(p.narrate!==false)speak(reply)
- if(turn>=4&&!$('#axai')?.checked){form.hidden=true;$('#axmic').hidden=true;cameraOff()}
+ if($('#axai'))$('#axai').disabled=false
+ if(turn>=4&&(!usingAI||status.textContent!=='Ziyo AI')){form.hidden=true;$('#axmic').hidden=true;cameraOff();if($('#axai'))$('#axai').disabled=true;$('#axchat').insertAdjacentHTML('afterbegin',action('Qayta boshlash','dialog()','wide'))}
  }
  if(p.narrate!==false)speak(prompts[0])
 }
@@ -243,18 +296,26 @@ async function mobile(){
  const out=$('#axstatus'),info=$('#axready')
  $('#axinstall').onclick=async()=>{if(installEvent){await installEvent.prompt();installEvent=null}else info.textContent='Brauzer menyusidan bosh ekranga qo‘shing.'}
  if($('#axpush')){
- $('#axpush').onclick=async()=>{
+ const on=$('#axpush'),off=$('#axoff'),clock=$('#axtime')
+ const busy=v=>{on.disabled=off.disabled=clock.disabled=v}
+ busy(true)
+ api('status').then(({time})=>{if(time){clock.value=time;out.textContent='Faol eslatma · '+time}else out.textContent='Eslatma o‘chirilgan.'}).catch(()=>{out.textContent='Eslatma holatini olib bo‘lmadi.'}).finally(()=>busy(false))
+ on.onclick=async()=>{
  const time=$('#axtime').value
  if(!time||!('Notification'in window)||!('PushManager'in window)||!navigator.serviceWorker?.controller){out.textContent='Vaqtni tanlang. Xizmat tayyor bo‘lmasa ilovani qayta oching.';return}
  try{
+ busy(true)
  if(await Notification.requestPermission()!=='granted'){out.textContent='Bildirishnomaga ruxsat berilmadi.';return}
  const {pub}=await api('key'),reg=await navigator.serviceWorker.ready
- const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pub})
+ const decoded=Uint8Array.from(atob(pub.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(pub.length/4)*4,'=')),x=>x.charCodeAt(0))
+ let sub=await reg.pushManager.getSubscription()
+ if(sub?.options?.applicationServerKey&&new Uint8Array(sub.options.applicationServerKey).some((x,k)=>decoded[k]!==x)){await sub.unsubscribe();sub=null}
+ sub??=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decoded})
  await api('remind',{time,endpoint:sub.endpoint})
  out.textContent='Kunlik eslatma saqlandi · '+time
- }catch{out.textContent='Eslatma saqlanmadi. Brauzer va tarmoqni tekshiring.'}
+ }catch{out.textContent='Eslatma saqlanmadi. Brauzer va tarmoqni tekshiring.'}finally{busy(false)}
  }
- $('#axoff').onclick=async()=>{try{await api('remind',{time:null});out.textContent='Eslatma o‘chirildi.'}catch{out.textContent='O‘chirilmadi. Qayta urinib ko‘ring.'}}
+ off.onclick=async()=>{busy(true);try{await api('remind',{time:null});out.textContent='Eslatma o‘chirildi.'}catch{out.textContent='O‘chirilmadi. Qayta urinib ko‘ring.'}finally{busy(false)}}
  }
  try{info.textContent=(await caches.match('/atlas-offline.html'))?'✓ Oflayn mashqlar saqlandi':'Oflayn nusxa hali tayyor emas.'}catch{info.textContent='Oflayn xotira mavjud emas.'}
 }
