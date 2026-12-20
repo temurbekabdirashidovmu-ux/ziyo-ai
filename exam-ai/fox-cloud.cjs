@@ -38,7 +38,7 @@ async function remove(sub){
  if(meta){
  const clock='clock-'+createHash('sha256').update('remind:'+sub).digest('hex')+'.json'
  const reminder=await store('object/authenticated/'+bucket+'/'+clock+'?v='+Date.now())
- await store('object/'+bucket,'DELETE',{prefixes:[pathFor(sub),clock,...(reminder?.path?[reminder.path]:[])]})
+ await store('object/'+bucket,'DELETE',{prefixes:[pathFor(sub),'class-'+createHash('sha256').update('class:'+sub).digest('hex')+'.json',clock,...(reminder?.path?[reminder.path]:[])]})
  }
  })
 }
