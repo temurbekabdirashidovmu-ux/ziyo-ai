@@ -221,7 +221,7 @@ function localQuestion(){
 
 let life=null,until=0,sending=false,started=false,refreshing=false,identity
 function talk(text,manual=false){
- if(!manual&&!p.narrate)return
+ if(!manual&&p.narrate===false)return
  if(window.foxSpeech)return window.foxSpeech.speak(text)
  if(!window.speechSynthesis){if(manual)alert('Bu brauzerda ovoz mavjud emas.');return}
  speechSynthesis.cancel()
@@ -235,19 +235,19 @@ function talk(text,manual=false){
  speechSynthesis.speak(line)
 }
 function toggleFox(){
- p.narrate=!p.narrate;save()
+ p.narrate=p.narrate===false;save()
  if(p.narrate)talk('Salom! Men Exam Fox. Bugun '+course.name+' fanidan '+p.goal+' ball yig‘amiz.',true)
  else {window.foxSpeech?.stop();window.speechSynthesis?.cancel()}
  goAfterSpeech()
 }
-function goAfterSpeech(){document.querySelectorAll('.fox-voice').forEach(b=>b.textContent=p.narrate?'🔊 Fox ovozi: faol':'🔈 Foxni tinglash')}
-const foxControl=()=>btn(p.narrate?'🔊 Fox ovozi: faol':'🔈 Foxni tinglash','toggleFox()','mini fox-voice')
+function goAfterSpeech(){document.querySelectorAll('.fox-voice').forEach(b=>b.textContent=p.narrate!==false?'🔊 Ovozni o‘chirish':'🔇 Ovozni yoqish')}
+const foxControl=()=>btn(p.narrate!==false?'🔊 Ovozni o‘chirish':'🔇 Ovozni yoqish','toggleFox()','mini fox-voice')
 function paint(){
  if(!life)return
  $('#lives').textContent='❤️ '+(life.left===null?'∞':life.left+'/3')
  $('#lives').title=life.plan.toUpperCase()+' · 3 xatodan keyin 1 soat tanaffus'
  const ad=$('#sponsor')
- ad.hidden=life.plan!=='free'||tab!==0||!!quiz||(!$('.hero')&&!$('#welcome'))
+ ad.hidden=ad.dataset.closed==='yes'||life.plan!=='free'||tab!==0||!!quiz||(!$('.hero')&&!$('#welcome'))
  if($('#countdown')){
  const secs=Math.max(0,Math.ceil((until-Date.now())/1000))
  $('#countdown').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
@@ -377,7 +377,12 @@ function renameFox(){p.alias=$('#alias').value.trim().slice(0,20);save();go(0)}
 function shortcuts(){
  return `<div class="card"><h2>Exam AI bo‘limlari</h2><div class="tools">${[['/?hub=1','🏠 Barcha bo‘limlar'],['/?page=quiz','📝 Testlar'],['/?page=skills','🎙 Speaking / Writing'],['/?mock=1','⏱ Imtihon'],['/?ziyo=1','🤖 Ziyo AI'],['/?page=history','📊 Natijalar'],['/?challenge=1','⚡ Challenge'],['/?plans=1','⭐ Obunalar'],['/?benchmark=1','📋 IELTS'],['/?hub=1#fox-plan','📆 Haftalik reja']].map(([url,title])=>'<a href="'+url+'">'+title+'</a>').join('')}</div><a href="/?login=1" class="btn wide">${identity==='guest'?'Google orqali kirish →':'Hisobni boshqarish →'}</a></div>`
 }
+let greeted=false
 function welcome(){
+ if(!greeted){
+  greeted=true
+  queueMicrotask(()=>{if($('#welcome')&&!document.hidden)talk('Salom! Men Foksman. Bugun qaysi fanni o‘rganamiz?')})
+ }
  const nick=safe(p.alias)
  const d=today()
  view(`<div class="welcome" id="welcome"><div>
@@ -446,7 +451,7 @@ function coachPanel(r,ok){
  if(!res.ok||!data.reply)throw Error(data.error||'Ziyo bilan aloqa yo‘q.')
  history=[...history,{question:message,reply:data.reply.slice(0,1600)}].slice(-3)
  text.textContent=data.reply
- if(box.isConnected&&p.narrate)talk(data.reply)
+ if(box.isConnected&&p.narrate!==false)talk(data.reply)
  if(Number.isFinite(data.remaining))status.textContent='Bugun yana '+data.remaining+' ta so‘rov qoldi.'
  }catch(e){text.textContent=e.name==='Error'?e.message:'Keyinroq qayta urinib ko‘ring.'}
  finally{controls.querySelectorAll('button').forEach(b=>b.disabled=false)}
