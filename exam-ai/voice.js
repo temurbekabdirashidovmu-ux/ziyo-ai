@@ -11,6 +11,7 @@
  }
  function stop(){
  sequence++
+ hint('')
  if(source){try{source.stop()}catch{}source=null}
  window.speechSynthesis?.cancel()
  document.querySelectorAll('.talking').forEach(el=>el.classList.remove('talking'))
@@ -27,13 +28,17 @@
  hint('Qurilma ovozi')
  speechSynthesis.speak(l)
  }
+ const unlock=()=>{if(ctx?.state==='suspended')ctx.resume().catch(()=>{})}
+ for(const event of ['pointerdown','touchend','click','keydown'])document.addEventListener(event,unlock,true)
  async function speak(text){
  stop()
  const id=sequence,m=document.querySelector('main .fox')
  text=text.replace(/\bXP\b/g,'tajriba balli').replace(/−/g,' minus ').replace(/×/g,' karra ').replace(/÷/g,' bo‘lingan ').replace(/→/g,', ').replace(/\bFox\b/g,'Foks')
  try{
  ctx??=new (window.AudioContext||window.webkitAudioContext)()
+ if(ctx.state==='suspended')hint('Ovoz uchun ekranga teging')
  await ctx.resume()
+ if(sequence!==id)return
  hint('Ovoz tayyorlanmoqda…')
  ready??=setup()
  const {ort,frontend,model}=await ready
