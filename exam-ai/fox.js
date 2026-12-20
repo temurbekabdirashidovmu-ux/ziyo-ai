@@ -66,15 +66,15 @@ function voice(){if(blocked())return;let r=mix(course.units[2].rows)[0]
  let rec=new Rec();rec.lang=course.lang;rec.onresult=e=>{let t=e.results[0][0].transcript;out.textContent=(norm(t)===norm(r.q)?'✅ Mos keldi. ':'Qayta urinib ko‘ring. ')+t};rec.onerror=()=>out.textContent='Nutq aniqlanmadi. Mikrofon ruxsatini tekshiring.';out.textContent='Tinglayapman…';rec.start()}
 }
 const norm=t=>t.toLowerCase().trim().replace(/[‘’`ʻ]/g,"'").replace(/[.?!,]/g,'').replace(/\s+/g,' ')
-function start(mode,list){
+function start(mode,list,groupToken){
  if(main.querySelector('.axsea'))islandLesson=true
  if(blocked())return
- if(mode>=0&&paused(p.c,mode)){resumeFox(p.c,mode);return}
+ if(mode>=0&&paused(p.c,mode)){resumeFox(p.c,mode,groupToken);return}
  talk("Boshladik! Har bir savolni diqqat bilan o‘qing.")
  if(mode===-7)list=course.units.slice(0,4).flatMap(u=>mix(u.rows).slice(0,3))
  let all=course.units.flatMap(u=>u.rows),rows=list||mix(mode>=0?course.units[mode].rows:mode===-2?errors():mode===-6?all.filter(r=>r.q.includes(" ")):all).slice(0,mode===-1?12:6)
  if(!rows.length){view('<div class="card center">'+fox+'<h2>Hozircha xato yo‘q!</h2>'+back()+'</div>');return}
- activity=Date.now();quiz={answers:[],mode,rows,i:0,score:0,wrong:[],end:Date.now()+60000}
+ activity=Date.now();quiz={answers:[],classToken:groupToken,mode,rows,i:0,score:0,wrong:[],end:Date.now()+60000}
  if(mode===-3)timer=setInterval(()=>{if(sending)return;if(Date.now()>=quiz.end)finish();else if($('#clock'))$('#clock').textContent=Math.ceil((quiz.end-Date.now())/1000)+' s'},250)
  question()
 }
@@ -585,7 +585,7 @@ setInterval(()=>{if(!document.hidden&&started&&identity!=='guest')syncProfiles()
 
 function checkpoint(){
  if(quiz.mode<0)return
- const data={c:p.c,u:quiz.mode,order:quiz.rows.map(r=>r.id),attempts:quiz.rows.slice(0,quiz.i+1).map(r=>quiz.wrong.find(w=>w.id===r.id)?.attemptText??null),marks:quiz.rows.slice(0,quiz.i+1).map(r=>quiz.passed?.includes(r.id)?1:0),time:Date.now()}
+ const data={c:p.c,u:quiz.mode,classToken:quiz.classToken,order:quiz.rows.map(r=>r.id),attempts:quiz.rows.slice(0,quiz.i+1).map(r=>quiz.wrong.find(w=>w.id===r.id)?.attemptText??null),marks:quiz.rows.slice(0,quiz.i+1).map(r=>quiz.passed?.includes(r.id)?1:0),time:Date.now()}
  try{localStorage.setItem(key+'.pause.'+p.c+'.'+quiz.mode,JSON.stringify(data))}catch{}
 }
 function paused(c,u){
@@ -593,7 +593,7 @@ function paused(c,u){
  if(!x||x.c!==c||x.u!==u||!Array.isArray(x.order)||x.order.length!==6||new Set(x.order).size!==6||!x.order.every(id=>Number.isInteger(id)&&Math.floor(id/6)===u)||!Array.isArray(x.marks)||!x.marks.length||x.marks.length>6||!x.marks.every(m=>m===0||m===1))return null
  return x
 }
-function resumeFox(c,u){
+function resumeFox(c,u,groupToken){
  if(blocked())return
  const x=paused(c,u)
  if(!x){go(0);return}
@@ -601,8 +601,9 @@ function resumeFox(c,u){
  const rows=x.order.map(id=>course.units[u].rows[id%6])
  const passed=[],wrong=[],answers=[]
  x.marks.forEach((ok,i)=>{let r=rows[i];if(ok)passed.push(r.id);else{const v=x.attempts?.[i];wrong.push(typeof v==='string'||typeof v==='number'?{...r,attemptText:v}:r)}answers[r.id%6]=ok?r.a:null})
- quiz={mode:u,rows,passed,wrong,answers,i:x.marks.length,score:passed.length,lock:false}
+ quiz={mode:u,rows,passed,wrong,answers,classToken:/^[a-f0-9]{64}\.[a-f0-9]{32}$/.test(x.classToken)?x.classToken:undefined,i:x.marks.length,score:passed.length,lock:false}
  activity=Date.now()
+ if(groupToken)quiz.classToken=groupToken
  if(quiz.i===6)finish();else question()
 }
 function resumePanel(){
@@ -773,7 +774,12 @@ function foxAssignment(){
  return '<section class="card"><small>TOPSHIRIQ · '+safe(courses[c].name)+'</small><h2>'+safe(lesson.title)+'</h2>'+(m[3]?'<p>Guruh topshirig‘i · Natijani yuborish ixtiyoriy. Yuborish uchun avval hisobga kiring.</p>':'')+btn('Darsni ochish →','openAssignment('+c+','+u+')','primary wide')+btn('Yopish','dismissLesson()','mini')+'</section>'
 }
 function dismissLesson(){history.replaceState(null,'',location.pathname+location.search);go(0)}
-function openAssignment(c,u){if(blocked())return;p.c=c;save();start(u);if(quiz&&location.hash.startsWith('#lesson-'+c+'-'+u+'~')&&foxAssignment())quiz.classToken=location.hash.split('~')[1]}
+function openAssignment(c,u){
+ if(blocked())return
+ p.c=c;save()
+ const token=location.hash.startsWith('#lesson-'+c+'-'+u+'~')&&foxAssignment()?location.hash.split('~')[1]:undefined
+ start(u,undefined,token)
+}
 function shareLink(url){
  return '<label>Havola<input class="wide" id="fxLink" readonly value="'+safe(url)+'"></label>'+btn('Havolani nusxalash','copyFoxLink()','primary wide')+'<p role="status" id="fxCopied"></p>'
 }
@@ -790,11 +796,52 @@ function teacherLink(c=p.c,u=0){
  view('<section class="center card">'+back()+'<h1>O‘qituvchi uchun topshiriq</h1><label>Fan<select class="wide" onchange="teacherLink(+this.value,0)">'+courses.map((x,i)=>'<option value="'+i+'" '+(i===c?'selected':'')+'>'+safe(x.name)+'</option>').join('')+'</select></label><label>Mavzu<select class="wide" onchange="teacherLink('+c+',+this.value)">'+courses[c].units.map((x,i)=>'<option value="'+i+'" '+(i===u?'selected':'')+'>'+safe(x.title)+'</option>').join('')+'</select></label><p>'+item.rows.length+' savol · Oddiy havola natijalarni yig‘maydi.</p>'+shareLink(location.origin+'/#lesson-'+c+'-'+u)+'<details><summary>Savollarni ko‘rish</summary><ol>'+item.rows.map(r=>'<li>'+safe(r.q)+'</li>').join('')+'</ol></details><section id="classDesk" aria-live="polite">'+(identity==='guest'?'<h2>Onlayn topshiriqlar</h2><p>Guruh natijalarini ko‘rish uchun hisobga kiring.</p><a href="/?login=1">Google orqali kirish</a>':'')+'</section></section>')
  classPanel(c,u)
 }
+function familyNumbers(){
+ return Array.from({length:7},(_,i)=>{
+ const v=p.days[day()-6+i]||{}
+ return [v.seconds||0,v.good||0,v.xp||0,v.perfect||0]
+ })
+}
+function familyControls(){
+ if(identity==='guest')return '<p>Ota-onangizga hisobot havolasini berish uchun hisobga kiring.</p><a class="btn wide" href="/?login=1">Google orqali kirish</a>'
+ return '<section class="card"><h2>Ota-onaga ulashish</h2><p>Faqat so‘nggi 7 kunning daqiqalari, to‘g‘ri javoblari, XP va xatosiz mashqlari ulashiladi. Keyingi mashqlar avtomatik qo‘shilmaydi.</p><p>Havola 24 soat amal qiladi. Birinchi ochgan boshqa hisobga bog‘lanadi. Faqat ota-onangizga bering.</p><div id="familyStatus" aria-live="polite"></div></section>'
+}
+async function familyManage(action='status'){
+ if(identity==='guest')return
+ const el=$('#familyStatus')
+ if(!el||el.getAttribute('aria-busy')==='true')return
+ el.setAttribute('aria-busy','true')
+ el.textContent='Tekshirilmoqda…'
+ try{
+ const data=await classCall('family-'+action,action==='publish'?{week:familyNumbers()}:{})
+ if(!el.isConnected)return
+ el.innerHTML=data.token?'<p>'+(data.opened?'Hisobot ochilgan':'Hali ochilmagan')+' · '+new Date(data.until).toLocaleString('uz-UZ')+' gacha</p>'+shareLink(location.origin+'/#family-'+data.token)+btn('Ulashishni to‘xtatish','familyManage(&quot;stop&quot;)'):(action==='stop'?'<p>Havola yopildi.</p>':'')+btn('24 soatlik havola yaratish','familyManage(&quot;publish&quot;)','primary wide')
+ }catch(e){el.innerHTML='<p>'+safe(e.message)+'</p>'+btn('Qayta tekshirish','familyManage()')}
+ finally{el.removeAttribute('aria-busy')}
+}
+function familyInbox(){
+ const m=/^#family-([a-f0-9]{64}\.[a-f0-9]{32})$/.exec(location.hash)
+ if(!m)return false
+ view('<section class="card center">'+btn('Bosh sahifa','dismissLesson()','mini')+'<h1>Ota-ona hisoboti</h1><div id="familyInbox" aria-live="polite">'+(identity==='guest'?'<p>O‘z Google hisobingizga kiring, so‘ng sizga kelgan havolani qayta oching.</p><a href="/?login=1">Kirish</a>':'<p>Ochilgach hisobot faqat joriy Google hisobiga bog‘lanadi. Havolani boshqalarga bermang.</p>'+btn('Hisobotni ochish','familyRead()','primary wide'))+'</div></section>')
+ return true
+}
+async function familyRead(){
+ const el=$('#familyInbox')
+ const token=location.hash.slice(8)
+ el.textContent='Yuklanmoqda…'
+ try{
+ const {week,day:last,until}=await classCall('family-read',{token})
+ if(!el.isConnected)return
+ const sum=i=>week.reduce((s,row)=>s+row[i],0)
+ el.innerHTML='<small>7 KUN · '+new Date(until).toLocaleString('uz-UZ')+' gacha</small><h2>'+Math.floor(sum(0)/60)+' daqiqa · '+sum(1)+' ta to‘g‘ri javob</h2><p>'+sum(2)+' XP · '+sum(3)+' ta xatosiz mashq</p><table style="width:100%;font-size:14px"><thead><tr><th>Sana</th><th>Daq.</th><th>To‘g‘ri</th><th>XP</th><th>Xatosiz</th></tr></thead><tbody>'+week.map((r,i)=>'<tr><th style="padding:9px 0">'+new Date((last-6+i)*86400000).toISOString().slice(5,10).split('-').reverse().join('.')+'</th>'+r.map((n,k)=>'<td>'+safe(k===0?Math.floor(n/60):n)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ }catch(e){el.innerHTML='<p>'+safe(e.message)+'</p>'+btn('Qayta tekshirish','familyRead()')}
+}
 function familyWeek(){
  const days=Array.from({length:7},(_,i)=>day()-6+i),values=days.map(n=>p.days[n]||{})
  const sum=k=>values.reduce((s,v)=>s+(Number(v[k])||0),0)
  const max=Math.max(1,...values.map(v=>v.xp||0))
- view('<section class="center card">'+back()+'<small> OXIRGI 7 KUN · '+label()+'</small><h1>Ota-ona hisoboti</h1><p>Tanlangan profil · barcha fanlar</p><h2>'+Math.floor(sum('seconds')/60)+' daqiqa · '+sum('good')+' ta to‘g‘ri javob</h2><p>'+sum('xp')+' XP · '+sum('perfect')+' ta xatosiz mashq</p>'+days.map((n,i)=>'<div class="fxDay"><span>'+new Date(n*86400000).toISOString().slice(5,10).split('-').reverse().join('.')+'</span>'+bar(values[i].xp||0,max)+'<b>'+(values[i].xp||0)+' XP</b></div>').join('')+'<p>Takrorlash kerak: '+courses.reduce((s,_,i)=>s+due(i).length,0)+' ta savol.</p>'+btn('Profil tanlash','profiles()')+btn('Dars natijalari','reportFox()')+'</section>')
+ view('<section class="center card">'+back()+'<small> OXIRGI 7 KUN · '+label()+'</small><h1>Ota-ona hisoboti</h1><p>Tanlangan profil · barcha fanlar</p><h2>'+Math.floor(sum('seconds')/60)+' daqiqa · '+sum('good')+' ta to‘g‘ri javob</h2><p>'+sum('xp')+' XP · '+sum('perfect')+' ta xatosiz mashq</p>'+days.map((n,i)=>'<div class="fxDay"><span>'+new Date(n*86400000).toISOString().slice(5,10).split('-').reverse().join('.')+'</span>'+bar(values[i].xp||0,max)+'<b>'+(values[i].xp||0)+' XP</b></div>').join('')+'<p>Takrorlash kerak: '+courses.reduce((s,_,i)=>s+due(i).length,0)+' ta savol.</p>'+btn('Profil tanlash','profiles()')+btn('Dars natijalari','reportFox()')+familyControls()+'</section>')
+ familyManage()
 }
 function weekPlan(){
  const pending=due(p.c).length,n=next(),minutes=p.minutes||10
@@ -830,8 +877,8 @@ const fxStyle=document.createElement('style')
 fxStyle.textContent='.fxTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px auto}.fxTools button{min-width:0;white-space:normal;overflow-wrap:anywhere;margin:0;padding:12px 6px;font-size:clamp(13px,2vw,16px)}.fxDay{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;margin:15px 0}.fxDay progress{width:100%;min-width:0;margin:0}.fxUpgrade{display:flex;justify-content:center;margin:10px auto 18px}.fxUpgrade a{display:inline-flex;align-items:center;justify-content:center;text-align:center;border-radius:999px;padding:13px 24px;color:#fff;background:linear-gradient(110deg,#4937b3,#7430a3);font-weight:800;text-decoration:none;box-shadow:0 4px 0 #321d70}.fxUpgrade a:active{transform:translateY(2px)}@media(max-width:520px){.fxUpgrade a{font-size:15px}.card select,#fxLink{min-width:0;max-width:100%;box-sizing:border-box}.fxDay{font-size:13px}}'
 document.head.append(fxStyle)
 function mobileShortcut(){
- if(!started||quiz)return
- const open=new Map([['#week',weekPlan],['#review',reviewCenter],['#teacher',teacherLink]]).get(location.hash)
+ if(!started||quiz||familyInbox())return
+ const open=new Map([['#family',familyWeek],['#week',weekPlan],['#review',reviewCenter],['#teacher',teacherLink]]).get(location.hash)
  if(!open)return
  window.history.replaceState(null,'',location.pathname+location.search)
  open()
