@@ -152,7 +152,11 @@ function joined(a,b){
  if(b.study){
  if(!study||b.study.start>study.start)study=b.study
  else if(study.start===b.study.start){
- const other=b.study,done={...other.done},tasks=Object.keys(study.done).length>Object.keys(done).length?study.tasks.slice():other.tasks.slice()
+ const other=b.study,done={...other.done}
+ // A second mock on the same day can revise future lessons without adding a completed day.
+ const extraDays=Object.keys(study.done).length-Object.keys(done).length
+ const newerExam=(a.exams?.[0]?.at??0)>(b.exams?.[0]?.at??0)
+ const tasks=(extraDays>0||(extraDays===0&&newerExam)?study:other).tasks.slice()
  for(const [k,v] of Object.entries(study.done)){
  if(done[k]==null||v>done[k]){done[k]=v;tasks[k]=study.tasks[k]}
  }
@@ -227,7 +231,7 @@ async function syncAcademy(refresh=true,c=p.c){
  put(all)
  if(JSON.stringify(portable(stat(c)))!==after||stat(c).pendingAcademy)throw Error()
  }
- if(after!==before&&refresh&&visible()&&$('#axsync')&&!$('#axadvice')?.textContent)mentor(false)
+ if(after!==before&&refresh&&visible()&&$('#axmentorSync')&&!$('#axadvice')?.textContent)mentor(false)
  academyRetries.delete(id)
  status('✓ Hisob bilan tekshirildi · oxirgi 5 ta sinov va joriy reja. Tugallanmagan sinov shu qurilmada qoladi.')
  return
@@ -303,7 +307,7 @@ function mentor(refresh=true){
  html+='<p>Sinovni yakunlang yoki mashq ishlang. Natijalar asosida tavsiya olasiz.</p>'
  if(signedIn())html+='<button class="wide" id="axmentor" onclick="Atlas.advice()">Ziyo AI bilan birinchi dars · Go / Premium</button><small>1 ta AI so‘rovi. Tanlangan fan yuboriladi.</small><p role="status" id="axadvice" style="white-space:pre-wrap"></p>'
  }
- page('Shaxsiy AI ustoz',syncLabel()+html+'<h2>30 kunlik reja</h2>'+timetable(v)+plan(v))
+ page('Shaxsiy AI ustoz','<div id="axmentorSync">'+syncLabel()+'</div>'+html+'<h2>30 kunlik reja</h2>'+timetable(v)+plan(v))
  if(refresh)syncAcademy()
 }
 async function advice(){
