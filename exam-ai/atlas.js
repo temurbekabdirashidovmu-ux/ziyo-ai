@@ -8,8 +8,13 @@ function face(i){
  return '<svg class="axpet" viewBox="0 0 100 102" role="img" aria-label="'+chars[i]+' · '+animal[i]+'"><path fill="'+(i===10?'#253151':c)+'" d="'+ears[i]+'"/><rect x="10" y="18" width="80" height="74" rx="35" fill="'+(i===9?'#ffe490':c)+'"/><ellipse cx="50" cy="63" rx="32" ry="25" fill="#fff7e9"/>'+[33,67].map(x=>'<circle cx="'+x+'" cy="49" r="15" fill="'+(i===10?'#273756':'#fff')+'"/><g class="axeye"><circle cx="'+x+'" cy="49" r="8" fill="#19223c"/><circle cx="'+(x+2)+'" cy="46" r="3" fill="white"/></g>').join('')+'<path d="M44 60L56 60L50 66Z" fill="'+([3,6].includes(i)?'#fe9d1d':'#1f2e43')+'"/><path class="axlip" d="M40 70Q50 84 60 70Z" fill="#bd4361" stroke="#4d273d" stroke-width="2"/></svg>'
 }
 const get=()=>readJSON(key+'.atlas',{}),put=o=>{try{localStorage.setItem(key+'.atlas',JSON.stringify(o))}catch{}}
-function stat(){let o=get();return o[p.c]||{theta:0,count:0,ok:0,weak:[0,0,0,0,0],due:[],seen:[],level:null}}
-function persist(v){let o=get();o[p.c]=v;put(o)}
+function stat(c=p.c){let o=get();return o[c]||{theta:0,count:0,ok:0,weak:[0,0,0,0,0],due:[],seen:[],level:null}}
+function persist(v){
+ const o=get(),prev=o[p.c]
+ delete v.pendingAcademy
+ if(signedIn()&&(prev?.pendingAcademy||JSON.stringify(portable(prev||{}))!==JSON.stringify(portable(v))))v.pendingAcademy=true
+ o[p.c]=v;put(o)
+}
 const buddy=()=>Math.max(0,Math.min(11,Number(get().buddy)||0))
 const action=(label,command,cls='')=>btn(label,'Atlas.'+command,cls)
 const card=(title,body)=>'<section class="card ax"><small>EXAM AI · '+course.name+'</small><h1>'+title+'</h1>'+body+'</section>'
@@ -34,11 +39,13 @@ function page(title,content){
  view(card(title,'<div class="axback">'+action('← Markaz','hub()','mini')+btn('Fanlar','go(0)','mini')+'</div>'+content))
 }
 function entry(){
+ retryAcademy()
  const canInstall=window.ExamInstall&&!navigator.standalone&&!window.Capacitor?.isNativePlatform?.()&&!matchMedia('(display-mode: standalone)').matches
  if(canInstall)queueMicrotask(window.ExamInstall.sync)
  const install=canInstall?'<button id="axinstall" type="button" class="wide" onclick="ExamInstall.start()">Ilovani o‘rnatish</button>':''
  return install+'<div class="axentry">'+face(buddy())+'<div><b>Fox akademiyasi</b><small>Daraja testi · Liga · Jonli suhbat</small></div>'+action('Ochish →','hub()','primary')+'</div>'}
 function hub(){
+ retryAcademy()
  cancel();window.foxSpeech?.stop();clearInterval(timer);quiz=null;room=null;epoch++
  const v=stat()
  view(card('Fox akademiyasi','<div class="row">'+btn('← Fanlar','go(0)','mini')+select().replace('go(tab)','Atlas.hub()')+'</div><div class="axentry">'+face(buddy())+'<div><b>'+chars[buddy()]+' bilan mashq</b><small>'+v.count+' javob · '+v.ok+' to‘g‘ri · '+(v.level||'Darajani aniqlang')+'</small></div></div>'+mentorCard(v)+dailyCard(v)+shortcuts(v)+'<div class="axgrid axmenu">'+[
@@ -136,9 +143,10 @@ function syncLabel(){
  return signedIn()?'<small role="status" id="axsync">Sinovlar va reja tekshirilmoqda…</small>'+action('Hisob bilan sinxronlash','syncAcademy()','wide mini'):'<small>Mehmon · natijalar faqat shu brauzerda. Qurilmalar orasida saqlash uchun mashqdan oldin hisobga kiring.</small><a href="/?login=1">Google bilan kirish</a>'
 }
 function portable(v){return {exams:v.exams||[],study:v.study}}
+function examKey(r){return JSON.stringify([r.at,r.by,r.mistakes,r.timeout])}
 function joined(a,b){
  if(!b)return portable(a)
- const exams=[...new Map([...b.exams,...(a.exams||[])].map(r=>[r.at,r])).values()].sort((x,y)=>y.at-x.at).slice(0,5)
+ const exams=[...new Map([...b.exams,...(a.exams||[])].map(r=>[examKey(r),r])).values()].sort((x,y)=>y.at-x.at||(examKey(x)<examKey(y)?-1:1)).slice(0,5)
  let study=a.study
  if(b.study){
  if(!study||b.study.start>study.start)study=b.study
@@ -152,12 +160,29 @@ function joined(a,b){
  }
  return {exams,study}
 }
-const academyJobs=new Map()
-async function syncAcademy(refresh=true){
+const academyJobs=new Map(),academyRetries=new Map()
+function deferSync(id,c){
+ if(typeof setTimeout!=='function'||!stat(c).pendingAcademy)return
+ const n=academyRetries.get(id)||0
+ if(n>=3)return
+ academyRetries.set(id,n+1)
+ setTimeout(()=>{
+ if(signedIn()&&key+':'+c===id&&academyRetries.get(id)===n+1&&stat(c).pendingAcademy&&!academyJobs.has(id))syncAcademy(true,c)
+ },[12000,45000,120000][n])
+}
+function retryAcademy(){
+ if(!signedIn()||typeof key!=='string'||!key||!p)return
+ const o=get()
+ for(let c=0;c<5;c++)if(o[c]?.pendingAcademy)syncAcademy(true,c)
+}
+window.addEventListener('online',retryAcademy)
+window.addEventListener('focus',retryAcademy)
+async function syncAcademy(refresh=true,c=p.c){
  if(!signedIn())return
- const owner=key,c=p.c,account=identity,scope=activeSlot+'-'+c,id=owner+':'+c
- const current=()=>owner===key&&c===p.c&&identity===account
- const status=s=>{if(current()&&$('#axsync'))$('#axsync').textContent=s}
+ const owner=key,account=identity,scope=activeSlot+'-'+c,id=owner+':'+c
+ const current=()=>owner===key&&identity===account
+ const visible=()=>current()&&c===p.c
+ const status=s=>{if(visible()&&$('#axsync'))$('#axsync').textContent=s}
  if(academyJobs.has(id)){academyJobs.get(id).again=true;return}
  const job={};academyJobs.set(id,job)
  const headers={'X-Fox-Account':account,'X-Fox-Academy':scope}
@@ -175,16 +200,16 @@ async function syncAcademy(refresh=true){
  const remote=await request()
  if(!current())return
  if(!remote)continue
- const v=stat(),before=JSON.stringify(portable(v)),merged=joined(v,remote.data)
+ const v=stat(c),before=JSON.stringify(portable(v)),merged=joined(v,remote.data)
  const after=JSON.stringify(merged)
  if((merged.study||merged.exams.length)&&after!==JSON.stringify(remote.data)){
  if(!await request({version:remote.version,data:merged}))continue
  }
  if(!current())return
- const latest=stat()
+ const latest=stat(c)
  if(JSON.stringify(portable(latest))!==before)continue
  if(after!==before){
- const imported=merged.exams.filter(r=>!(latest.exams||[]).some(x=>x.at===r.at)).reverse()
+ const imported=merged.exams.filter(r=>!(latest.exams||[]).some(x=>examKey(x)===examKey(r))).reverse()
  for(const r of imported){
  latest.count+=30;latest.ok+=r.hits
  const rows=[]
@@ -193,16 +218,22 @@ async function syncAcademy(refresh=true){
  latest.due=[...new Set([...latest.due,...r.mistakes.map(x=>x[0])])].slice(-40)
  }
  Object.assign(latest,merged)
- persist(latest)
- if(JSON.stringify(portable(stat()))!==after)throw Error()
- if(refresh&&$('#axsync')&&!$('#axadvice')?.textContent)mentor(false)
  }
+ if(after!==before||latest.pendingAcademy){
+ const all=get()
+ delete latest.pendingAcademy
+ all[c]=latest
+ put(all)
+ if(JSON.stringify(portable(stat(c)))!==after||stat(c).pendingAcademy)throw Error()
+ }
+ if(after!==before&&refresh&&visible()&&$('#axsync')&&!$('#axadvice')?.textContent)mentor(false)
+ academyRetries.delete(id)
  status('✓ Hisob bilan tekshirildi · oxirgi 5 ta sinov va joriy reja. Tugallanmagan sinov shu qurilmada qoladi.')
  return
  }
  throw Error()
- }catch{status('Hisob bilan sinxronlanmadi. Internetni tekshirib, qayta urinib ko‘ring.')}
- finally{academyJobs.delete(id);if(job.again&&current())syncAcademy()}
+ }catch{if(current())deferSync(id,c);status('Hisobga ulanib bo‘lmadi. Saqlanmagan o‘zgarishlar internet tiklanganda qayta yuboriladi.')}
+ finally{academyJobs.delete(id);if(job.again&&current())syncAcademy(true,c)}
 }
 
 function mentorCard(v){
@@ -579,7 +610,7 @@ function checkpoint(r,id){
 }
 function ask(){
  const r=sessionRun,v=r.v,j=r.rows.length
- if(r.owner!==key||r.c!==p.c)return hub()
+ if(r.owner!==key||r.c!==p.c||JSON.stringify(portable(stat()))!==JSON.stringify(portable(v)))return hub()
  if(r.slot==='daily'&&r.day!==studyDay())return hub()
  if(j===r.total){
  if(r.finished)return report()
@@ -630,6 +661,7 @@ function ask(){
  button.onclick=()=>{
  if(sending||button.disabled||r!==sessionRun||r.owner!==key||r.c!==p.c||blocked())return
  const fresh=stat(),latest=fresh.runs?.[r.slot]
+ if(JSON.stringify(portable(fresh))!==JSON.stringify(portable(v)))return hub()
  if((latest&&(latest.id!==id||latest.answers.length!==j))||fresh.count>v.count||(r.slot==='daily'&&r.day!==studyDay()))return hub()
  const good=opt===q.a
  for(const el of box.children){el.disabled=true;if(el.textContent===q.a)el.classList.add('axgood')}
