@@ -131,6 +131,80 @@ function plan(v){
  const count=run?run.total-run.answers.length:Math.min(n,8)
  return (run||n?action(count?'Xatolarni takrorlash · '+count+' savol':'Takrorlash natijasi','revision()','wide primary'):'')+(Number.isFinite(nextDay)?'<small>Keyingi takrorlash '+(nextDay-studyDay())+' kundan keyin. Oraliqlar: 1, 3 va 7 kun.</small>':'')
 }
+function signedIn(){return typeof identity==='string'&&identity&&identity!=='guest'}
+function syncLabel(){
+ return signedIn()?'<small role="status" id="axsync">Sinovlar va reja tekshirilmoqda…</small>'+action('Hisob bilan sinxronlash','syncAcademy()','wide mini'):'<small>Mehmon · natijalar faqat shu brauzerda. Qurilmalar orasida saqlash uchun mashqdan oldin hisobga kiring.</small><a href="/?login=1">Google bilan kirish</a>'
+}
+function portable(v){return {exams:v.exams||[],study:v.study}}
+function joined(a,b){
+ if(!b)return portable(a)
+ const exams=[...new Map([...b.exams,...(a.exams||[])].map(r=>[r.at,r])).values()].sort((x,y)=>y.at-x.at).slice(0,5)
+ let study=a.study
+ if(b.study){
+ if(!study||b.study.start>study.start)study=b.study
+ else if(study.start===b.study.start){
+ const other=b.study,done={...other.done},tasks=Object.keys(study.done).length>Object.keys(done).length?study.tasks.slice():other.tasks.slice()
+ for(const [k,v] of Object.entries(study.done)){
+ if(done[k]==null||v>done[k]){done[k]=v;tasks[k]=study.tasks[k]}
+ }
+ study={start:study.start,tasks,done}
+ }
+ }
+ return {exams,study}
+}
+const academyJobs=new Map()
+async function syncAcademy(refresh=true){
+ if(!signedIn())return
+ const owner=key,c=p.c,account=identity,scope=activeSlot+'-'+c,id=owner+':'+c
+ const current=()=>owner===key&&c===p.c&&identity===account
+ const status=s=>{if(current()&&$('#axsync'))$('#axsync').textContent=s}
+ if(academyJobs.has(id)){academyJobs.get(id).again=true;return}
+ const job={};academyJobs.set(id,job)
+ const headers={'X-Fox-Account':account,'X-Fox-Academy':scope}
+ const request=async body=>{
+ const r=await fetch('/api/fox-cloud',{headers:{...headers,'Content-Type':'application/json'},method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(22000)})
+ if(r.status===409)return null
+ if(!r.ok)throw Error()
+ const data=await r.json()
+ if(typeof data.version!=='string'||(!body&&!('data' in data)))throw Error()
+ return data
+ }
+ try{
+ status('Hisob tekshirilmoqda…')
+ for(let attempt=0;attempt<3;attempt++){
+ const remote=await request()
+ if(!current())return
+ if(!remote)continue
+ const v=stat(),before=JSON.stringify(portable(v)),merged=joined(v,remote.data)
+ const after=JSON.stringify(merged)
+ if((merged.study||merged.exams.length)&&after!==JSON.stringify(remote.data)){
+ if(!await request({version:remote.version,data:merged}))continue
+ }
+ if(!current())return
+ const latest=stat()
+ if(JSON.stringify(portable(latest))!==before)continue
+ if(after!==before){
+ const imported=merged.exams.filter(r=>!(latest.exams||[]).some(x=>x.at===r.at)).reverse()
+ for(const r of imported){
+ latest.count+=30;latest.ok+=r.hits
+ const rows=[]
+ for(let j=0;j<6;j++)r.by.forEach((hits,t)=>rows.push({t,good:j<hits}))
+ latest.recent=[...(latest.recent||[]),...rows].slice(-100)
+ latest.due=[...new Set([...latest.due,...r.mistakes.map(x=>x[0])])].slice(-40)
+ }
+ Object.assign(latest,merged)
+ persist(latest)
+ if(JSON.stringify(portable(stat()))!==after)throw Error()
+ if(refresh&&$('#axsync')&&!$('#axadvice')?.textContent)mentor(false)
+ }
+ status('✓ Hisob bilan tekshirildi · oxirgi 5 ta sinov va joriy reja. Tugallanmagan sinov shu qurilmada qoladi.')
+ return
+ }
+ throw Error()
+ }catch{status('Hisob bilan sinxronlanmadi. Internetni tekshirib, qayta urinib ko‘ring.')}
+ finally{academyJobs.delete(id);if(job.again&&current())syncAcademy()}
+}
+
 function mentorCard(v){
  const s=v.sim,score=v.exams?.[0]
  return '<div class="axentry"><div style="flex:1;min-width:0"><small>SHAXSIY AI USTOZ</small><b>'+(s?'Sinov · '+s.picks.filter(x=>x!=null).length+'/30 javob':score?'So‘nggi sinov · '+score.hits+'/30':'Imtihonga tayyorgarlik')+'</b><small>30 savol · 30 daqiqa · shaxsiy reja</small>'+action(s?'Sinovga qaytish':'Tahlil va 30 kunlik reja','mentor()','wide primary')+'</div></div>'
@@ -177,11 +251,11 @@ function timetable(v){
  return '<p><b>'+date+'</b> · '+task(t)+(s.done[j]!=null?' ✓ '+s.done[j]+'%':j===i?' · Bugun':j<i?' · O‘tkazildi':'')+'</p>'
  }).join('')+'</details>'
 }
-function mentor(){
+function mentor(refresh=true){
  const v=stat(),topics=diagnosis(v),tested=topics.filter(x=>x.n),last=v.exams?.[0]
  if(v.sim&&v.sim.end<=Date.now())return finishSim()
  let html='<div class="axentry">'+face(buddy())+'<div><b>Sinov imtihoni</b><small>5 mavzu · 30 savol · 30 daqiqa. Sahifadan chiqsangiz ham vaqt o‘tadi. Javobsiz savolga ball berilmaydi. Bu rasmiy baho emas.</small></div></div>'+action(v.sim?'Davom etish · '+v.sim.picks.filter(x=>x!=null).length+'/30':'30 daqiqalik sinovni boshlash','simulation()','primary wide')
- if(last)html+=action('Oxirgi sinov · '+last.hits+'/30 · izohlar','examReview()','wide')+'<small>Oxirgi sinovlar, eskisidan boshlab: '+v.exams.slice().reverse().map(x=>x.hits+'/30').join(' → ')+'</small>'
+ if(last)html+=action('Oxirgi sinov · '+last.hits+'/30 · izohlar','examReview()','wide')+(v.exams.length>1?'<details><summary>Oldingi sinovlar</summary>'+v.exams.slice(1).map((r,i)=>action(new Date(r.at).toLocaleString('en-GB',{timeZone:'Asia/Tashkent',dateStyle:'short',timeStyle:'short'})+' · '+r.hits+'/30','examReview('+(i+1)+')','wide')).join('')+'</details>':'')
  html+='<h2>Shaxsiy tahlil</h2>'
  if(tested.length){
  const weak=tested.find(x=>x.ok<x.n),strong=tested.at(-1)
@@ -190,9 +264,13 @@ function mentor(){
  if(weak)html+='<p>Avval <b>'+safe(weak.name)+'</b> mavzusini takrorlang. '+weak.n+' savoldan '+(weak.n-weak.ok)+' tasiga to‘g‘ri javob berilmadi.</p>'+action('Mavzuni tushunish','lesson('+weak.t+')','wide')
  else html+='<p>Hozircha barcha javoblar to‘g‘ri.</p>'
  html+=topics.map(x=>'<p>'+safe(x.name)+' · '+(x.n?x.ok+'/'+x.n+' ('+Math.round(x.rate*100)+'%)':'Hali sinalmagan')+'</p>'+(x.n?bar(x.ok,x.n):'')).join('')
- html+='<button class="wide" id="axmentor" onclick="Atlas.advice()">Ziyo AI tavsiyasi · Go / Premium</button><small>1 ta AI so‘rovi. Fan, mavzu natijalari va oxirgi sinovdan 2 tagacha xato misol yuboriladi.</small><p role="status" id="axadvice" style="white-space:pre-wrap"></p>'
- }else html+='<p>Sinovni yakunlang yoki mashq ishlang. Natijalar asosida tavsiya olasiz.</p>'
- page('Shaxsiy AI ustoz',html+'<h2>30 kunlik reja</h2>'+timetable(v)+plan(v))
+ if(signedIn())html+='<button class="wide" id="axmentor" onclick="Atlas.advice()">Ziyo AI tavsiyasi · Go / Premium</button><small>1 ta AI so‘rovi. Fan, mavzu natijalari va oxirgi sinovdan 2 tagacha xato misol yuboriladi.</small><p role="status" id="axadvice" style="white-space:pre-wrap"></p>'
+ }else{
+ html+='<p>Sinovni yakunlang yoki mashq ishlang. Natijalar asosida tavsiya olasiz.</p>'
+ if(signedIn())html+='<button class="wide" id="axmentor" onclick="Atlas.advice()">Ziyo AI bilan birinchi dars · Go / Premium</button><small>1 ta AI so‘rovi. Tanlangan fan yuboriladi.</small><p role="status" id="axadvice" style="white-space:pre-wrap"></p>'
+ }
+ page('Shaxsiy AI ustoz',syncLabel()+html+'<h2>30 kunlik reja</h2>'+timetable(v)+plan(v))
+ if(refresh)syncAcademy()
 }
 async function advice(){
  const v=stat(),out=$('#axadvice'),b=$('#axmentor')
@@ -203,9 +281,12 @@ async function advice(){
  const q=atlasBank(p.c,id)
  return [q.q,opt,q.a,q.why]
  })
- const message='O‘zbek tilida qisqa dars bering. Fan: '+course.name+'. To‘g‘ri/jami: '+diagnosis(v).map(x=>x.name+' '+x.ok+'/'+x.n).join(', ')+'. Misollar [savol,tanlov,kalit,izoh]: '+JSON.stringify(examples)+'. Bitta kuchli jihat va takrorlash kerak bo‘lgan mavzuni dalil bilan ayting. Xato sababini taxmin sifatida tushuntiring. Yechilgan misol va mustaqil savol bering. Ma’lumot kam bo‘lsa ayting. Rasmiy ball bashorat qilmang.'
+ let message='O‘zbek tilida qisqa dars bering. Fan: '+course.name+'. To‘g‘ri/jami: '+diagnosis(v).map(x=>x.name+' '+x.ok+'/'+x.n).join(', ')+'. Misollar [savol,tanlov,kalit,izoh]: '+JSON.stringify(examples)+'. Bitta kuchli jihat va takrorlash kerak bo‘lgan mavzuni dalil bilan ayting. Xato sababini taxmin sifatida tushuntiring. Yechilgan misol va mustaqil savol bering. Ma’lumot kam bo‘lsa ayting. Rasmiy ball bashorat qilmang.'
+ if(!v.recent?.length)message='Fan: '+course.name+'. Birinchi mavzu: '+atlasBank(p.c,0).topic+'. Boshlovchi uchun o‘zbekcha qisqa dars bering. Bitta yechilgan misol, bitta mustaqil savol va ertangi mashqni yozing. Hali baholash uchun natija yo‘q.'
+ if(message.length>900)message=message.replace(JSON.stringify(examples),JSON.stringify(examples.slice(0,1)))
+ if(message.length>900)message=message.replace(JSON.stringify(examples.slice(0,1)),'[]')
  try{
- const res=await fetch('/api/ziyo-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:[]}),signal:AbortSignal.timeout(30000)})
+ const res=await fetch('/api/ziyo-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:[]}),signal:AbortSignal.timeout(55000)})
  const data=await res.json()
  if(!res.ok||!data.reply)throw Error(data.error||'AI javob bermadi.')
  out.textContent=data.reply
@@ -303,15 +384,16 @@ function finishSim(){
  persist(v)
  examReview()
 }
-function examReview(){
- const r=stat().exams?.[0]
+function examReview(index=0){
+ const r=stat().exams?.[index]
  if(!r)return mentor()
  const blank=r.mistakes.filter(x=>x[1]==null).length
  const html='<div class="axentry">'+face(buddy())+'<div><b>'+r.hits+' / 30 · '+Math.round(r.hits*100/30)+'%</b><small>'+(r.timeout?'Vaqt tugadi. ':'')+(30-r.hits-blank)+' xato · '+blank+' javobsiz</small></div></div>'+action('AI ustoz va 30 kunlik reja','mentor()','primary wide')+r.by.map((n,t)=>'<p>'+safe(atlasBank(p.c,t).topic)+' · '+n+'/6</p>'+bar(n,6)).join('')+r.mistakes.map(([id,opt])=>{
  const q=atlasBank(p.c,id)
  return '<details><summary>'+safe(q.q)+'</summary><p>Tanlov: '+(opt==null?'Javobsiz':safe(opt))+'</p><b>Javob: '+safe(q.a)+'</b><p>'+safe(q.why)+'</p></details>'
  }).join('')
- page('Sinov natijasi',html)
+ page('Sinov natijasi',html+syncLabel())
+ if(signedIn())syncAcademy(false)
 }
 
 function dailyCard(v){
@@ -521,6 +603,7 @@ function ask(){
  return
  }
  persist(v)
+ if(r.topic>=0&&v.study)syncAcademy(false)
  page('Natija · '+pct+'%','<div class="axscene">'+face(buddy())+'<b>'+r.hits+' / '+j+'</b></div><p>'+(r.test?'Mashq darajasi: '+v.level+'. Bu rasmiy imtihon bahosi emas.':'Keyingi mashqda xato qilingan mavzular tez-tez uchraydi.')+'</p>'+r.rows.filter(x=>!x.correct).map(x=>'<details><summary>'+safe(x.q)+'</summary><p>'+safe(x.a)+' · '+safe(x.why)+'</p><p>Sizning javobingiz: '+safe(x.opt)+'</p></details>').join('')+(r.topic>=0?progressCard(v):'')+plan(v)+action('AI ustoz va reja','mentor()','wide')+action('Natijalar tahlili','report()','primary wide')+action(r.topic>=0?'Yana 5 savol':'Shaxsiy mashq','begin(0,'+(r.topic>=0?r.topic:-1)+')','wide')+action('Yutuqlar','awards()','wide'))
  if(pct>=80)party()
  return
@@ -577,7 +660,7 @@ async function coach(){
  note.textContent='Ziyo tushuntirish tayyorlamoqda…'
  try{
  const message='O‘zbek tilida qisqa tushuntiring. Mavzu: '+row.topic+'. Savol: '+row.q+' Tanlovim: '+row.opt+'. To‘g‘ri javob: '+row.a+'. Izoh: '+row.why+'. Xatoni tushuntiring va mustaqil yechish uchun bitta o‘xshash misol bering.'
- const response=await fetch('/api/ziyo-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:[]}),signal:AbortSignal.timeout(30000)})
+ const response=await fetch('/api/ziyo-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:[]}),signal:AbortSignal.timeout(55000)})
  const data=await response.json()
  if(!response.ok||!data.reply)throw Error(data.error||'Ziyo hozir javob bera olmadi.')
  note.textContent=data.reply
@@ -796,7 +879,7 @@ async function mobile(){
  }
  try{info.textContent=(await caches.match('/atlas-offline.html'))?'✓ Oflayn mashqlar saqlandi':'Oflayn nusxa hali tayyor emas.'}catch{info.textContent='Oflayn xotira mavjud emas.'}
 }
-return {hub,mentor,startPlan,simulation,renderSim,jump,finishSim,examReview,advice,daily,dailyResult,certificate,lesson,revision,entry,map,report,coach,begin,ask,awards,choose,pronounce,dialog,stories,scene,social,remove,mobile,cancel,face,buddy}
+return {hub,syncAcademy,mentor,startPlan,simulation,renderSim,jump,finishSim,examReview,advice,daily,dailyResult,certificate,lesson,revision,entry,map,report,coach,begin,ask,awards,choose,pronounce,dialog,stories,scene,social,remove,mobile,cancel,face,buddy}
 })()
 
 
