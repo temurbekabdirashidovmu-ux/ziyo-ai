@@ -45,6 +45,7 @@ function entry(){
  const install=canInstall?'<button id="axinstall" type="button" class="wide" onclick="ExamInstall.start()">Ilovani o‘rnatish</button>':''
  return install+'<div class="axentry">'+face(buddy())+'<div><b>Fox akademiyasi</b><small>Daraja testi · Liga · Jonli suhbat</small></div>'+action('Ochish →','hub()','primary')+'</div>'}
 function hub(){
+ preview=null
  retryAcademy()
  cancel();window.foxSpeech?.stop();clearInterval(timer);quiz=null;room=null;epoch++
  const v=stat()
@@ -283,9 +284,11 @@ function timetable(v){
  }).join('')+'</details>'
 }
 function mentor(refresh=true){
+ preview=null
  const v=stat(),topics=diagnosis(v),tested=topics.filter(x=>x.n),last=v.exams?.[0]
  if(v.sim&&v.sim.end<=Date.now())return finishSim()
  let html='<div class="axentry">'+face(buddy())+'<div><b>Sinov imtihoni</b><small>5 mavzu · 30 savol · 30 daqiqa. Sahifadan chiqsangiz ham vaqt o‘tadi. Javobsiz savolga ball berilmaydi. Bu rasmiy baho emas.</small></div></div>'+action(v.sim?'Davom etish · '+v.sim.picks.filter(x=>x!=null).length+'/30':'30 daqiqalik sinovni boshlash','simulation()','primary wide')
+ if(!v.sim)html+=action('Demo · 5 savol / 5 daqiqa','simulation(true)','wide')+'<small>Demo natijasi tarixga yozilmaydi. Sahifadan chiqsangiz, demo tugaydi.</small>'
  if(last)html+=action('Oxirgi sinov · '+last.hits+'/30 · izohlar','examReview()','wide')+(v.exams.length>1?'<details><summary>Oldingi sinovlar</summary>'+v.exams.slice(1).map((r,i)=>action(new Date(r.at).toLocaleString('en-GB',{timeZone:'Asia/Tashkent',dateStyle:'short',timeStyle:'short'})+' · '+r.hits+'/30','examReview('+(i+1)+')','wide')).join('')+'</details>':'')
  html+='<h2>Shaxsiy tahlil</h2>'
  if(tested.length){
@@ -323,8 +326,36 @@ async function advice(){
  out.textContent=data.reply
  }catch(e){out.textContent=(e.name==='Error'?e.message:'AI bilan aloqa o‘rnatilmadi.')+' Mavzu darsi va reja ochiq.';b.disabled=false}
 }
-function simulation(){
+let preview=null
+function previewing(){return preview&&preview.key===key&&preview.c===p.c}
+function examState(){return previewing()?preview:stat()}
+function saveExam(v){if(!previewing())persist(v)}
+function flagQuestion(){
+ const v=examState(),s=v.sim
+ if(!s)return mentor()
+ if(s.end<=Date.now())return finishSim()
+ s.flags??=[]
+ s.flags=s.flags.includes(s.at)?s.flags.filter(x=>x!==s.at):[...s.flags,s.at]
+ saveExam(v);renderSim()
+}
+function findQuestion(marked=false){
+ const s=examState().sim
+ if(!s)return mentor()
+ for(let step=1;step<=s.ids.length;step++){
+ const i=(s.at+step)%s.ids.length
+ if(marked?s.flags?.includes(i):s.picks[i]==null)return jump(i)
+ }
+ renderSim(true)
+}
+function simulation(demo=false){
+ preview=null
  const v=stat()
+ if(demo&&!v.sim){
+ const size=Math.floor((atlasBank.size||1200)/5)
+ const ids=Array.from({length:5},(_,t)=>Math.floor(Math.random()*size)*5+t)
+ preview={key,c:p.c,sim:{ids,end:Date.now()+300000,at:0,picks:Array(5).fill(null),rotations:ids.map(()=>Math.floor(Math.random()*4))}}
+ return renderSim()
+ }
  if(!v.sim){
  if(blocked())return
  const size=Math.floor((atlasBank.size||1200)/5),ids=[]
@@ -339,57 +370,75 @@ function simulation(){
  renderSim()
 }
 function renderSim(confirming=false){
- const s=stat().sim
+ const s=examState().sim
  if(!s)return mentor()
  if(Date.now()>=s.end)return finishSim()
  const j=s.at,q=atlasBank(p.c,s.ids[j]),count=s.picks.filter(x=>x!=null).length
+ const total=s.ids.length,flags=s.flags||[],flagged=flags.includes(j)
+ const shortcutsHtml=()=>'<div class="axback">'+(s.picks.includes(null)?action('Javobsiz · '+s.picks.filter(x=>x==null).length,'findQuestion()','mini'):'')+(flags.length?action('★ Belgilangan · '+flags.length,'findQuestion(true)','mini'):'')+'</div>'
  const choices=q.choices.slice()
  const shift=s.rotations[j]
  choices.push(...choices.splice(0,shift))
- const head='<div class="axentry"><div style="flex:1"><small>JAVOB BERILDI</small><b>'+count+' / 30</b></div><strong id="axclock" role="timer" style="font-size:1.5em;font-variant-numeric:tabular-nums"></strong></div>'+bar(count,30)
+ const head='<div class="axentry"><div style="flex:1"><small>JAVOB BERILDI</small><b>'+count+' / '+total+'</b></div><strong id="axclock" role="timer" style="font-size:1.5em;font-variant-numeric:tabular-nums"></strong></div>'+bar(count,total)+"<small role='status' id='axwarn'></small>"
  let body
  if(confirming){
- body='<h2>Sinovni yakunlaysizmi?</h2><p>'+(30-count)+' ta savol javobsiz. Yakunlagach javoblarni o‘zgartirib bo‘lmaydi.</p>'+action('Javoblarni tekshirish','renderSim()','wide')+action('Natijani hisoblash','finishSim()','primary wide')
+ body='<h2>Sinovni yakunlaysizmi?</h2><p>'+(total-count)+' ta savol javobsiz. '+flags.length+' ta savol belgilangan. Yakunlagach javoblarni o‘zgartirib bo‘lmaydi.</p>'+shortcutsHtml()+action('Javoblarni tekshirish','renderSim()','wide')+action('Natijani hisoblash','finishSim()','primary wide')
  }else{
- body='<p>'+(j+1)+' / 30 · '+safe(q.topic)+'</p><h2>'+safe(q.q)+'</h2><div class="axgrid">'+choices.map((opt,k)=>'<button type="button" data-sim="'+k+'" aria-pressed="'+(s.picks[j]===opt)+'" style="'+(s.picks[j]===opt?'outline:3px solid var(--main)':'')+'">'+(s.picks[j]===opt?'✓ ':'')+safe(opt)+'</button>').join('')+'</div>'
- body+='<div class="axback">'+(j?action('← Oldingi','jump('+(j-1)+')','mini'):'')+(j<29?action('Keyingi →','jump('+(j+1)+')','primary'):action('Yakunlash','renderSim(true)','primary'))+'</div>'
- body+='<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">'+s.ids.map((id,k)=>'<button type="button" style="padding:9px 0;min-width:0;font-size:14px;'+(j===k?'outline:2px solid var(--main)':'')+'" aria-label="'+(k+1)+'-savol, '+(s.picks[k]==null?'javobsiz':'belgilangan')+'" onclick="Atlas.jump('+k+')">'+(s.picks[k]!=null?'✓ ':'')+(k+1)+'</button>').join('')+'</div>'+action('Sinovni yakunlash','renderSim(true)','wide')
+ body='<p>'+(j+1)+' / '+total+' · '+safe(q.topic)+'</p><h2>'+safe(q.q)+'</h2><div class="axgrid">'+choices.map((opt,k)=>'<button type="button" data-sim="'+k+'" aria-pressed="'+(s.picks[j]===opt)+'" style="'+(s.picks[j]===opt?'outline:3px solid var(--main)':'')+'">'+(s.picks[j]===opt?'✓ ':'')+safe(opt)+'</button>').join('')+'</div>'
+ body+='<div class="axback">'+(j?action('← Oldingi','jump('+(j-1)+')','mini'):'')+(j<total-1?action('Keyingi →','jump('+(j+1)+')','primary'):action('Yakunlash','renderSim(true)','primary'))+'</div>'
+ body+=action(flagged?'★ Belgini olib tashlash':'☆ Keyin ko‘rish uchun belgilash','flagQuestion()','wide mini')+'<div id="axquick">'+shortcutsHtml()+'</div>'
+ body+='<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">'+s.ids.map((id,k)=>'<button type="button" style="padding:10px 0;min-width:0;min-height:44px;font-size:14px;'+(j===k?'outline:2px solid var(--main)':'')+'" aria-label="'+(k+1)+'-savol, '+(s.picks[k]==null?'javobsiz':'javob berildi')+(flags.includes(k)?', yulduzcha':'')+'" onclick="Atlas.jump('+k+')">'+(flags.includes(k)?'★':'')+(s.picks[k]!=null?'✓':'')+(k+1)+'</button>').join('')+'</div>'+(j===total-1?'':action('Sinovni yakunlash','renderSim(true)','wide'))
  }
- page('Sinov imtihoni',head+body)
+ page(previewing()?'Demo sinov':'Sinov imtihoni',head+body)
  const clock=$('#axclock'),owner=key,c=p.c,frame=epoch
  const valid=()=>frame===epoch&&owner===key&&p.c===c&&clock.isConnected
  if(!confirming)main.querySelectorAll('[data-sim]').forEach((b,k)=>b.onclick=()=>{
  if(!valid())return
- const v=stat()
+ const v=examState()
  if(v.sim?.end!==s.end||v.sim.at!==j)return mentor()
  if(Date.now()>=s.end)return finishSim()
- v.sim.picks[j]=choices[k];persist(v)
+ v.sim.picks[j]=choices[k];saveExam(v)
  main.querySelectorAll('[data-sim]').forEach((el,i)=>{
  el.setAttribute('aria-pressed',String(k===i));el.style.outline=k===i?'3px solid var(--main)':''
  el.textContent=(k===i?'✓ ':'')+choices[i]
  })
  const label=clock.parentElement.querySelector('b')
  const answered=v.sim.picks.filter(x=>x!=null).length
- if(label)label.textContent=answered+' / 30'
+ if(label)label.textContent=answered+' / '+total
+ s.picks[j]=choices[k]
+ $('#axquick').innerHTML=shortcutsHtml()
  const meter=main.querySelector('progress')
  if(meter)meter.value=answered
  const nav=main.querySelectorAll('button[aria-label*="-savol"]')[j]
- if(nav){nav.textContent='✓ '+(j+1);nav.setAttribute('aria-label',(j+1)+'-savol, belgilangan')}
+ if(nav){nav.textContent=(flagged?'★':'')+'✓'+(j+1);nav.setAttribute('aria-label',(j+1)+'-savol, javob berildi'+(flagged?', yulduzcha':''))}
  })
  const tick=()=>{
  if(!valid()){clearInterval(handle);return}
  const left=Math.ceil((s.end-Date.now())/1000)
- if(left<=0){clearInterval(handle);if(stat().sim?.end===s.end)finishSim();else mentor();return}
+ if(left<=0){clearInterval(handle);if(examState().sim?.end===s.end)finishSim();else mentor();return}
+ const note=$('#axwarn'),msg=left<=60?'Oxirgi daqiqa. Javobsiz savollarni tekshiring.':left<=300&&total===30?'5 daqiqa yoki undan kam vaqt qoldi.':''
+ if(note&&note.textContent!==msg)note.textContent=msg
  clock.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')
  }
  const handle=setInterval(tick,500);timer=handle;tick()
 }
 function jump(j){
- const v=stat()
- if(!v.sim||!Number.isInteger(j)||j<0||j>=30)return mentor()
- v.sim.at=j;persist(v);renderSim()
+ const v=examState()
+ if(!v.sim||!Number.isInteger(j)||j<0||j>=v.sim.ids.length)return mentor()
+ v.sim.at=j;saveExam(v);renderSim()
 }
 function finishSim(){
+ if(previewing()){
+ const s=preview.sim
+ preview=null
+ let hits=0
+ const review=s.ids.map((id,j)=>{
+ const q=atlasBank(p.c,id),ok=s.picks[j]===q.a
+ if(ok)hits++
+ return '<details><summary>'+(ok?'✓ ':'✗ ')+safe(q.q)+'</summary><p>Tanlov: '+safe(s.picks[j]??'Javobsiz')+'</p><b>Javob: '+safe(q.a)+'</b><p>'+safe(q.why)+'</p></details>'
+ }).join('')
+ return page('Demo · '+hits+' / 5','<p>Natija tarixga yozilmadi. Izoh uchun savolni oching.</p>'+review+action('AI ustozga qaytish','mentor()','wide primary'))
+ }
  const v=stat(),s=v.sim
  if(!s)return mentor()
  const result={at:Date.now(),hits:0,by:[0,0,0,0,0],mistakes:[],timeout:Date.now()>=s.end}
@@ -415,11 +464,17 @@ function finishSim(){
  persist(v)
  examReview()
 }
+function comparison(r,prev){
+ if(!prev)return ''
+ const diff=r.hits-prev.hits,change=x=>(x>0?'+':'')+x
+ const rows=r.by.map((n,t)=>'<p>'+safe(atlasBank(p.c,t).topic)+' · '+prev.by[t]+' → '+n+' / 6 ('+change(n-prev.by[t])+')</p>').join('')
+ return '<div class="axentry"><div><small>AVVALGI SINOV BILAN SOLISHTIRISH</small><b>'+prev.hits+' → '+r.hits+' / 30 · '+(diff?change(diff)+' ta to‘g‘ri javob':'Natija teng')+'</b><details><summary>Mavzular kesimida</summary>'+rows+'</details></div></div>'
+}
 function examReview(index=0){
  const r=stat().exams?.[index]
  if(!r)return mentor()
  const blank=r.mistakes.filter(x=>x[1]==null).length
- const html='<div class="axentry">'+face(buddy())+'<div><b>'+r.hits+' / 30 · '+Math.round(r.hits*100/30)+'%</b><small>'+(r.timeout?'Vaqt tugadi. ':'')+(30-r.hits-blank)+' xato · '+blank+' javobsiz</small></div></div>'+action('AI ustoz va 30 kunlik reja','mentor()','primary wide')+r.by.map((n,t)=>'<p>'+safe(atlasBank(p.c,t).topic)+' · '+n+'/6</p>'+bar(n,6)).join('')+r.mistakes.map(([id,opt])=>{
+ const html='<div class="axentry">'+face(buddy())+'<div><b>'+r.hits+' / 30 · '+Math.round(r.hits*100/30)+'%</b><small>'+(r.timeout?'Vaqt tugadi. ':'')+(30-r.hits-blank)+' xato · '+blank+' javobsiz</small></div></div>'+action('AI ustoz va 30 kunlik reja','mentor()','primary wide')+comparison(r,stat().exams[index+1])+r.by.map((n,t)=>'<p>'+safe(atlasBank(p.c,t).topic)+' · '+n+'/6</p>'+bar(n,6)).join('')+r.mistakes.map(([id,opt])=>{
  const q=atlasBank(p.c,id)
  return '<details><summary>'+safe(q.q)+'</summary><p>Tanlov: '+(opt==null?'Javobsiz':safe(opt))+'</p><b>Javob: '+safe(q.a)+'</b><p>'+safe(q.why)+'</p></details>'
  }).join('')
@@ -911,7 +966,7 @@ async function mobile(){
  }
  try{info.textContent=(await caches.match('/atlas-offline.html'))?'✓ Oflayn mashqlar saqlandi':'Oflayn nusxa hali tayyor emas.'}catch{info.textContent='Oflayn xotira mavjud emas.'}
 }
-return {hub,syncAcademy,mentor,startPlan,simulation,renderSim,jump,finishSim,examReview,advice,daily,dailyResult,certificate,lesson,revision,entry,map,report,coach,begin,ask,awards,choose,pronounce,dialog,stories,scene,social,remove,mobile,cancel,face,buddy}
+return {hub,syncAcademy,mentor,startPlan,simulation,renderSim,flagQuestion,findQuestion,jump,finishSim,examReview,advice,daily,dailyResult,certificate,lesson,revision,entry,map,report,coach,begin,ask,awards,choose,pronounce,dialog,stories,scene,social,remove,mobile,cancel,face,buddy}
 })()
 
 
