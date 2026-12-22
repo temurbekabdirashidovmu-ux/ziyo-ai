@@ -20,8 +20,8 @@ assert(!validEndpoint('https://other.example.com/'))
 const courseData=require('./fox-data.cjs')
 assert.equal(courseData.flatMap(c=>c.units.flatMap(x=>x.rows)).length,300)
 const elements=new Map(),storage=new Map()
-function fake(){return {append(...v){this.children.push(...v)},children:[],classList:{add(){}},style:{},querySelector(){return null},querySelectorAll(){return []},insertAdjacentHTML(){},isConnected:true}}
-let env={navigator:{},window:{addEventListener(){}},document:{createElement:fake,head:fake(),querySelector(q){if(!elements.has(q))elements.set(q,fake());return elements.get(q)},addEventListener(){},body:{classList:{toggle(){}}}},setInterval(){},clearInterval(){},queueMicrotask(){},setTimeout(){},scrollTo(){},localStorage:{setItem(k,v){storage.set(k,v)},getItem(k){return storage.get(k)||null}},console,assert}
+function fake(){return {focus(){},scrollIntoView(){},append(...v){this.children.push(...v)},children:[],classList:{add(){}},style:{},querySelector(){return null},querySelectorAll(){return []},insertAdjacentHTML(){},isConnected:true}}
+let env={navigator:{onLine:true},window:{addEventListener(){}},document:{getElementById(id){return elements.get("#"+id)||null},createElement:fake,head:fake(),querySelector(q){if(!elements.has(q))elements.set(q,fake());return elements.get(q)},addEventListener(){},body:{classList:{toggle(){}}}},setInterval(){},clearInterval(){},queueMicrotask(){},setTimeout(){},scrollTo(){},localStorage:{setItem(k,v){storage.set(k,v)},getItem(k){return storage.get(k)||null}},console,assert}
 const ctx=vm.createContext(env)
 for(const p of ['fox-data.cjs','atlas-bank.js','atlas.js','fox.js'])vm.runInContext(fs.readFileSync(p,'utf8').replace(/refreshLife\(true\)\s*$/,''),ctx)
 vm.runInContext(`

@@ -95,12 +95,14 @@ const guides = [
 const pages = lessons.concat(guides);
 const baseURL = 'https://exam-ai-temur.onrender.com';
 const lessonPath = row => (guides.includes(row)?'/maqolalar/':'/testlar/') + row[0];
-const lessonLinks = pages.map(row => '<a href="'+lessonPath(row)+'">'+row[1]+'</a>').join(' · ');
+const library = require('./darslar.cjs');
+const sections = Object.fromEntries(pages.map(row=>[row[0],{name:row[1],url:lessonPath(row)}]));
+const lessonLinks = library.menu+' · '+pages.map(row => '<a href="'+lessonPath(row)+'">'+row[1]+'</a>').join(' · ');
 const home = uiZlib.brotliDecompressSync(Buffer.from(files['/'].body,'base64')).toString();
 const navigation = '<nav aria-label="Izohli mashqlar" style="padding:1rem;text-align:center;line-height:2">Izohli mashqlar · '+lessonLinks+'</nav>';
 files['/'].body = uiZlib.brotliCompressSync(home.replace('<footer>', navigation+'<footer>')).toString('base64');
 const learnPage=uiZlib.brotliDecompressSync(Buffer.from(files['/learn'].body,'base64')).toString();
-files['/learn'].body=uiZlib.brotliCompressSync(learnPage.replace('<!--guides-->', '<details class="links"><summary>Imtihon qo‘llanmalari</summary>'+lessonLinks+'</details>')).toString('base64');
+files['/learn'].body=uiZlib.brotliCompressSync(learnPage.replace('<!--guides-->', '<section class="subject-index" style="margin:0 auto 110px"><h2>Darslar va sinov testlari</h2>'+library.menu+'<p>'+guides.map(row=>'<a href="'+lessonPath(row)+'">'+row[1]+'</a>').join(' ')+'</p></section>')).toString('base64');
 function lessonHTML(row) {
   const [,subject,demo,topic,q,a,q2,a2] = row;
   const article = guides.includes(row);
@@ -121,10 +123,12 @@ function lessonHTML(row) {
 <style>body{background:#f4f6ff;color:#192442;font:17px/1.6 system-ui;max-width:680px;margin:4vh auto;padding:18px}a,summary{color:#4732ac;font-weight:650;cursor:pointer}h1{line-height:1.2}article{background:white;border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 4px 18px #2632640d}h2{font-size:1.1em;margin:0 0 12px}main>a{background:#4938bd;color:white;display:inline-block;padding:12px 20px;border-radius:12px;text-decoration:none}nav{margin-top:30px;line-height:2}</style>
 <body><a href="/">← Exam AI Temur</a><main><p>${subject} ${article?'· Mustaqil mashq':'testlari'}</p><h1>${topic}</h1><p>${tip}</p>
 ${[[q,a],[q2,a2]].map(([question,answer],i)=>'<article><h2>'+(i+1)+'. '+question+'</h2><details><summary>Javob va izoh</summary><p>'+answer+'</p></details></article>').join('')}
-<a href="/?demo=${demo}">Bepul testni boshlash →</a></main><nav>${lessonLinks}</nav></body></html>`;
+<a href="/?demo=${demo}">Bepul testni boshlash →</a>${library.related(row[0])}</main><nav>${lessonLinks}</nav></body></html>`;
   return article ? markup.replaceAll('<details>', '<details open>').replace('Bepul testni boshlash','Ingliz tili testini boshlash') : markup;
 }
-const pageCache = new Map(pages.map(row=>[lessonPath(row),Buffer.from(lessonHTML(row))]));
+const pageCache = library.build(baseURL,sections);
+for(const row of pages) pageCache.set(lessonPath(row),Buffer.from(lessonHTML(row)));
+const articlePaths = [...pageCache.keys()];
 const assets = new Map();
 function serveCached(req,res,body,type,compressed=false) {
   const headers = {'Content-Type':type,'Cache-Control':'no-cache'};
@@ -150,7 +154,9 @@ function serveCached(req,res,body,type,compressed=false) {
 function tagged(bytes) {
   return {bytes,tag:'"'+crypto.createHash('sha256').update(bytes).digest('hex')+'"'};
 }
-for(const [path,bytes] of pageCache) pageCache.set(path,tagged(bytes));
+for(const [path,bytes] of pageCache) pageCache.set(path,tagged(uiZlib.brotliCompressSync(bytes,{
+  params:{[uiZlib.constants.BROTLI_PARAM_QUALITY]:4}
+})));
 function assetBody(path,file) {
   if(!assets.has(path)) assets.set(path,tagged(Buffer.from(file.body,'base64')));
   return assets.get(path);
@@ -247,7 +253,7 @@ http.createServer(async (req,res)=>{
   const path=url.pathname==='/'&&!['hub','ziyo','plans','mock','challenge','demo','plan','benchmark','accountDeleted','login','page'].some(k=>url.searchParams.has(k))?'/learn':url.pathname;
   if(['GET','HEAD'].includes(req.method)&&Object.hasOwn(require('./fox-voice.cjs').items,path))return require('./fox-voice.cjs')(path,res,req.method==='HEAD')
   if (['GET','HEAD'].includes(req.method) && pageCache.has(path))
-    return serveCached(req,res,pageCache.get(path),'text/html; charset=utf-8');
+    return serveCached(req,res,pageCache.get(path),'text/html; charset=utf-8',true);
   if ((req.method === 'GET' || req.method === 'HEAD') &&
       (path === '/robots.txt' || path === '/sitemap.xml')) {
     const robots = path === '/robots.txt';
@@ -255,7 +261,7 @@ http.createServer(async (req,res)=>{
       ? 'User-agent: *\nAllow: /\nSitemap: https://exam-ai-temur.onrender.com/sitemap.xml\n'
       : '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        ['/', ...pages.map(lessonPath)].map(p=>'<url><loc>'+baseURL+p+'</loc></url>').join('') + '</urlset>\n';
+        ['/', ...articlePaths].map(p=>'<url><loc>'+baseURL+p+'</loc></url>').join('') + '</urlset>\n';
     res.writeHead(200, {
       'Content-Type': (robots ? 'text/plain' : 'application/xml') + '; charset=utf-8',
       'Cache-Control': 'public, max-age=300'
