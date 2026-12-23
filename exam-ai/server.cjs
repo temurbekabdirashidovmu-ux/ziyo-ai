@@ -113,7 +113,7 @@ const navigation = `<div role="navigation" aria-label="Izohli mashqlar" class="l
 const directoryStyle = `<style>
 .lesson-directory{margin:24px auto;max-width:1000px;padding:0 18px;color:var(--ink)}
 .lesson-directory h2{margin:0;font-size:1.3rem}
-.lesson-directory a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+.lesson-directory a{color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .lesson-directory p{line-height:2;margin:6px 0 14px}
 .lesson-directory>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;align-items:start}
 .lesson-directory details{border-radius:14px;border:1px solid var(--line);background:var(--card)}
@@ -123,7 +123,8 @@ const directoryStyle = `<style>
 </style>`;
 files['/'].body = uiZlib.brotliCompressSync(home.replace('</head>',directoryStyle+'</head>').replace('<footer>', navigation+'<footer>')).toString('base64');
 const learnPage=uiZlib.brotliDecompressSync(Buffer.from(files['/learn'].body,'base64')).toString();
-files['/learn'].body=uiZlib.brotliCompressSync(learnPage.replace('<!--guides-->', '<section class="subject-index" style="margin:0 auto 110px"><h2>Darslar va sinov testlari</h2>'+library.menu+'<p>'+guides.map(row=>'<a href="'+lessonPath(row)+'">'+row[1]+'</a>').join(' ')+'</p></section>')).toString('base64');
+const learnStyle = directoryStyle.replace('var(--line)', 'var(--edge)').replace('var(--card)', 'var(--paper)').replace('margin:24px auto;', 'margin:24px auto 120px;');
+files['/learn'].body=uiZlib.brotliCompressSync(learnPage.replace('<style>', learnStyle+'<style>').replace('<!--guides-->', navigation)).toString('base64');
 function lessonHTML(row) {
   const [,subject,demo,topic,q,a,q2,a2] = row;
   const article = guides.includes(row);
