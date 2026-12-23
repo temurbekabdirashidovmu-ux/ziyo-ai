@@ -99,8 +99,29 @@ const library = require('./darslar.cjs');
 const sections = Object.fromEntries(pages.map(row=>[row[0],{name:row[1],url:lessonPath(row)}]));
 const lessonLinks = library.menu+' · '+pages.map(row => '<a href="'+lessonPath(row)+'">'+row[1]+'</a>').join(' · ');
 const home = uiZlib.brotliDecompressSync(Buffer.from(files['/'].body,'base64')).toString();
-const navigation = '<nav aria-label="Izohli mashqlar" style="padding:1rem;text-align:center;line-height:2">Izohli mashqlar · '+lessonLinks+'</nav>';
-files['/'].body = uiZlib.brotliCompressSync(home.replace('<footer>', navigation+'<footer>')).toString('base64');
+const lessonNav = pages.map(row => {
+  const items = library.lessons.filter(item => item.group === row[0]).map(item => {
+    const label = item.title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    return '<li><a href="'+item.url+'">'+label+'</a></li>';
+  });
+  return '<details><summary>'+row[1]+'</summary><ul><li><a href="'+lessonPath(row)+'">'+row[3]+'</a></li>'+items.join('')+'</ul></details>';
+}).join('');
+const navigation = `<div role="navigation" aria-label="Izohli mashqlar" class="lesson-directory">
+  <h2>Darslar va izohli mashqlar</h2>
+  <p>${library.menu} · <a href="/testlar/milliy-sertifikat-ona-tili-2">Ona tili va adabiyot · 2-variant</a></p>
+  <div>${lessonNav}</div></div>`;
+const directoryStyle = `<style>
+.lesson-directory{margin:24px auto;max-width:1000px;padding:0 18px;color:var(--ink)}
+.lesson-directory h2{margin:0;font-size:1.3rem}
+.lesson-directory a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+.lesson-directory p{line-height:2;margin:6px 0 14px}
+.lesson-directory>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;align-items:start}
+.lesson-directory details{border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.lesson-directory summary{padding:12px 14px;cursor:pointer;font-weight:800}
+.lesson-directory ul{padding:0 16px 10px 30px;margin:0;font-size:.94rem}
+.lesson-directory li{padding:6px 0}
+</style>`;
+files['/'].body = uiZlib.brotliCompressSync(home.replace('</head>',directoryStyle+'</head>').replace('<footer>', navigation+'<footer>')).toString('base64');
 const learnPage=uiZlib.brotliDecompressSync(Buffer.from(files['/learn'].body,'base64')).toString();
 files['/learn'].body=uiZlib.brotliCompressSync(learnPage.replace('<!--guides-->', '<section class="subject-index" style="margin:0 auto 110px"><h2>Darslar va sinov testlari</h2>'+library.menu+'<p>'+guides.map(row=>'<a href="'+lessonPath(row)+'">'+row[1]+'</a>').join(' ')+'</p></section>')).toString('base64');
 function lessonHTML(row) {
