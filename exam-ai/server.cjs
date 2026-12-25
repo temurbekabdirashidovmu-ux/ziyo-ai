@@ -106,6 +106,9 @@ const lessonNav = pages.map(row => {
   });
   return '<details><summary>'+row[1]+'</summary><ul><li><a href="'+lessonPath(row)+'">'+row[3]+'</a></li>'+items.join('')+'</ul></details>';
 }).join('');
+const feedURL=baseURL+'/rss.xml';
+const hubURL='https://pubsubhubbub.appspot.com/';
+const feedLink='<link rel="alternate" type="application/rss+xml" title="Exam AI Temur RSS" href="'+feedURL+'">';
 const navigation = `<div role="navigation" aria-label="Izohli mashqlar" class="lesson-directory">
   <h2>Darslar va izohli mashqlar</h2>
   <p>${library.menu} · <a href="/testlar/milliy-sertifikat-ona-tili-2">Ona tili va adabiyot · 2-variant</a></p>
@@ -121,7 +124,7 @@ const directoryStyle = `<style>
 .lesson-directory ul{padding:0 16px 10px 30px;margin:0;font-size:.94rem}
 .lesson-directory li{padding:6px 0}
 </style>`;
-files['/'].body = uiZlib.brotliCompressSync(home.replace('</head>',directoryStyle+'</head>').replace('<footer>', navigation+'<footer>')).toString('base64');
+files['/'].body = uiZlib.brotliCompressSync(home.replace('</head>',directoryStyle+feedLink+'</head>').replace('<footer>', navigation+'<footer>')).toString('base64');
 const learnPage=uiZlib.brotliDecompressSync(Buffer.from(files['/learn'].body,'base64')).toString();
 const learnStyle = directoryStyle.replace('var(--line)', 'var(--edge)').replace('var(--card)', 'var(--paper)').replace('margin:24px auto;', 'margin:24px auto 120px;');
 // Only cache public assets whose URL matches this build. The offline bank is managed by sw.js.
@@ -133,7 +136,7 @@ function versionAssets(html) {
     return attr+'="'+path+'?rev='+rev+'"';
   });
 }
-const landing=learnPage.replace('<style>', learnStyle+'<style>').replace('<!--guides-->', navigation)
+const landing=learnPage.replace('<style>', feedLink+learnStyle+'<style>').replace('<!--guides-->', navigation)
   .replace('20 ta qisqa dars</a>', '20 ta qisqa dars va 40 ta izohli savol</a>')
   .replace(/<script src=/g,'<script defer src=');
 files['/learn'].body=uiZlib.brotliCompressSync(versionAssets(landing)).toString('base64');
@@ -184,9 +187,53 @@ for(const [path,bytes] of pageCache){
     itemListElement:trail.map(([name,url],i)=>({'@type':'ListItem',position:i+1,
       name:name.replaceAll('&amp;','&').replaceAll('&quot;','"'),item:baseURL+url}))};
   const script='<script type="application/ld+json">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>';
-  pageCache.set(path,Buffer.from(html.replace('<title>',script+'<title>')));
+  pageCache.set(path,Buffer.from(html.replace('<title>',feedLink+script+'<title>')));
 }
 const articlePaths = [...pageCache.keys()];
+// Public pages only. Keep stable permalinks and signal edits even when the title stays unchanged.
+const xmlText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function feedItem(path,html){
+  const text=value=>xmlText(value.replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&amp;','&'));
+  const title=html.match(/<title>([^<]+)<\/title>/i)?.[1] || 'Exam AI Temur';
+  const summary=html.match(/<meta name="description" content="([^"]+)"/i)?.[1] || title;
+  const url=xmlText(baseURL+path);
+  const revision=crypto.createHash('sha256').update(html).digest('hex').slice(0,24);
+  return `<item><title>${text(title)}</title><link>${url}</link><guid isPermaLink="true">${url}</guid><description>${text(summary)}</description><exam:revision>${revision}</exam:revision></item>`;
+}
+const rssXML=`<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:exam="${baseURL}/rss/ns">
+<channel><title>Exam AI Temur — darslar va testlar</title><link>${baseURL}/</link>
+<description>Imtihonga tayyorgarlik uchun bepul darslar, testlar va izohli mashqlar.</description><language>uz</language>
+<atom:link rel="self" href="${feedURL}" type="application/rss+xml"/>
+<atom:link rel="hub" href="${hubURL}"/>
+${articlePaths.map(path=>feedItem(path,pageCache.get(path).toString())).join('\n')}
+${feedItem('/',versionAssets(landing))}
+</channel></rss>`;
+const rssBody=tagged(uiZlib.brotliCompressSync(Buffer.from(rssXML),{params:{[uiZlib.constants.BROTLI_PARAM_QUALITY]:4}}));
+
+// Wait until Render has switched traffic to this release. Never publish from a preview or request handler.
+async function announceFeed(){
+  if(process.env.RENDER_EXTERNAL_URL!==baseURL)return;
+  const marker=uiPath.join(require('node:os').tmpdir(),'exam-ai-websub-last');
+  try{if(uiFs.readFileSync(marker,'utf8')===rssBody.tag)return}catch{}
+  for(const delay of [12000,25000,60000]){
+    await new Promise(resolve=>setTimeout(resolve,delay));
+    try{
+      const live=await fetch(feedURL,{redirect:'error',signal:AbortSignal.timeout(10000)});
+      if(!live.ok || await live.text()!==rssXML)continue;
+      const response=await fetch(hubURL,{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
+        body:new URLSearchParams({'hub.mode':'publish','hub.url':feedURL})});
+      console.info('ExamWebSub publish',response.status,feedURL,articlePaths.length+1);
+      if(response.ok){
+        try{uiFs.writeFileSync(marker,rssBody.tag)}catch{}
+        return;
+      }
+      if(response.status<500)return;
+    }catch(err){console.warn('ExamWebSub unavailable',err.name)}
+  }
+  console.warn('ExamWebSub publication unconfirmed');
+}
+
 const assets = new Map();
 function serveCached(req,res,body,type,compressed=false,versioned=false) {
   const headers = {'Content-Type':type,'Cache-Control':versioned?'public, max-age=31536000, immutable':'no-cache'};
@@ -197,7 +244,7 @@ function serveCached(req,res,body,type,compressed=false,versioned=false) {
       return [name,Number(q)];
     }));
     if((encodings.get('br')??encodings.get('*')??0)>0)headers['Content-Encoding']='br';
-    else if((encodings.get('gzip')??encodings.get('*')??0)>0 && /^(text\/|application\/.*json)/i.test(type)){
+    else if((encodings.get('gzip')??encodings.get('*')??0)>0 && /^(text\/|application\/(?:.*json|rss\+xml))/i.test(type)){
       body.gzip??=tagged(uiZlib.gzipSync(uiZlib.brotliDecompressSync(body.bytes)));
       headers['Content-Encoding']='gzip';
       body=body.gzip;
@@ -315,6 +362,10 @@ http.createServer(async (req,res)=>{
   try{url=new URL(req.url,'http://localhost')}catch{res.writeHead(400);return res.end()}
   const path=url.pathname==='/'&&!['hub','ziyo','plans','mock','challenge','demo','plan','benchmark','accountDeleted','login','page'].some(k=>url.searchParams.has(k))?'/learn':url.pathname;
   if(['GET','HEAD'].includes(req.method)&&Object.hasOwn(require('./fox-voice.cjs').items,path))return require('./fox-voice.cjs')(path,res,req.method==='HEAD')
+  if (['GET','HEAD'].includes(req.method) && path==='/rss.xml'){
+    res.setHeader('Link','<'+feedURL+'>; rel="self", <'+hubURL+'>; rel="hub"');
+    return serveCached(req,res,rssBody,'application/rss+xml; charset=utf-8',true);
+  }
   if (['GET','HEAD'].includes(req.method) && pageCache.has(path))
     return serveCached(req,res,pageCache.get(path),'text/html; charset=utf-8',true);
   if ((req.method === 'GET' || req.method === 'HEAD') &&
@@ -562,4 +613,4 @@ http.createServer(async (req,res)=>{
   if(!file||!['GET','HEAD'].includes(req.method))return send(404,{});
   return serveCached(req,res,assetBody(path,file),file.type,true,
     revisions.has(path) && url.search==='?rev='+revisions.get(path));
-}).listen(Number(process.env.PORT||3000),'0.0.0.0');
+}).listen(Number(process.env.PORT||3000),'0.0.0.0',()=>{announceFeed().catch(err=>console.warn('ExamWebSub error',err.name))});
