@@ -124,7 +124,19 @@ const directoryStyle = `<style>
 files['/'].body = uiZlib.brotliCompressSync(home.replace('</head>',directoryStyle+'</head>').replace('<footer>', navigation+'<footer>')).toString('base64');
 const learnPage=uiZlib.brotliDecompressSync(Buffer.from(files['/learn'].body,'base64')).toString();
 const learnStyle = directoryStyle.replace('var(--line)', 'var(--edge)').replace('var(--card)', 'var(--paper)').replace('margin:24px auto;', 'margin:24px auto 120px;');
-files['/learn'].body=uiZlib.brotliCompressSync(learnPage.replace('<style>', learnStyle+'<style>').replace('<!--guides-->', navigation)).toString('base64');
+// Only cache public assets whose URL matches this build. The offline bank is managed by sw.js.
+const revisions=new Map();
+function versionAssets(html) {
+  return html.replace(/(src|href)="(\/(?:atlas\.css|(?:install|voice|fox-data|atlas|fox)\.js))(?:\?[^"]*)?"/g,(_,attr,path)=>{
+    const rev=crypto.createHash('sha256').update(files[path].body).digest('hex').slice(0,16);
+    revisions.set(path,rev);
+    return attr+'="'+path+'?rev='+rev+'"';
+  });
+}
+const landing=learnPage.replace('<style>', learnStyle+'<style>').replace('<!--guides-->', navigation)
+  .replace('20 ta qisqa dars</a>', '20 ta qisqa dars va 40 ta izohli savol</a>')
+  .replace(/<script src=/g,'<script defer src=');
+files['/learn'].body=uiZlib.brotliCompressSync(versionAssets(landing)).toString('base64');
 function lessonHTML(row) {
   const [,subject,demo,topic,q,a,q2,a2] = row;
   const article = guides.includes(row);
@@ -150,10 +162,34 @@ ${[[q,a],[q2,a2]].map(([question,answer],i)=>'<article><h2>'+(i+1)+'. '+question
 }
 const pageCache = library.build(baseURL,sections);
 for(const row of pages) pageCache.set(lessonPath(row),Buffer.from(lessonHTML(row)));
+// Reflect the public lesson hierarchy in search metadata.
+const topics=new Map(library.lessons.map(row=>[row.url,row]));
+for(const [path,bytes] of pageCache){
+  const lesson=topics.get(path);
+  let html=bytes.toString();
+  if(path==='/darslar')html=html.replace('<title>20 ta qisqa dars va 40 ta izohli savol', '<title>Imtihonga tayyorgarlik: 20 ta dars va 40 ta savol');
+  const heading=html.match(/<h1>([^<]+)<\/h1>/)?.[1];
+  if(!heading)continue;
+  const trail=[['Exam AI Temur','/']];
+  if(path!=='/darslar')trail.push(['Darslar','/darslar']);
+  if(lesson){
+    const parent=sections[lesson.group];
+    trail.push([parent.name,parent.url]);
+    if(!heading.toLowerCase().includes(parent.name.toLowerCase()) && heading.length+parent.name.length<=52)
+      html=html.replace('<title>', '<title>'+parent.name+' · ');
+  }
+  const section=pages.find(row=>lessonPath(row)===path);
+  trail.push([section?section[1]:heading,path]);
+  const data={'@context':'https://schema.org','@type':'BreadcrumbList',
+    itemListElement:trail.map(([name,url],i)=>({'@type':'ListItem',position:i+1,
+      name:name.replaceAll('&amp;','&').replaceAll('&quot;','"'),item:baseURL+url}))};
+  const script='<script type="application/ld+json">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>';
+  pageCache.set(path,Buffer.from(html.replace('<title>',script+'<title>')));
+}
 const articlePaths = [...pageCache.keys()];
 const assets = new Map();
-function serveCached(req,res,body,type,compressed=false) {
-  const headers = {'Content-Type':type,'Cache-Control':'no-cache'};
+function serveCached(req,res,body,type,compressed=false,versioned=false) {
+  const headers = {'Content-Type':type,'Cache-Control':versioned?'public, max-age=31536000, immutable':'no-cache'};
   if(compressed){
     headers.Vary='Accept-Encoding';
     const encodings=new Map((req.headers['accept-encoding']||'').toLowerCase().split(',').map(entry=>{
@@ -161,6 +197,11 @@ function serveCached(req,res,body,type,compressed=false) {
       return [name,Number(q)];
     }));
     if((encodings.get('br')??encodings.get('*')??0)>0)headers['Content-Encoding']='br';
+    else if((encodings.get('gzip')??encodings.get('*')??0)>0 && /^(text\/|application\/.*json)/i.test(type)){
+      body.gzip??=tagged(uiZlib.gzipSync(uiZlib.brotliDecompressSync(body.bytes)));
+      headers['Content-Encoding']='gzip';
+      body=body.gzip;
+    }
     else if((encodings.get('identity')??(encodings.get('*')===0?0:1))>0){
       try{body.plain??=tagged(uiZlib.brotliDecompressSync(body.bytes))}
       catch{res.writeHead(500,{"Cache-Control":"no-store"});return res.end()}
@@ -519,5 +560,6 @@ http.createServer(async (req,res)=>{
   }
   const file=Object.hasOwn(files,path)?files[path]:null;
   if(!file||!['GET','HEAD'].includes(req.method))return send(404,{});
-  return serveCached(req,res,assetBody(path,file),file.type,true);
+  return serveCached(req,res,assetBody(path,file),file.type,true,
+    revisions.has(path) && url.search==='?rev='+revisions.get(path));
 }).listen(Number(process.env.PORT||3000),'0.0.0.0');
