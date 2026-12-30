@@ -39,7 +39,7 @@ try {
   if(!config.allowed&&!config.plan&&document.querySelector('#fox-plan')){
     const ad=document.createElement('aside')
     ad.style.cssText='margin:10px auto;padding:9px 12px;border:1px solid #9786ed66;border-radius:15px;text-align:center'
-    ad.innerHTML='<small>REKLAMA</small> · <a style="color:inherit;font-weight:700" href="/learn">Exam Fox bilan 5 ta fandan bilimni sinang →</a>'
+    ad.innerHTML='<small>REKLAMA</small> · <a style="color:inherit;font-weight:700" href="/learn">Oq Bo‘ri bilan 5 ta fandan bilimingizni sinang →</a>'
     document.querySelector('#fox-plan').after(ad)
   }
   if(config.name) {
