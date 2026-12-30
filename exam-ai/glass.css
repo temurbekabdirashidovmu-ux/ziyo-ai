@@ -314,3 +314,11 @@ body:has(.brand){--brand:#43348b;--p:#6844d6;--pd:#443197;--ink:#1d1b48;--mut:#4
  .aurora .gStart{padding:10px 8px}
  }
 }
+/* Keep the lesson mascot inside its space while the title is visible. */
+@media screen and (prefers-reduced-motion:no-preference){
+ .aurora svg.wolf{animation:wolfAppear .35s ease-out both;transform-origin:center}
+ @keyframes wolfAppear{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+}
+@media screen{
+ .aurora .center>svg.wolf{display:block;margin:6px auto 15px}
+}
