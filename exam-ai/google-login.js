@@ -61,8 +61,17 @@ try {
     else if(deletion)report('Hisobni o‘chirish uchun Google orqali kiring.');
     const script=document.createElement('script');
     script.src='https://accounts.google.com/gsi/client';
-    script.onerror=()=>report('Google kirish oynasi yuklanmadi.');
+    const unavailable=()=>{
+      report('Google tugmasi yuklanmadi. Sahifani Safari yoki Chrome brauzerida ochib ko‘ring.');
+      const retry=document.createElement('button');
+      retry.type='button';
+      retry.textContent='Qayta yuklash';
+      retry.onclick=()=>location.reload();
+      container.replaceChildren(retry);
+    };
+    script.onerror=unavailable;
     script.onload=()=>{
+      if(!window.google?.accounts?.id)return unavailable();
       google.accounts.id.initialize({client_id:config.clientId,nonce:config.nonce,callback:async({credential})=>{
         try {
           const response=await fetch('/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential})});
@@ -72,7 +81,7 @@ try {
           location.reload();
         } catch(error) { report(error.message); }
       }});
-      google.accounts.id.renderButton(container,{theme:'outline',size:'large',text:'signin_with'});
+      google.accounts.id.renderButton(container,{theme:'outline',size:'large',text:'signin_with',width:Math.max(200,Math.min(300,document.documentElement.clientWidth-72))});
     };
     document.head.append(script);
   }
@@ -91,7 +100,6 @@ function voiceButtons(){
 if(document.querySelector('#app')){
  new MutationObserver(voiceButtons).observe(document.querySelector('#app'),{childList:true,subtree:true})
  voiceButtons()
- const params=new URLSearchParams(location.search)
- const dest=params.has('plans')?'plans':params.get('page')
- if(['quiz','skills','history','plans','ziyo'].includes(dest))document.querySelector('nav [data-page="'+dest+'"]')?.click()
+ const dest=new URLSearchParams(location.search).get('page')
+ if(['quiz','skills','history','ziyo'].includes(dest))document.querySelector('nav [data-page="'+dest+'"]')?.click()
 }

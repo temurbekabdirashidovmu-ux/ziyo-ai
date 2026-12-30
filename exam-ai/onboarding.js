@@ -236,7 +236,7 @@ export function setupProfile(id){
  planRequest(id).then(plan=>{
  if(!learningProfile()&&plan&&learningRecommendation(plan)){save(plan);render()}
  }).catch(()=>{}).finally(()=>{
- if(!learningProfile())openOnboarding({initial:true,onDone:render})
+ if(!learningProfile()&&!new URLSearchParams(location.search).has('plans'))openOnboarding({initial:true,onDone:render})
  })
  }
 }

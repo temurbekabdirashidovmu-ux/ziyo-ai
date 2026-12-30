@@ -47,6 +47,23 @@ document.querySelectorAll('nav [data-page]').forEach(button=>{
  if(selected)button.setAttribute('aria-current','page');
  else button.removeAttribute('aria-current');
 });
+// A Google sign-in reload must return to the same offer, even from a demo.
+if(p==='plans'){
+ const url=new URL(location.href);
+ const current=url.searchParams.get('plans')==='1';
+ const plan=current?url.searchParams.get('tarif'):null;
+ url.search='?plans=1';
+ url.hash='';
+ if(['go','premium'].includes(plan))url.searchParams.set('tarif',plan);
+ if(url.href!==location.href)history.replaceState(history.state,'',url);
+}else if(new URLSearchParams(location.search).has('plans')){
+ const url=new URL(location.href);
+ url.searchParams.delete('plans');
+ url.searchParams.delete('tarif');
+ if(['quiz','skills','history'].includes(p))url.searchParams.set('page',p);
+ if(!url.search)url.searchParams.set('hub','1');
+ history.replaceState(history.state,'',url);
+}
 if(['quiz','skills','admin','review'].includes(p)){
  app.innerHTML='<section><p role="status">Yuklanmoqda…</p></section>';
  try{
