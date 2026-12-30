@@ -1,4 +1,4 @@
-<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-site-verification" content="h_r_mjgiCcJAX4BQydQJp4wRHapNVYuAjd9EiMrGI4E" />
+<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="google-site-verification" content="h_r_mjgiCcJAX4BQydQJp4wRHapNVYuAjd9EiMrGI4E" />
 <link rel="canonical" href="https://exam-ai-temur.onrender.com/">
 <meta property="og:url" content="https://exam-ai-temur.onrender.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Exam AI Temur","alternateName":"Exam AI","url":"https://exam-ai-temur.onrender.com/","inLanguage":"uz"}</script>
@@ -77,6 +77,7 @@ header,nav,.row,.stats{display:flex;align-items:center;gap:12px}header,nav{backg
 <link rel="stylesheet" href="/glass.css">
 <link rel="preload" as="image" href="/wolf-study.webp">
 <body class="aurora night">
+<div class="studyViewport">
 <header>
 <a class="gbrand" href="/?hub=1" aria-label="Exam AI Temur — barcha bo‘limlar">
 <svg viewBox="0 0 44 44" width="39" height="39" aria-hidden="true">
@@ -99,6 +100,21 @@ header,nav,.row,.stats{display:flex;align-items:center;gap:12px}header,nav{backg
 <a href="/testlar/ona-tili">Ona tili testlari</a>
 <a href="/testlar/mantiq">Mantiq testlari</a>
 </section><section class="subject-index"><h2>Mustaqil tayyorgarlik</h2><p>10 savollik daraja testidan boshlang. Natijalar tahlilida ko‘proq xato qilgan mavzuni tanlab, 5 ta savol bilan takrorlang. Natijalar shu brauzerda saqlanadi.</p><a href="/?academy=1">Oq Bo‘ri akademiyasini ochish</a></section><!--guides-->
+</div>
+<script>
+// Keep the tab bar outside the scrolling study area on compact screens.
+(()=>{
+ const tabs=document.querySelector('nav'), brand=document.querySelector('.gbrand')
+ const compact=matchMedia('(max-width:900px)')
+ function positionTabs(){
+  if(compact.matches) document.body.append(tabs)
+  else brand.after(tabs)
+ }
+ positionTabs()
+ if(compact.addEventListener)compact.addEventListener('change',positionTabs)
+ else compact.addListener(positionTabs)
+})()
+</script>
 <template id="mascot"><svg class="fox wolf" viewBox="0 0 200 196" role="img" aria-label="Oq ona bo‘ri">
 <ellipse cx="100" cy="181" rx="74" ry="9" fill="#231c69" opacity=".18"/>
 <g class="tail"><path fill="#c6dcff" stroke="#91a7dc" stroke-width="2" d="M125 171Q179 161 171 109Q195 119 192 149L187 145Q186 185 128 181Z"/><path fill="#fff" d="M171 109Q189 118 191 141L180 135L175 143L165 139Q172 121 171 109"/></g>

@@ -27,7 +27,7 @@ const btn=(label,action,cls='wide')=>'<button class="'+cls+'" onclick="'+action+
 const bar=(v,m)=>'<progress value="'+v+'" max="'+m+'"></progress>'
 const back=()=>btn('← Ortga','go(tab)','mini')
 const select=()=>'<select aria-label="Fan" onchange="p.c=+this.value;save();go(tab)">'+courses.map((c,i)=>'<option value="'+i+'" '+(i===p.c?'selected':'')+'>'+c.icon+' · '+c.name+'</option>').join('')+'</select>'
-function view(s){main.querySelector(".fxspot")?.cleanup?.();main.innerHTML=s;paint();scrollTo(0,0)}
+function view(s){main.querySelector(".fxspot")?.cleanup?.();main.innerHTML=s;paint();$('.studyViewport')?.scrollTo?.(0,0);scrollTo(0,0)}
 let islandLesson=false
 function leaveLesson(){
  if(islandLesson){islandLesson=false;Atlas.map();return}
@@ -37,7 +37,7 @@ function go(n){
  islandLesson=false
  Atlas.cancel()
  epoch++;clearInterval(timer);window.foxSpeech?.stop();window.speechSynthesis?.cancel();quiz=null;room=null;tab=n;save()
- $('nav').innerHTML=['Bosh sahifa','Mashq','Bellashuv','Vazifalar','Profil'].map((title,i)=>btn(gIcon(['home','book','cup','target','user'][i])+'<span>'+title+'</span>','go('+i+')',i===n?'on':'')).join('')
+ $('nav').innerHTML=['Bosh sahifa','Mashq','Bellashuv','Vazifalar','Profil'].map((title,i)=>btn(gIcon(['home','book','cup','target','user'][i])+'<span>'+(i===0?'Bosh<span class="navLong"> sahifa</span>':title)+'</span>','go('+i+')',i===n?'on':'')).join('')
  $('nav .on').setAttribute('aria-current','page')
  ;[welcome,practice,battle,quests,profile][n]()
 }
@@ -84,7 +84,7 @@ function question(){
  let {mode,rows,i}=quiz,r=rows[i],u=course.units[Math.floor(r.id/6)],listen=mode===-4&&window.speechSynthesis,build=mode===-6,write=mode===-5
  quiz.lock=false
  let opts=mix([r.a,...mix([...new Set(u.rows.map(x=>x.a))].filter(a=>a!==r.a)).slice(0,3)])
- view(`<section class="card center"><div class="row">${btn('✕','leaveLesson()','mini')}<b>${i+1} / ${rows.length}</b><b id="clock">${mode===-3?Math.ceil((quiz.end-Date.now())/1000)+' s':'✓ '+quiz.score}</b></div>${bar(i,rows.length)}<p>${write?'Tarjimani yozing':build?'So‘zlarni tartiblang':listen?'Tinglang va tarjimani toping':u.title}</p><h1>${listen?'🎧':build||write?r.a:r.q}</h1>${course.lang&&!build&&!write?'<button id="say" class="mini">🔊 Tinglash</button>':''}<div id="choices"></div><div id="feedback" role="status"></div></section>`)
+ view(`<section class="card center"><div class="row"><button class="mini closeLesson" aria-label="Mashqdan chiqish" onclick="leaveLesson()">✕</button><b>${i+1} / ${rows.length}</b><b id="clock">${mode===-3?Math.ceil((quiz.end-Date.now())/1000)+' s':'✓ '+quiz.score}</b></div>${bar(i,rows.length)}<p>${write?'Tarjimani yozing':build?'So‘zlarni tartiblang':listen?'Tinglang va tarjimani toping':u.title}</p><h1>${listen?'🎧':build||write?r.a:r.q}</h1>${course.lang&&!build&&!write?'<button id="say" class="mini">🔊 Tinglash</button>':''}<div id="choices"></div><div id="feedback" role="status"></div></section>`)
  if($('#say')){$('#say').onclick=()=>say(r.q);if(listen){say(r.q);$('#say').insertAdjacentHTML('afterend','<details><summary>Matnni ko‘rish</summary>'+r.q+'</details>')}}
  let box=$('#choices')
  if(build||write){
@@ -93,7 +93,7 @@ function question(){
  if(build){mix(r.q.split(' ')).forEach(w=>{let b=document.createElement('button');b.textContent=w;b.onclick=()=>{input.value=(input.value+' '+w).trim();b.disabled=true};$('#words').append(b)});$('#words').insertAdjacentHTML('beforeend',btn('↺','question()','mini'))}
  $('#check').onclick=()=>{if(input.value.trim())answer(norm(input.value)===norm(r.q),r.q,input.value.trim())}
  input.onkeydown=e=>{if(e.key==='Enter')$('#check').click()}
- }else opts.forEach((v,j)=>{let b=document.createElement('button');b.className='answer';b.textContent='ABCD'[j]+'   ·   '+v;b.onclick=()=>{box.querySelectorAll('button').forEach((x,k)=>{if(opts[k]===r.a)x.classList.add('yes')});if(v!==r.a)b.classList.add('no');answer(v===r.a,r.a,v)};box.append(b)})
+ }else opts.forEach((v,j)=>{let b=document.createElement('button');b.className='answer';const letter=document.createElement('span');letter.className='choiceKey';letter.textContent='ABCD'[j];b.append(letter,document.createTextNode(v));b.onclick=()=>{box.querySelectorAll('button').forEach((x,k)=>{if(opts[k]===r.a)x.classList.add('yes')});if(v!==r.a)b.classList.add('no');answer(v===r.a,r.a,v)};box.append(b)})
 }
 function answer(ok,correct,attemptText){
  if(!quiz||quiz.lock||sending)return
@@ -449,7 +449,7 @@ function welcome(){
  view(`<div id="welcome">
  <section class="glassHero">
    <div class="gCopy">
-    <div class="gHello"><b>✦</b> ${nick?'Salom, '+nick+'!':'Salom, men Oq Bo‘riman!'}</div>
+    <div class="gHello"><b aria-hidden="true">✦</b> ${nick?'Salom, '+nick+'!':'Salom, men Oq Bo‘riman!'}</div>
     <h1>Bugun nimani<br><span>o‘rganamiz?</span></h1>
     <p>${resume?course.name+' · '+p.minutes+' daqiqalik mashq':'Fanni tanlang yoki darajangizni aniqlang.'}</p>
     ${action}
