@@ -7,16 +7,16 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f3f6fc",
-  "theme_color": "#5841d9",
+  "background_color": "#0b092e",
+  "theme_color": "#121339",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/icons/icon-192.png?v=wolf1",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/icons/icon-512.png?v=wolf1",
       "sizes": "512x512",
       "type": "image/png"
     }
@@ -27,7 +27,7 @@
       "url": "/#week",
       "icons": [
         {
-          "src": "/icons/icon-192.png",
+          "src": "/icons/icon-192.png?v=wolf1",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -38,7 +38,7 @@
       "url": "/#review",
       "icons": [
         {
-          "src": "/icons/icon-192.png",
+          "src": "/icons/icon-192.png?v=wolf1",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -49,7 +49,7 @@
       "url": "/atlas-offline.html",
       "icons": [
         {
-          "src": "/icons/icon-192.png",
+          "src": "/icons/icon-192.png?v=wolf1",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -60,7 +60,7 @@
       "url": "/#teacher",
       "icons": [
         {
-          "src": "/icons/icon-192.png",
+          "src": "/icons/icon-192.png?v=wolf1",
           "sizes": "192x192",
           "type": "image/png"
         }
