@@ -5,7 +5,7 @@ const files = require('./assets.json');
 const uiFs = require('node:fs');
 const uiPath = require('node:path');
 const uiZlib = require('node:zlib');
-for (const [route, name, type] of [...['atlas.js','atlas-bank.js','atlas.css','atlas-offline.html'].map(n=>['/'+n,n,(n.endsWith('.css')?'text/css':n.endsWith('.html')?'text/html':'text/javascript')+'; charset=utf-8']),['/voice.js','voice.js','text/javascript; charset=utf-8'],['/learn','learn.html','text/html; charset=utf-8'],['/fox.js','fox.js','text/javascript; charset=utf-8'],['/fox-data.js','fox-data.cjs','text/javascript; charset=utf-8'],['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/speaking-recorder.js','speaking-recorder.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
+for (const [route, name, type] of [['/fox-study.webp','fox-study.webp','image/webp'],['/glass.css','glass.css','text/css; charset=utf-8'],...['atlas.js','atlas-bank.js','atlas.css','atlas-offline.html'].map(n=>['/'+n,n,(n.endsWith('.css')?'text/css':n.endsWith('.html')?'text/html':'text/javascript')+'; charset=utf-8']),['/voice.js','voice.js','text/javascript; charset=utf-8'],['/learn','learn.html','text/html; charset=utf-8'],['/fox.js','fox.js','text/javascript; charset=utf-8'],['/fox-data.js','fox-data.cjs','text/javascript; charset=utf-8'],['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/speaking-recorder.js','speaking-recorder.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
   files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name)),{params:{[uiZlib.constants.BROTLI_PARAM_QUALITY]:5}}).toString('base64')};
 }
 const lessons = [
@@ -113,6 +113,7 @@ const navigation = `<div role="navigation" aria-label="Izohli mashqlar" class="l
   <h2>Darslar va izohli mashqlar</h2>
   <p>${library.menu} · <a href="/testlar/milliy-sertifikat-ona-tili-2">Ona tili va adabiyot · 2-variant</a></p>
   <div>${lessonNav}</div></div>`;
+const glassLink = '<link rel="stylesheet" href="/glass.css">';
 const directoryStyle = `<style>
 .lesson-directory{margin:24px auto;max-width:1000px;padding:0 18px;color:var(--ink)}
 .lesson-directory h2{margin:0;font-size:1.3rem}
@@ -124,13 +125,13 @@ const directoryStyle = `<style>
 .lesson-directory ul{padding:0 16px 10px 30px;margin:0;font-size:.94rem}
 .lesson-directory li{padding:6px 0}
 </style>`;
-files['/'].body = uiZlib.brotliCompressSync(home.replace('</head>',directoryStyle+feedLink+'</head>').replace('<footer>', navigation+'<footer>')).toString('base64');
+files['/'].body = uiZlib.brotliCompressSync(home.replace('</head>',directoryStyle+feedLink+glassLink+'</head>').replace('<footer>', navigation+'<footer>')).toString('base64');
 const learnPage=uiZlib.brotliDecompressSync(Buffer.from(files['/learn'].body,'base64')).toString();
 const learnStyle = directoryStyle.replace('var(--line)', 'var(--edge)').replace('var(--card)', 'var(--paper)').replace('margin:24px auto;', 'margin:24px auto 120px;');
 // Only cache public assets whose URL matches this build. The offline bank is managed by sw.js.
 const revisions=new Map();
 function versionAssets(html) {
-  return html.replace(/(src|href)="(\/(?:atlas\.css|(?:install|voice|fox-data|atlas|fox)\.js))(?:\?[^"]*)?"/g,(_,attr,path)=>{
+  return html.replace(/(src|href)="(\/(?:(?:atlas|glass)\.css|(?:install|voice|fox-data|atlas|fox)\.js))(?:\?[^"]*)?"/g,(_,attr,path)=>{
     const rev=crypto.createHash('sha256').update(files[path].body).digest('hex').slice(0,16);
     revisions.set(path,rev);
     return attr+'="'+path+'?rev='+rev+'"';
@@ -169,7 +170,7 @@ for(const row of pages) pageCache.set(lessonPath(row),Buffer.from(lessonHTML(row
 const topics=new Map(library.lessons.map(row=>[row.url,row]));
 for(const [path,bytes] of pageCache){
   const lesson=topics.get(path);
-  let html=bytes.toString();
+  let html=bytes.toString().replace('</style>','</style>'+glassLink).replace('<body>','<body class="glass-lesson">');
   if(path==='/darslar')html=html.replace('<title>20 ta qisqa dars va 40 ta izohli savol', '<title>Imtihonga tayyorgarlik: 20 ta dars va 40 ta savol');
   const heading=html.match(/<h1>([^<]+)<\/h1>/)?.[1];
   if(!heading)continue;

@@ -11,11 +11,11 @@ function save(){
  scheduleCloud()
  course=courses[p.c]
  if(p.last&&day()-p.last>1+p.freeze)p.streak=0
- document.body.classList.toggle('night',!!p.night)
+ document.body.classList.toggle('night',p.night!==false)
  $('.stats').innerHTML='<span title="Ketma-ket kunlar">🔥 '+p.streak+'</span><span>⚡ '+p.xp+'</span><span>💎 '+p.gems+'</span>'
  try{localStorage.setItem(key,JSON.stringify(p))}catch{$('.stats').title='Saqlash imkonsiz'}
 }
-$('#theme').onclick=()=>{p.night=!p.night;save()}
+$('#theme').onclick=()=>{p.night=p.night===false;save()}
 function beep(good){
  if(!p.sound||!window.AudioContext)return
  try{audio??=new AudioContext()
@@ -37,7 +37,8 @@ function go(n){
  islandLesson=false
  Atlas.cancel()
  epoch++;clearInterval(timer);window.foxSpeech?.stop();window.speechSynthesis?.cancel();quiz=null;room=null;tab=n;save()
- $('nav').innerHTML=['🏡 Yo‘l','🎧 Mashq','🏆 Bellashuv','🎯 Vazifalar','🦊 Profil'].map((s,i)=>btn('<b>'+s.split(' ')[0]+'</b>'+s.split(' ')[1],'go('+i+')',i===n?'on':'')).join('')
+ $('nav').innerHTML=['Bosh sahifa','Mashq','Bellashuv','Vazifalar','Profil'].map((title,i)=>btn(gIcon(['home','book','cup','target','user'][i])+'<span>'+title+'</span>','go('+i+')',i===n?'on':'')).join('')
+ $('nav .on').setAttribute('aria-current','page')
  ;[welcome,practice,battle,quests,profile][n]()
 }
 function tasks(){
@@ -273,7 +274,7 @@ function toggleFox(){
  else {window.foxSpeech?.stop();window.speechSynthesis?.cancel()}
  goAfterSpeech()
 }
-function goAfterSpeech(){document.querySelectorAll('.fox-voice').forEach(b=>b.textContent=p.narrate!==false?'🔊 Ovozni o‘chirish':'🔇 Ovozni yoqish')}
+function goAfterSpeech(){document.querySelectorAll('.fox-voice').forEach(b=>{b.dataset.muted=String(p.narrate===false);b.textContent=p.narrate!==false?'🔊 Ovozni o‘chirish':'🔇 Ovozni yoqish'})}
 const foxControl=()=>btn(p.narrate!==false?'🔊 Ovozni o‘chirish':'🔇 Ovozni yoqish','toggleFox()','mini fox-voice')
 function paint(){
  if(!life)return
@@ -411,6 +412,31 @@ function shortcuts(){
  return `<div class="card"><h2>Exam AI bo‘limlari</h2><div class="tools">${[['/?hub=1','🏠 Barcha bo‘limlar'],['/?page=quiz','📝 Testlar'],['/?page=skills','🎙 Speaking / Writing'],['/?mock=1','⏱ Imtihon'],['/?ziyo=1','🤖 Ziyo AI'],['/?page=history','📊 Natijalar'],['/?challenge=1','⚡ Challenge'],['/?plans=1','⭐ Obunalar'],['/?benchmark=1','📋 IELTS'],['/?hub=1#fox-plan','📆 Haftalik reja']].map(([url,title])=>'<a href="'+url+'">'+title+'</a>').join('')}</div><a href="/?login=1" class="btn wide">${identity==='guest'?'Google orqali kirish →':'Hisobni boshqarish →'}</a></div>`
 }
 let greeted=false
+// Consistent outlines at small sizes, with visible text on each control.
+function gIcon(key){
+ const paths={
+  home:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
+  book:'M12 6Q8 3 2 5v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14',
+  cup:'M6 3h12v5c0 9-12 9-12 0ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 3v5m-5 1h10',
+  target:'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 6-6m0 0 3-1-2-1-1-2-1 4Z',
+  user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 6 0 0 1 16 0Z',
+  arrow:'M5 12h14m-6-6 6 6-6 6',
+  up:'M6 18 18 6M6 6h12v12',
+  cap:'M2 9l10-5 10 5-10 5ZM6 12v5q6 5 12 0v-5m4-3v7',
+  gem:'M2 9l5-6h10l5 6-10 12ZM2 9h20m-14 0 4 12 4-12-4-6Z',
+  compass:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-5-4-3 5-5 3 3-5Z',
+  chart:'M4 20V9h3v11ZM11 20V4h3v16ZM18 20v-7h3v7Z',
+  bulb:'M9 18v-2a7 7 0 1 1 6 0v2ZM10 21h4M12 18v-6m-2-2 2 2 2-2',
+  calc:'M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2ZM8 7h8M8 12h.1m4 0h.1m4 0h.1M8 16h.1m4 0h.1m4 0v2'
+ }
+ return '<svg class="gicon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[key]+'"/></svg>'
+}
+function subjectTile(x,i){
+ const best=x.units.filter((_,j)=>p.done[i+'-'+j]).length
+ const symbol=['EN','DE',gIcon('calc'),'Aa',gIcon('bulb')][i]||safe(x.icon)
+ return btn('<i aria-hidden="true">'+symbol+'</i>'+gIcon('up')+'<span>'+safe(x.name)+'</span><small>'+best+' / '+x.units.length+' mavzu</small>'+bar(best,x.units.length),'pickCourse('+i+')','courseTile')
+}
+
 function welcome(){
  if(!greeted){
   greeted=true
@@ -418,16 +444,36 @@ function welcome(){
  }
  const nick=safe(p.alias)
  const d=today()
- view(`${life.plan==='free'?'<div class="fxUpgrade"><a href="/?plans=1">✦ Go va Premium · Tariflar →</a></div>':''}<div class="welcome" id="welcome"><div>
- <div class="row" style="margin-bottom:14px">${btn(safe(currentFace())+' '+label()+' ▾','profiles()','mini')}<small>${life.plan.toUpperCase()} · ${profileLimit} profil</small>${identity==='guest'?'<a class="mini" href="/?login=1">Kirish ↗</a>':''}${foxControl()}</div>
- <small data-voice-status></small><section class="intro">${fox}<div><small>EXAM FOX · 1 / 2</small><h1>Nimani o‘rganmoqchisiz?</h1><p>${p.alias?'Salom, '+nick+'! ':''}Fanni tanlang. Keyin bugungi vaqtni belgilaymiz.</p></div></section>
- ${foxAssignment()}${Atlas.entry()}${resumePanel()}<div class="pick">${courses.map((x,i)=>{
- let best=x.units.filter((_,j)=>p.done[i+'-'+j]).length
- return btn('<i>'+x.icon+'</i><span>'+x.name+'<small>'+best+'/10 mavzu · 60 savol + 3 000 mashq</small></span>','pickCourse('+i+')','')
- }).join('')}</div>
- ${btn('📱 Telefonga o‘rnatish va oflayn mashqlar','Atlas.mobile()','wide mini')}${learningCard()}${p.minutes&&!paused(p.c,next())?btn('▶ '+course.name+' · '+p.minutes+' daqiqa davom etish','beginDaily('+p.minutes+')','primary wide'):''}
- <div class="card"><div class="row"><h2>Bugungi maqsad</h2><b>${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daq.</b></div>${bar(d.seconds||0,(p.minutes||10)*60)}<p>${d.good} ta to‘g‘ri javob · ${d.xp} XP</p><div class="row">${btn('🗺 3D xarita','Atlas.map()','mini')}${btn('📊 Hisobot','reportFox()','mini')}${btn('🏆 Reyting','boardFox()','mini')}</div></div></div>
- <aside>${identity!=='guest'?btn(syncText||'☁ Profilni sinxronlash','syncProfiles()','wide mini sync-badge'):''}${shortcuts()}${foxTools()}<section class="card"><h2>Kunlik vazifalar</h2>${tasks()}${btn('Mukofotlar','go(3)')}<small>${identity==='guest'?'Mehmon · Natijalar shu brauzerda':cloudState||'Hisob yuklanmoqda…'}</small></section></aside></div>`)
+ const resume=p.minutes&&!paused(p.c,next())
+ const action=resume?btn('Davom etish '+gIcon('arrow'),'beginDaily('+p.minutes+')','primary gStart'):btn(gIcon('cap')+'Fox akademiyasi '+gIcon('arrow'),'Atlas.hub()','primary gStart')
+ view(`<div id="welcome">
+ <section class="glassHero">
+   <div class="gCopy">
+    <div class="gHello"><b>✦</b> ${nick?'Salom, '+nick+'!':'Salom, men Exam Fox!'}</div>
+    <h1>Bugun nimani<br><span>o‘rganamiz?</span></h1>
+    <p>${resume?course.name+' · '+p.minutes+' daqiqalik mashq':'Fanni tanlang yoki darajangizni aniqlang.'}</p>
+    ${action}
+   </div>
+   <div class="gOrbit" aria-hidden="true"></div>
+   <img class="fox gFox" src="/fox-study.webp" alt="Kitob o‘qiyotgan Exam Fox" fetchpriority="high">
+   <div class="gSpeaker">${foxControl().replace('<button','<button data-muted="'+(p.narrate===false)+'"')}<small data-voice-status aria-live="polite"></small></div>
+ </section>
+ ${foxAssignment()}${resumePanel()}
+ <div class="gTitle"><h2>Fanlar</h2><a href="/darslar">${gIcon('book')} Barcha darslar ${gIcon('arrow')}</a></div>
+ <div class="pick">${courses.map(subjectTile).join('')}</div>
+ <div class="glassDashboard">
+  <section class="card goals"><div class="row"><h2>${gIcon('target')} Bugungi maqsad</h2><b>${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daq.</b></div>${bar(d.seconds||0,(p.minutes||10)*60)}<p>${d.good} ta to‘g‘ri javob · ${d.xp} XP</p><div class="row">${btn(gIcon('compass')+'3D xarita','Atlas.map()','mini')}${btn(gIcon('chart')+'Hisobot','reportFox()','mini')}${btn(gIcon('cup')+'Reyting','boardFox()','mini')}</div></section>
+  <section class="card gTasks"><div class="row"><h2>${gIcon('cup')} Kunlik vazifalar</h2>${btn('Mukofotlar '+gIcon('arrow'),'go(3)','mini')}</div>${tasks()}</section>
+ </div>
+ <div class="grid gExtras"><div>
+ <div class="card"><div class="row">${btn(safe(currentFace())+' '+label()+' ▾','profiles()','mini')}<small>${life.plan.toUpperCase()} · ${profileLimit} profil</small>${identity==='guest'?'<a class="mini" href="/?login=1">Kirish ↗</a>':''}</div>
+ <small>${identity==='guest'?'Mehmon · Natijalar shu brauzerda':cloudState||'Hisob yuklanmoqda…'}</small>
+ ${identity!=='guest'?btn(syncText||'☁ Profilni sinxronlash','syncProfiles()','wide mini sync-badge'):''}
+ ${life.plan==='free'?'<div class="fxUpgrade"><a href="/?plans=1">✦ Go va Premium · Tariflar →</a></div>':''}
+ </div>
+ ${learningCard()}${Atlas.entry()}${btn('Telefonga o‘rnatish va oflayn mashqlar','Atlas.mobile()','wide mini')}
+ </div><aside>${shortcuts()}${foxTools()}</aside></div></div>`)
+
 }
 function pickCourse(i){
  p.c=i;save()
@@ -710,7 +756,7 @@ promoStyle.textContent=`
 document.head.append(promoStyle)
 let promoClosed=false
 function showPromo(){
- const end=main.querySelector('#saved'),target=end||main.querySelector('#welcome .pick')
+ const end=main.querySelector('#saved'),target=end||main.querySelector('#welcome .glassDashboard')
  const old=main.querySelector('.fxspot')
  if(!target||life.plan!=='free'||promoClosed){old?.remove();return}
  if(old)return
