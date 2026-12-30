@@ -211,10 +211,10 @@ export function setupProfile(id){
  function render(){
  const data=learningProfile(),rec=learningRecommendation(data)
  target.replaceChildren()
- const edit=element('button',rec?'Rejani yangilash':'🦊 Shaxsiy reja tuzish','secondary')
+ const edit=element('button',rec?'Rejani yangilash':'🐺 Shaxsiy reja tuzish','secondary')
  edit.onclick=()=>openOnboarding({onDone:render})
  if(rec){
- const details=element('details'),title=element('summary','🦊 7 kunlik reja · '+rec.label+' · '+data.minutes+' daqiqa')
+ const details=element('details'),title=element('summary','🐺 7 kunlik reja · '+rec.label+' · '+data.minutes+' daqiqa')
  const t=Math.max(1,Math.floor(data.minutes/5))
  const intro=element('p',data.goal+' · '+data.level+'. Har kuni '+t+' daqiqa takrorlash, '+(data.minutes-2*t)+' daqiqa asosiy mashq, '+t+' daqiqa tahlil. Tanlagan qiziqishingdan misol keltir.')
  details.append(title,intro)

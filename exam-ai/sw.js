@@ -27,5 +27,5 @@ self.addEventListener('fetch',e=>{
  })())
  }
 })
-self.addEventListener('push',e=>e.waitUntil(self.registration.showNotification('Exam AI · Fox',{body:'Bugungi mashq uchun vaqt ajratdingizmi?',icon:'/icons/icon-192.png',tag:'exam-practice'})))
+self.addEventListener('push',e=>e.waitUntil(self.registration.showNotification('Exam AI · Oq Bo‘ri',{body:'Bugungi mashq uchun vaqt ajratdingizmi?',icon:'/icons/icon-192.png',tag:'exam-practice'})))
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow('/'))})

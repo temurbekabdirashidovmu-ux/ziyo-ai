@@ -90,7 +90,7 @@ body.aurora:after,body.glass-lesson:after,body:has(.brand):after{
 .aurora .gStart{display:inline-flex;align-items:center;gap:10px;border-radius:16px;padding:13px 20px;font-size:15px}
 .aurora .gStart svg:last-child{margin-left:10px}
 .aurora.night .gStart{background:linear-gradient(110deg,#fcfdff,#e6e1ff);color:#302166;box-shadow:inset 0 1px 1px white,0 6px 23px #1e10403b}
-.glassHero .gFox{position:absolute;right:5%;width:43%;height:95%;bottom:1%;object-fit:contain;filter:drop-shadow(0 17px 16px #16074644);pointer-events:none;animation:gHover 6s ease-in-out infinite}
+.glassHero .gFox{position:absolute;right:5.5%;width:42%;height:91%;bottom:3%;object-fit:contain;filter:drop-shadow(0 17px 16px #16074644);pointer-events:none;animation:gHover 6s ease-in-out infinite}
 @keyframes gHover{50%{transform:translateY(-6px)}}
 .gSpeaker{position:absolute;right:18px;top:18px;text-align:right;display:flex;align-items:end;flex-direction:column}
 .aurora .gSpeaker button{overflow:hidden;white-space:nowrap;width:42px;height:42px;display:block;line-height:1;border-radius:50%;padding:0;text-indent:0;font-size:0;background:#16162b80}
@@ -116,7 +116,7 @@ body.aurora:after,body.glass-lesson:after,body:has(.brand):after{
 .aurora #welcome .courseTile:nth-child(5){--tint:255 124 190}
 .aurora #welcome .courseTile:hover{transform:translateY(-4px);border-color:rgb(var(--tint));box-shadow:0 10px 40px rgb(var(--tint)/.2),inset 0 1px 2px #fff6}
 .aurora #welcome .courseTile:active{transform:scale(.98)}
-.aurora .courseTile>i{
+.aurora #welcome .courseTile>i{
  width:55px;height:55px;border-radius:17px;color:#fff;letter-spacing:-1px;font-size:21px;font-style:normal;
  background:linear-gradient(135deg,#ffffff60,transparent 38%),linear-gradient(145deg,rgb(var(--tint)),color-mix(in srgb,rgb(var(--tint)),#180339 37%));
  border:1px solid #ffffff9c;box-shadow:inset 1px 2px 2px #ffffff59,inset -1px -3px 7px #21194924,0 5px 18px rgb(var(--tint)/.23);text-shadow:0 1px 3px #1114
@@ -182,7 +182,7 @@ body.aurora:after,body.glass-lesson:after,body:has(.brand):after{
  .glassHero p{font-size:14px}
  .aurora #welcome .pick{gap:9px}
  .aurora #welcome .courseTile{padding:12px;border-radius:20px}
- .aurora .courseTile i{width:45px;height:45px;font-size:18px;border-radius:14px}
+ .aurora #welcome .courseTile i{width:45px;height:45px;font-size:18px;border-radius:14px}
  .aurora .courseTile span{font-size:15px}
  .aurora .courseTile small{font-size:12px}
  .aurora .lesson-directory{padding:0}
@@ -208,7 +208,7 @@ body.aurora:after,body.glass-lesson:after,body:has(.brand):after{
  .aurora .gStart svg:last-child{margin:0;width:16px}
  .aurora .gSpeaker button{width:35px;height:35px}
  .aurora .gSpeaker button:before{width:17px;height:17px}
- .aurora .gFox{right:1%;width:47%}
+ .aurora .gFox{right:2%;width:45%}
  .aurora .gOrbit{width:51%;height:43%;right:-1%;top:29%}
  .gTitle h2{font-size:23px}
  .gTitle a{font-size:13px}
@@ -227,11 +227,11 @@ body.aurora:after,body.glass-lesson:after,body:has(.brand):after{
  .aurora .gHello{font-size:12px}
  .aurora .gCopy{width:62%}
  .aurora .glassHero p{width:85%;font-size:12px;line-height:1.4;margin-bottom:17px}
- .aurora .gFox{width:51%;right:-2%;bottom:0;height:89%}
+ .aurora .gFox{width:46%;right:1%;bottom:4%;height:78%}
  .aurora .gStart{font-size:12px;border-radius:13px;padding:10px 12px}
  .aurora .gStart .gicon{width:16px}
  .aurora .gSpeaker{top:8px;right:8px}
- .aurora .courseTile i{width:42px;height:42px;font-size:17px}
+ .aurora #welcome .courseTile i{width:42px;height:42px;font-size:17px}
  .aurora .courseTile i svg{width:25px;height:25px}
  .aurora .gTitle{margin:17px 2px 11px}
  .aurora .courseTile span{font-size:16px}
@@ -268,11 +268,45 @@ body:has(.brand){--brand:#43348b;--p:#6844d6;--pd:#443197;--ink:#1d1b48;--mut:#4
  .aurora .card select,.aurora .card input{max-width:100%;min-width:0}
  .aurora .gSpeaker button{border:1px solid var(--rim);box-shadow:inset 0 1px 1px var(--shine)}
  .aurora .gSpeaker button[data-muted=true]{opacity:.8}
- .aurora #welcome .courseTile i{font-family:inherit}
+ .aurora #welcome .courseTile i{font-family:inherit;position:relative;overflow:hidden}
+ .aurora #welcome .courseTile i:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,#ffffff70 48%,transparent 72%);transform:translateX(-120%);transition:transform .55s ease}
+ .aurora #welcome .courseTile:is(:hover,:focus-visible) i:after{transform:translateX(120%)}
+ .aurora #welcome .courseTile>svg{transition:transform .23s}
+ .aurora #welcome .courseTile:is(:hover,:focus-visible)>svg{transform:translate(2px,-2px)}
+ .aurora #welcome .courseTile:nth-child(2) i{color:#472506;text-shadow:none}
+ .aurora #welcome .courseTile:nth-child(4) i{color:#023943;text-shadow:none}
+ .aurora .wolf{filter:drop-shadow(0 5px 8px #19115022)}
+ .aurora .gbrand svg{filter:drop-shadow(0 2px 5px #4a2ea85c)}
+ .aurora .gSpeaker{z-index:2}
+ .aurora .gSpeaker small{max-width:72vw}
+ .aurora .glassDashboard>.card>.row:first-child{min-height:42px;margin-bottom:14px}
+ .aurora .glassDashboard .card>.row:first-child .mini{margin:0}
+ .aurora .gTasks>.row:not(:first-child) small{color:var(--ink);font-size:13px}
+ .aurora .glassDashboard .card>.row:first-child h2{margin:0}
+ .aurora #dailyGoal .pick .on{background:var(--soft);border-color:var(--main);color:var(--ink)}
+ .aurora #dailyGoal .pick button{margin:0}
+ .aurora .gHello b{filter:drop-shadow(0 0 9px #68e7ff88)}
+ .aurora .gStart:focus-visible{outline-offset:4px}
+ @media(max-width:720px){
+  .aurora .gSpeaker button,.aurora #theme{height:40px;width:40px}
+  .aurora .gSpeaker button:before{height:19px;width:19px}
+  .aurora .gCopy p{max-width:96%}
+  .aurora .glassDashboard .card>.row:first-child h2{font-size:17px}
+ }
+ @media(max-width:390px){
+  .aurora .gHello{font-size:11px;line-height:1.35}
+  .aurora .glassDashboard .card>.row:first-child h2{font-size:16px;gap:5px}
+  .aurora .glassDashboard .card>.row:first-child h2 svg{width:19px}
+ }
+ @media(max-width:350px){
+  .aurora .glassDashboard .card{padding:13px}
+  .aurora .glassDashboard .mini{font-size:11px;padding:8px 6px}
+  .aurora .gHello b{display:none}
+ }
  .aurora .gTitle a:focus-visible,.aurora nav button:focus-visible{outline-offset:1px}
  @media(max-width:530px){
- .aurora .gCopy{width:57%}
- .aurora .gCopy h1{font-size:clamp(21px,6.25vw,33px)}
+ .aurora .gCopy{width:56%}
+ .aurora .gCopy h1{font-size:clamp(21px,6.22vw,33px)}
  .aurora .glassHero .gStart{white-space:nowrap;max-width:none}
  }
  @media(max-width:350px){

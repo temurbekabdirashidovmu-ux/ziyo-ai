@@ -1,9 +1,13 @@
 'use strict'
 const Atlas=(()=>{
-const chars=['Fox','Lola','Miro','Ziyo','Nola','Chaqmoq','Yulduz','Bodom','Tomchi','Quyosh','Sadaf','Olov']
-const colors=['#ff913f','#ef639a','#45b4d1','#7266df','#39ac91','#f6b33d','#855ac3','#ba7549','#4799ef','#fea93c','#ce6ca8','#fa705a']
-const animal=['tulki','quyon','ayiq','boyqush','mushuk','it','pingvin','sichqon','kit','sher','panda','ajdar']
+const chars=['Oq Bo‘ri','Lola','Miro','Ziyo','Nola','Chaqmoq','Yulduz','Bodom','Tomchi','Quyosh','Sadaf','Olov']
+const colors=['#d8edff','#ef639a','#45b4d1','#7266df','#39ac91','#f6b33d','#855ac3','#ba7549','#4799ef','#fea93c','#ce6ca8','#fa705a']
+const animal=['ona bo‘ri','quyon','ayiq','boyqush','mushuk','it','pingvin','sichqon','kit','sher','panda','ajdar']
 function face(i){
+ if(i===0){
+  const wolf=document.querySelector('#mascot')?.content?.querySelector('.wolfArt')
+  if(wolf)return '<svg class="axpet" viewBox="0 0 112 108" role="img" aria-label="Oq ona bo‘ri">'+wolf.innerHTML+'</svg>'
+ }
  const c=colors[i],ears=['M12 40L7 6L42 26 M88 40L93 6L58 26','M25 37Q-2 -19 39 10L44 30 M75 37Q102 -19 61 10L56 30','M17 43A16 16 0 1 1 37 24 M83 43A16 16 0 1 0 63 24','M16 44L8 13L48 29 M84 44L92 13L52 29','M15 38L15 5L42 23 M85 38L85 5L58 23','M31 23Q0 7 3 64L23 55 M69 23Q100 7 97 64L77 55','','M25 52A22 22 0 1 1 43 24 M75 52A22 22 0 1 0 57 24','M37 28Q22 -11 50 18Q77 -11 63 28','M10 49L1 22L26 20L37 1L53 16L72 3L79 22L99 28L90 53L99 80L68 82L52 99L29 85L3 80Z','M16 47A17 17 0 1 1 39 23 M84 47A17 17 0 1 0 61 23','M17 42L7 4L35 26L50 2L66 26L93 4L83 42']
  return '<svg class="axpet" viewBox="0 0 100 102" role="img" aria-label="'+chars[i]+' · '+animal[i]+'"><path fill="'+(i===10?'#253151':c)+'" d="'+ears[i]+'"/><rect x="10" y="18" width="80" height="74" rx="35" fill="'+(i===9?'#ffe490':c)+'"/><ellipse cx="50" cy="63" rx="32" ry="25" fill="#fff7e9"/>'+[33,67].map(x=>'<circle cx="'+x+'" cy="49" r="15" fill="'+(i===10?'#273756':'#fff')+'"/><g class="axeye"><circle cx="'+x+'" cy="49" r="8" fill="#19223c"/><circle cx="'+(x+2)+'" cy="46" r="3" fill="white"/></g>').join('')+'<path d="M44 60L56 60L50 66Z" fill="'+([3,6].includes(i)?'#fe9d1d':'#1f2e43')+'"/><path class="axlip" d="M40 70Q50 84 60 70Z" fill="#bd4361" stroke="#4d273d" stroke-width="2"/></svg>'
 }
@@ -43,13 +47,13 @@ function entry(){
  const canInstall=window.ExamInstall&&!navigator.standalone&&!window.Capacitor?.isNativePlatform?.()&&!matchMedia('(display-mode: standalone)').matches
  if(canInstall)queueMicrotask(window.ExamInstall.sync)
  const install=canInstall?'<button id="axinstall" type="button" class="wide" onclick="ExamInstall.start()">Ilovani o‘rnatish</button>':''
- return install+'<div class="axentry">'+face(buddy())+'<div><b>Fox akademiyasi</b><small>Daraja testi · Liga · Jonli suhbat</small></div>'+action('Ochish →','hub()','primary')+'</div>'}
+ return install+'<div class="axentry">'+face(buddy())+'<div><b>Oq Bo‘ri akademiyasi</b><small>Daraja testi · Liga · Jonli suhbat</small></div>'+action('Ochish →','hub()','primary')+'</div>'}
 function hub(){
  preview=null
  retryAcademy()
  cancel();window.foxSpeech?.stop();clearInterval(timer);quiz=null;room=null;epoch++
  const v=stat()
- view(card('Fox akademiyasi','<div class="row">'+btn('← Fanlar','go(0)','mini')+select().replace('go(tab)','Atlas.hub()')+'</div><div class="axentry">'+face(buddy())+'<div><b>'+chars[buddy()]+' bilan mashq</b><small>'+v.count+' javob · '+v.ok+' to‘g‘ri · '+(v.level||'Darajani aniqlang')+'</small></div></div>'+mentorCard(v)+dailyCard(v)+shortcuts(v)+'<div class="axgrid axmenu">'+[
+ view(card('Oq Bo‘ri akademiyasi','<div class="row">'+btn('← Fanlar','go(0)','mini')+select().replace('go(tab)','Atlas.hub()')+'</div><div class="axentry">'+face(buddy())+'<div><b>'+chars[buddy()]+' bilan mashq</b><small>'+v.count+' javob · '+v.ok+' to‘g‘ri · '+(v.level||'Darajani aniqlang')+'</small></div></div>'+mentorCard(v)+dailyCard(v)+shortcuts(v)+'<div class="axgrid axmenu">'+[
  ['01','Daraja testi','10 savol','begin(1)'],['02','Moslashuvchan mashq','3 000 variant · 8 savol','begin(0)'],['03','Orollar xaritasi','10 asosiy dars','map()'],['04','Jonli suhbat','English · animatsion ustoz','dialog()'],['05','Talaffuz','So‘zlarni tekshiring','pronounce()'],['06','Hikoyalar','Tanlovli sarguzasht','stories()'],['07','Liga va do‘stlar','Haftalik jamoa vazifasi','social()'],['08','Yutuqlar','Medallar va ustozlar','awards()'],['09','Telefon va eslatma','Oflayn · bildirishnomalar','mobile()']].map(([n,label,sub,cmd])=>action('<div class="axidx">'+symbol(n)+'<small>'+n+'</small></div><strong>'+label+'</strong><small>'+sub+'</small>',cmd)).join('')+'</div>'))
 }
 function island(index){
@@ -546,7 +550,7 @@ function awardPDF(recipient,subject,topics,marks,stamp){
  ctx.strokeStyle='#c89f56';ctx.lineWidth=inset===28?3:1;ctx.strokeRect(inset,inset,1684-2*inset,1190-2*inset)
  }
  line('EXAM AI',225,150,'bold 54px sans-serif','#ffffff')
- line('FOX AKADEMIYASI',225,196,'bold 23px sans-serif','#f7cf87')
+ line('OQ BO‘RI AKADEMIYASI',225,196,'bold 23px sans-serif','#f7cf87')
  for(let k=0;k<32;k++){
  ctx.save();ctx.translate(225,515);ctx.rotate(k*Math.PI/16)
  rect(-2,119,4,k%2?18:35,'#eabe73');ctx.restore()
@@ -598,7 +602,7 @@ function certificate(){
  const stamp=new Date(v.earnedAt).toLocaleDateString('en-GB',{timeZone:'Asia/Tashkent'})
  page('Fan sertifikati','<label>Ism yoki taxallus (ixtiyoriy)<input id="axname" maxlength="48" autocomplete="off" placeholder="Ismingiz" style="display:block;width:100%;margin:8px 0"></label><small>Ism faqat shu sahifada ishlatiladi.</small>'+
  '<article id="axpaper" style="margin:20px auto;padding:clamp(14px,4vw,42px);background:#fffdf6;color:#16284d;border:6px double #ad843b;border-radius:14px;text-align:center;overflow-wrap:anywhere">'+
- '<strong style="letter-spacing:.18em;color:#146453">EXAM AI · FOX</strong><h2 style="font: bold clamp(24px,5vw,42px) Georgia;color:#16284d;margin:16px 0">Yutuq sertifikati</h2>'+
+ '<strong style="letter-spacing:.18em;color:#146453">EXAM AI · OQ BO‘RI</strong><h2 style="font: bold clamp(24px,5vw,42px) Georgia;color:#16284d;margin:16px 0">Yutuq sertifikati</h2>'+
  '<div id="axrecipient" dir="auto" style="font:bold 24px Georgia"></div><p style="color:#16284d">'+safe(course.name)+' fanidan 5 ta mavzu muvaffaqiyatli yakunlandi.</p>'+
  '<b style="font-size:30px;color:#146453">'+marks.reduce((a,b)=>a+b,0)+' / 25</b><div style="margin:16px auto;text-align:left;max-width:370px">'+
  marks.map((x,i)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #ded7be;padding:8px 0"><span>'+safe(atlasBank(p.c,i).topic)+'</span><strong>'+x+' / 5</strong></div>').join('')+
@@ -852,7 +856,7 @@ function pronounce(){
 }
 function dialog(){
  const prompts=['What do you like to do after school?','How often do you do that?','Who do you usually spend time with?','What would you like to try next?']
- page('English · Fox Live','<div class="axscene">'+face(buddy())+'<div><small>'+chars[buddy()]+' · English</small><h2 id="axline">'+prompts[0]+'</h2></div></div><p>Video oynasi ixtiyoriy. Kamera tasviri faqat qurilmada ko‘rinadi, saqlanmaydi va AIga uzatilmaydi. Mikrofon nutqingizni brauzer orqali matnga aylantiradi. Shaxsiy ma’lumot yozmang.</p>'+(identity!=='guest'&&life.plan!=='free'?'<label><input type="checkbox" id="axai"> Ziyo AI bilan suhbat · javob matni AI xizmatiga yuboriladi, har navbat 1 so‘rov.</label>':'<p>Amaliy suhbat · Ziyo AI javoblari Go va Premium hisoblarida.</p>')+'<video autoplay playsinline muted hidden id="axself"></video><p><button id="axplay">▶ Tinglash</button> <button id="axmic">🎙 Gapirish</button> <button id="axcamera">Kamerani yoqish</button></p><form id="axform"><input maxlength="220" id="axreply" placeholder="I enjoy playing football…" aria-label="Inglizcha javob" required><button class="primary">Yuborish</button></form><p id="axstatus" role="status"></p><div id="axchat"></div>'+action('Suhbatni tugatish','hub()','wide'))
+ page('English · Oq Bo‘ri Live','<div class="axscene">'+face(buddy())+'<div><small>'+chars[buddy()]+' · English</small><h2 id="axline">'+prompts[0]+'</h2></div></div><p>Video oynasi ixtiyoriy. Kamera tasviri faqat qurilmada ko‘rinadi, saqlanmaydi va AIga uzatilmaydi. Mikrofon nutqingizni brauzer orqali matnga aylantiradi. Shaxsiy ma’lumot yozmang.</p>'+(identity!=='guest'&&life.plan!=='free'?'<label><input type="checkbox" id="axai"> Ziyo AI bilan suhbat · javob matni AI xizmatiga yuboriladi, har navbat 1 so‘rov.</label>':'<p>Amaliy suhbat · Ziyo AI javoblari Go va Premium hisoblarida.</p>')+'<video autoplay playsinline muted hidden id="axself"></video><p><button id="axplay">▶ Tinglash</button> <button id="axmic">🎙 Gapirish</button> <button id="axcamera">Kamerani yoqish</button></p><form id="axform"><input maxlength="220" id="axreply" placeholder="I enjoy playing football…" aria-label="Inglizcha javob" required><button class="primary">Yuborish</button></form><p id="axstatus" role="status"></p><div id="axchat"></div>'+action('Suhbatni tugatish','hub()','wide'))
  const current=call={turn:0,history:[]},line=$('#axline'),box=$('#axreply'),status=$('#axstatus'),form=$('#axform')
  $('#axcamera').onclick=async()=>{
  if(current.stream){cameraOff();return}

@@ -11,7 +11,7 @@
 <link rel="preload" href="/fox-data.js" as="script"><link rel="preload" href="/fox.js?v=atlas2" as="script"><link rel="stylesheet" href="/atlas.css"><style>
 *{box-sizing:border-box}body{--bg:#f3f6fc;--paper:white;--ink:#192848;--sub:#586985;--edge:#dce4f1;--main:#5841d9;--soft:#eeeaff;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui;margin:0}body.night{--bg:#0e1629;--paper:#1b2742;--ink:#eef2ff;--sub:#bfcae5;--edge:#364666;--soft:#352d66;--main:#ae9aff;color-scheme:dark}
 header,nav,.row,.stats{display:flex;align-items:center;gap:12px}header,nav{background:var(--paper);justify-content:space-between;padding:14px max(4%,(100vw - 1040px)/2);border-bottom:1px solid var(--edge)}a{text-decoration:none;color:var(--main);font-weight:800}header a{font-size:20px;color:var(--ink);letter-spacing:-.7px}em{color:var(--main);font-style:normal}button,select,input,.btn{font:inherit;color:inherit;background:var(--paper);border:2px solid var(--edge);border-radius:16px;padding:12px 16px;max-width:100%;font-weight:700}button,.btn{cursor:pointer;box-shadow:0 3px var(--edge);transition:transform .15s;display:inline-block}button:hover,.btn:hover{transform:translateY(-2px);border-color:var(--main)}button:active{transform:translateY(2px)}button:disabled{cursor:default;opacity:.65;transform:none}button:focus-visible,a:focus-visible{outline:3px solid #ff9d30}main{max-width:1080px;margin:24px auto 110px;padding:0 20px}.grid{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:24px}.card,.hero{background:var(--paper);border:1px solid var(--edge);border-radius:24px;padding:22px;margin-bottom:16px}.hero{position:relative;isolation:isolate;overflow:hidden;border:0;background:radial-gradient(circle at 85% 48%,#ffffff19 0 18%,transparent 18.3% 24%,#ffffff10 24.2% 33%,transparent 33.2%),linear-gradient(122deg,#4025ae,#7753f6);color:white;min-height:210px;padding:26px 38% 24px 26px}.hero small{color:#e1dcff;letter-spacing:1.6px}.hero h1{font-size:clamp(22px,3vw,32px)}.hero p{color:white;margin:8px 0 16px}.hero svg{position:absolute;width:37%;right:1%;bottom:4%;max-height:95%;z-index:-1}.primary,.hero button{background:#6146e7;color:white;box-shadow:0 4px #422bb9;border:0}.hero button{background:#ffdc62;color:#38280c;box-shadow:0 4px #dd9934}.wide{width:100%;margin:7px 0}.row{justify-content:space-between;flex-wrap:wrap}h1,h2,h3,p{margin:0 0 12px}h1,h2{line-height:1.2;overflow-wrap:anywhere}h2{font-size:21px}small,p{color:var(--sub)}small{font-weight:700}nav{position:fixed;bottom:0;left:0;right:0;z-index:4;justify-content:center;border-top:1px solid var(--edge);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}nav button{border:0;box-shadow:none;font-size:13px;padding:6px;width:118px;color:var(--sub)}nav b{display:block;font-size:21px}.on{background:var(--soft);color:var(--main)}progress{width:100%;height:14px;border:none;accent-color:#16b18f;background:var(--edge);border-radius:12px;overflow:hidden}progress::-webkit-progress-bar{background:var(--edge)}progress::-webkit-progress-value{background:#16b18f;border-radius:10px}.path{position:relative;padding:8px 0;background:radial-gradient(var(--edge) 1px,transparent 1.6px) 0 0/21px 21px;border-radius:16px}.station{display:flex;align-items:center;gap:14px;height:112px;position:relative;margin-left:var(--x)}.station button{border-radius:50%;width:72px;height:68px;flex:none;font-size:26px;border:5px solid var(--paper);background:var(--edge);box-shadow:0 6px #99abc4;color:#536687}.station .now{background:#684af4;color:white;box-shadow:0 6px #462bb0,0 0 0 6px #a997ff66}.station .done{background:#22bf98;color:white;box-shadow:0 6px #108566}.station span{background:var(--paper);border-radius:10px;padding:4px;font-weight:800;line-height:1.2}.station small{display:block;margin-bottom:5px}.path svg{position:absolute;top:64px;left:36px;width:100%;height:336px;pointer-events:none}.center{text-align:center;max-width:620px;margin:0 auto}.center>svg,.card>svg.fox{width:148px}.answer{display:block;width:100%;margin:12px 0;text-align:left}.yes{background:#d5f8ec;color:#075842;border-color:#13ae81}.no{background:#ffe4e7;color:#99293b;border-color:#f46a78}.answer:disabled{opacity:1}.feedback{padding:14px;border-radius:16px;margin:16px 0}.stats{font-weight:800;font-variant-numeric:tabular-nums}.mini{padding:7px 10px;font-size:14px}.fox{animation:rise .6s cubic-bezier(.2,1.6,.38,1)}.head{transform-origin:100px 90px;animation:nod 3s ease-in-out infinite}.eyes{transform-origin:100px 86px;animation:blink 4s infinite}.spark{position:fixed;top:-20px;z-index:8;animation:fall 1.6s ease-in forwards;pointer-events:none}@keyframes rise{from{transform:translateY(100%) scale(.65)}}@keyframes nod{50%{transform:rotate(5deg) translateY(-4px)}}@keyframes blink{48%,52%{transform:scaleY(1)}50%{transform:scaleY(.06)}}@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}@media(max-width:780px){.grid{display:block}main{padding:0 12px;margin-top:14px}.card{padding:16px}header{gap:5px;padding:12px}header a{font-size:16px}.stats{font-size:13px;gap:7px}.hero{padding:20px 37% 20px 18px}.hero svg{width:41%;bottom:14%}.hero p{font-size:14px}.hero button{padding:10px;font-size:14px}.station{font-size:14px}.station button{width:62px;height:60px}.path svg{left:31px}nav{gap:0}nav button{font-size:11px;padding:5px 1px;width:20%}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media print{header,nav,button,.btn{display:none!important}}
-#sponsor{background:var(--soft);padding:9px 16px;text-align:center;font-size:14px}#sponsor small{margin-right:8px;font-size:10px;letter-spacing:1px}#lives{white-space:nowrap;font-size:14px}.talking .head{animation:nod .55s infinite}.talking .mouth{transform-origin:100px 110px;animation:chat .32s infinite alternate}@keyframes chat{to{transform:scaleY(.46)}}@media(max-width:480px){header{flex-wrap:wrap;padding:9px}header a{font-size:14px}.stats,#lives{font-size:12px}.stats{gap:3px}header .mini{padding:6px}}@media(prefers-reduced-motion:reduce){.talking *{animation:none!important}}.links{max-width:930px;margin:-74px auto 110px;padding:14px;text-align:center;color:var(--sub);cursor:pointer}
+#sponsor{background:var(--soft);padding:9px 16px;text-align:center;font-size:14px}#sponsor small{margin-right:8px;font-size:10px;letter-spacing:1px}#lives{white-space:nowrap;font-size:14px}.talking .head{animation:nod .55s infinite}.talking .mouth{transform-box:fill-box;transform-origin:center;animation:chat .32s infinite alternate}@keyframes chat{to{transform:scaleY(.46)}}@media(max-width:480px){header{flex-wrap:wrap;padding:9px}header a{font-size:14px}.stats,#lives{font-size:12px}.stats{gap:3px}header .mini{padding:6px}}@media(prefers-reduced-motion:reduce){.talking *{animation:none!important}}.links{max-width:930px;margin:-74px auto 110px;padding:14px;text-align:center;color:var(--sub);cursor:pointer}
 .welcome{display:grid;grid-template-columns:1.55fr 1fr;gap:22px}
 .intro{display:flex;align-items:center;gap:16px;background:linear-gradient(118deg,#322782,#7250ec);color:white;border-radius:26px;padding:20px 24px;margin-bottom:18px}
 .intro svg{width:29%;flex:none;max-height:165px}.intro small,.intro p{color:#ede8ff}.intro h1{font-size:clamp(23px,3vw,34px);margin:6px 0}.intro button{background:#ffffff24;color:white;box-shadow:none;border-color:#ffffff50}
@@ -75,14 +75,16 @@ header,nav,.row,.stats{display:flex;align-items:center;gap:12px}header,nav{backg
 @media(max-width:370px){#dailyGoal .pick button{padding:9px 5px;gap:5px;font-size:13px}.intro h1{font-size:19px}#welcome .pick{grid-template-columns:1fr}#welcome .pick button{padding:8px}header{gap:5px}}
 </style>
 <link rel="stylesheet" href="/glass.css">
-<link rel="preload" as="image" href="/fox-study.webp">
+<link rel="preload" as="image" href="/wolf-study.webp">
 <body class="aurora night">
 <header>
 <a class="gbrand" href="/?hub=1" aria-label="Exam AI Temur — barcha bo‘limlar">
-<svg viewBox="0 0 42 42" width="39" height="39" aria-hidden="true"><defs><linearGradient id="glogo" x2=".84" y2="1"><stop stop-color="#8ceaff"/><stop offset=".46" stop-color="#a68aff"/><stop offset="1" stop-color="#7734ff"/></linearGradient></defs>
-<path d="M2 6Q2 3 5 5L20 13Q21 14 22 13L37 5Q40 3 40 6L37 25Q36 28 33 30L23 38Q21 40 19 38L9 30Q6 28 5 25Z" fill="url(#glogo)" stroke="#dcdcff" stroke-width=".8"/>
-<path d="M6 11L17 18L8 16ZM36 11L25 18L34 16Z" fill="#4923a9"/>
-<path d="M5 21Q11 17 21 27Q31 17 37 21L34 27L21 37L8 27Z" fill="white"/><path d="M17 29Q21 27 25 29L21 33Z" fill="#251950"/></svg>
+<svg viewBox="0 0 44 44" width="39" height="39" aria-hidden="true">
+ <path fill="#f9fcff" stroke="#8ca3ec" stroke-linejoin="round" stroke-width="1.4" d="M4 20L5 3L15 10L22 8L29 10L39 3L40 20L43 25L38 24L41 30L34 30L22 41L10 30L3 30L6 24L1 25Z"/>
+ <path fill="#a9cafa" d="M8 8L14 13L8 18ZM36 8L30 13L36 18ZM13 15L22 11L31 15L22 26Z"/>
+ <path fill="#20326a" d="M10 20Q16 20 18 24Q12 25 10 20M34 20Q28 20 26 24Q32 25 34 20M17 28Q22 26 27 28L22 34Z"/>
+ <path fill="#19bed0" d="M12 32L22 37L32 32L22 42Z"/>
+</svg>
 <span>Exam <em>AI</em></span></a>
 <nav aria-label="Asosiy menyu"></nav>
 <div class="gmetrics"><strong id="lives" aria-live="polite"></strong><div class="stats"></div></div>
@@ -96,20 +98,29 @@ header,nav,.row,.stats{display:flex;align-items:center;gap:12px}header,nav{backg
 <a href="/testlar/nemis-tili">Nemis tili testlari</a>
 <a href="/testlar/ona-tili">Ona tili testlari</a>
 <a href="/testlar/mantiq">Mantiq testlari</a>
-</section><section class="subject-index"><h2>Mustaqil tayyorgarlik</h2><p>10 savollik daraja testidan boshlang. Natijalar tahlilida ko‘proq xato qilgan mavzuni tanlab, 5 ta savol bilan takrorlang. Natijalar shu brauzerda saqlanadi.</p><a href="/?academy=1">Fox akademiyasini ochish</a></section><!--guides-->
-<template id="mascot"><svg class="fox" viewBox="0 0 200 196" role="img" aria-label="Kulib turgan Exam Fox">
-<ellipse cx="100" cy="181" rx="73" ry="8" fill="#251269" opacity=".2"/>
-<g class="tail"><path fill="#f68021" d="M116 159Q180 190 185 105Q213 193 118 178Z"/><path fill="#fff2db" d="M185 105Q199 137 184 157L168 145Q182 135 185 105"/></g>
-<path fill="#ff912e" d="M59 170Q52 103 101 103T141 170Q101 194 59 170"/><ellipse cx="99" cy="151" rx="25" ry="28" fill="#fff2db"/>
-<g fill="#612e33"><ellipse cx="72" cy="176" rx="17" ry="9"/><ellipse cx="128" cy="176" rx="17" ry="9"/></g>
-<path fill="#19cdb1" d="M52 112H148L135 137L100 146L61 134Z"/><path fill="#ffdc55" d="M103 124L89 142H100L96 155L112 135H102Z"/>
-<g class="head"><path fill="#ff9029" d="M29 70Q10 9 24 8Q45 8 71 38Q100 30 127 38Q156 6 177 9Q189 16 171 70L190 92Q157 131 100 131Q42 131 10 92Z"/>
-<path fill="#913a3b" d="M36 60L29 23L60 43ZM164 60L171 23L140 43Z"/>
-<path fill="#fff4dd" d="M13 91Q60 71 100 101Q140 71 187 91Q148 135 100 131Q50 135 13 91"/>
-<g class="eyes" fill="none" stroke="#39243a" stroke-width="7" stroke-linecap="round"><path d="M52 82Q63 65 74 82M126 82Q137 65 148 82"/></g>
-<path fill="#39243a" d="M90 91Q100 86 110 91Q100 105 90 91"/><g class="mouth"><path fill="#39243a" d="M80 102Q100 109 120 102Q101 142 80 102"/>
-<path fill="#ff7180" d="M90 116Q100 108 110 116Q100 127 90 116"/>
-</g><g fill="#ff967c"><ellipse cx="50" cy="97" rx="11" ry="5"/><ellipse cx="150" cy="97" rx="11" ry="5"/></g></g>
-<g class="paw"><path fill="#ff972d" d="M65 142Q26 148 26 115L41 111L67 129"/><circle cx="32" cy="115" r="12" fill="#613037"/></g>
-<path class="glint" fill="#ffe46b" d="M8 45L12 55L22 59L12 63L8 73L5 63L0 59L5 55ZM191 31L194 40L200 43L194 46L191 55L188 46L181 43L188 40Z"/></svg></template>
+</section><section class="subject-index"><h2>Mustaqil tayyorgarlik</h2><p>10 savollik daraja testidan boshlang. Natijalar tahlilida ko‘proq xato qilgan mavzuni tanlab, 5 ta savol bilan takrorlang. Natijalar shu brauzerda saqlanadi.</p><a href="/?academy=1">Oq Bo‘ri akademiyasini ochish</a></section><!--guides-->
+<template id="mascot"><svg class="fox wolf" viewBox="0 0 200 196" role="img" aria-label="Oq ona bo‘ri">
+<ellipse cx="100" cy="181" rx="74" ry="9" fill="#231c69" opacity=".18"/>
+<g class="tail"><path fill="#c6dcff" stroke="#91a7dc" stroke-width="2" d="M125 171Q179 161 171 109Q195 119 192 149L187 145Q186 185 128 181Z"/><path fill="#fff" d="M171 109Q189 118 191 141L180 135L175 143L165 139Q172 121 171 109"/></g>
+<path fill="#edf6ff" stroke="#91a8da" stroke-width="2" d="M57 171Q51 113 100 112Q149 113 143 171Q102 193 57 171Z"/>
+<ellipse fill="#fff" cx="100" cy="157" rx="23" ry="21"/>
+<g fill="#fff" stroke="#91a8da" stroke-width="2"><ellipse cx="72" cy="175" rx="19" ry="10"/><ellipse cx="128" cy="175" rx="19" ry="10"/></g>
+<g class="head"><g transform="translate(26 8) scale(1.32)"><g class="wolfArt">
+ <path fill="#fff" stroke="#91a8da" stroke-width="1.8" stroke-linejoin="round" d="M12 42Q6 21 14 5Q17 1 36 22Q56 15 76 22Q95 1 98 5Q106 21 100 42L108 62L102 61L108 75L96 73L98 82L82 84Q56 110 30 84L14 82L16 73L4 75L10 61L4 62Z"/>
+ <path fill="#ecb5d9" d="M17 35L17 14L30 27ZM95 35V14L82 27Z"/>
+ <path fill="#e1eeff" d="M14 51L17 35L33 24Q56 13 79 24L95 35L98 51L74 42L56 63L38 42Z"/>
+ <path fill="#fff" d="M49 20L56 44L63 20Z"/>
+ <path fill="none" stroke="#8672e7" stroke-width="6" stroke-linecap="round" d="M8 54C8 2 104 2 104 54"/>
+ <g fill="#7563da" stroke="#b5adff" stroke-width="2"><rect x="2" y="43" width="15" height="29" rx="7"/><rect x="95" y="43" width="15" height="29" rx="7"/></g>
+ <path d="M8 51V63M104 51V63" stroke="#8dfaff" stroke-width="4" stroke-linecap="round"/>
+ <g class="axeye"><g fill="#153254" stroke="#32c1db" stroke-width="2.5"><ellipse cx="36" cy="55" rx="7" ry="9"/><ellipse cx="76" cy="55" rx="7" ry="9"/></g><g fill="white"><circle cx="38" cy="52" r="2.8"/><circle cx="78" cy="52" r="2.8"/></g></g>
+ <g fill="#ffc6d6"><ellipse cx="29" cy="68" rx="7" ry="3"/><ellipse cx="83" cy="68" rx="7" ry="3"/></g>
+ <path fill="#162944" d="M47 64Q56 59 65 64Q64 71 56 73Q48 71 47 64Z"/>
+ <g class="mouth axlip"><path d="M44 74Q56 79 68 74Q56 96 44 74" fill="#243052"/><path fill="#ff86ae" d="M49 81Q56 77 63 81Q56 90 49 81"/></g>
+ <path fill="#23c6c7" d="M31 87Q56 104 81 87L73 99L56 107L39 99Z"/>
+ <path fill="#fff" d="M56 96L62 100L56 105L50 100Z"/>
+</g></g></g>
+<g class="paw"><path fill="#f4faff" stroke="#91a8da" stroke-width="2" d="M69 144Q50 142 43 124C33 104 10 119 20 137Q33 161 65 163"/><ellipse cx="33" cy="132" rx="8" ry="6" fill="#eba7ca"/></g>
+<path class="glint" fill="#ffe46b" d="M10 46L13 55L21 58L13 61L10 70L7 61L0 58L7 55ZM187 22L190 33L199 36L190 39L187 50L184 39L175 36L184 33Z"/>
+</svg></template>
 <script src="/install.js"></script><script src="/voice.js?v=20261220"></script><script src="/fox-data.js"></script><script src="/atlas-bank.js"></script><script src="/atlas.js"></script><script src="/fox.js?v=atlas2"></script></html>
