@@ -87,9 +87,10 @@ function practice(){
  view(`<div class="scene work">
  ${scene('work','Mashq maydoni',dueNow?'Bugun '+dueNow+' ta savolni takrorlash vaqti.':'Fanni tanlang va mashqni boshlang.',select())}
  <div class="gTitle"><h2>${course.name}</h2>${btn(gIcon('retry')+' Takrorlash rejasi','reviewCenter()','mini')}</div>
+ ${Atlas.dailyCard()}
  ${modeGrid(modes)}
  ${course.lang?'<h2>Til ko‘nikmalari</h2>'+modeGrid(skills):''}
- <h2>Imtihonga tayyorgarlik</h2>${modeGrid([['cap','Imtihon sinovlari','Vaqt bilan ishlash','/?mock=1'],['bulb','Ziyo AI','Savol berish','/?ziyo=1']])}
+ <h2>Imtihonga tayyorgarlik</h2>${modeGrid([['cap','Imtihon sinovlari','Vaqt bilan ishlash','/?mock=1'],['bulb','Ziyo AI','Savol berish','Atlas.wolfChat()']])}
  ${Atlas.entry()}</div>`)
 }
 function battle(){
@@ -327,7 +328,7 @@ function talk(text,manual=false){
 }
 function toggleFox(){
  p.narrate=p.narrate===false;save()
- if(p.narrate)talk('Salom! Men Oq Bo‘riman. Bugun '+course.name+' fanidan '+p.goal+' ball yig‘amiz.',true)
+ if(p.narrate)talk($('#wdChat')?'Savolingizni yozing. Javobni ovoz chiqarib o‘qiyman.':'Salom! Men Oq Bo‘riman. Bugun '+course.name+' fanidan '+p.goal+' ball yig‘amiz.',true)
  else {window.foxSpeech?.stop();window.speechSynthesis?.cancel()}
  goAfterSpeech()
 }
@@ -525,19 +526,19 @@ function subjectTile(x,i){
 function welcome(){
  if(!greeted){
   greeted=true
-  queueMicrotask(()=>{if($('#welcome')&&!document.hidden)talk('Salom! Men Oq Bo‘riman. Bugun qaysi fanni o‘rganamiz?')})
+  queueMicrotask(()=>{if($('#welcome')&&!document.hidden)talk('Salom! Men Oq Bo‘riman. Bugun birga o‘ttizta savol ishlaymiz.')})
  }
  const nick=safe(p.alias)
  const d=today()
  const resume=p.minutes&&!paused(p.c,next())
- const action=resume?btn('Davom etish '+gIcon('arrow'),'beginDaily('+p.minutes+')','primary gStart'):btn(gIcon('cap')+'Akademiya '+gIcon('arrow'),'Atlas.hub()','primary gStart')
+ const secondary=resume?btn('Darsga qaytish','beginDaily('+p.minutes+')','gStart wdSecondary'):btn('Akademiya','Atlas.hub()','gStart wdSecondary')
  view(`<div id="welcome">
- <section class="glassHero">
+ <section class="glassHero wdHero">
    <div class="gCopy">
     <div class="gHello"><b aria-hidden="true">✦</b> ${nick?'Salom, '+nick+'!':'Salom, men Oq Bo‘riman!'}</div>
-    <h1>Bugun nimani<br><span>o‘rganamiz?</span></h1>
-    <p>${resume?course.name+' · '+p.minutes+' daqiqalik mashq':'Fanni tanlang yoki darajangizni aniqlang.'}</p>
-    ${action}
+    ${Atlas.dailyHero()}
+    ${btn('Ziyo AI','Atlas.wolfChat()','gStart wdSecondary wdChatBtn')}
+    ${secondary}
    </div>
    <div class="skyStars" aria-hidden="true"><i></i><i></i><i></i></div>
    <div class="gOrbit" aria-hidden="true"></div>
@@ -585,7 +586,7 @@ function welcome(){
 function pickCourse(i){
  p.c=i;save()
  const n=next()
- view(`<div class="center card" id="dailyGoal"><div class="row">${back()}<small>${course.name} · 2 / 2</small></div>${fox}<h1>Kuniga qancha vaqt ajratasiz?</h1><p>${n<0?'Aralash sinov':course.units[n].title} · ${n<0?12:6} savol</p><div class="pick">${[5,10,15,20,30,45].map((m,j)=>btn('<i>'+m+'</i><span>daqiqa<small>'+['Yengil','Qisqa','Odatiy','Faol','Intensiv','Chuqur'][j]+'</small></span>','beginDaily('+m+')',p.minutes===m?'on':'')).join('')}</div><small>Vaqtni tanlashingiz bilan mashq boshlanadi. Har bir darsdan keyin natijani ko‘rasiz.</small>${btn('3D xarita','Atlas.map()')+btn('Daraja testi','Atlas.begin(1)')+btn('Mavzularni ko‘rish','home()')}</div>`)
+ view(`<div class="center card" id="dailyGoal"><div class="row">${back()}<small>${course.name} · 2 / 2</small></div>${fox}<h1>Kuniga qancha vaqt ajratasiz?</h1><p>${n<0?'Aralash sinov':course.units[n].title} · ${n<0?12:6} savol</p>${Atlas.dailyCard()}<div class="pick">${[5,10,15,20,30,45].map((m,j)=>btn('<i>'+m+'</i><span>daqiqa<small>'+['Yengil','Qisqa','Odatiy','Faol','Intensiv','Chuqur'][j]+'</small></span>','beginDaily('+m+')',p.minutes===m?'on':'')).join('')}</div><small>Vaqtni tanlashingiz bilan mashq boshlanadi. Har bir darsdan keyin natijani ko‘rasiz.</small>${btn('3D xarita','Atlas.map()')+btn('Daraja testi','Atlas.begin(1)')+btn('Mavzularni ko‘rish','home()')}</div>`)
  talk(course.name+'. Kuniga qancha vaqt ajratasiz?')
 }
 function beginDaily(minutes){
@@ -608,7 +609,7 @@ async function boardFox(){
 }
 let activity=Date.now()
 for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=>activity=Date.now())
-setInterval(()=>{if(quiz&&!quiz.lock&&!document.hidden&&Date.now()-activity<60000){const d=today();d.seconds=(d.seconds||0)+1}},1000)
+setInterval(()=>{if(((quiz&&!quiz.lock)||document.querySelector("#wdDaily #axoptions button:enabled"))&&!document.hidden&&Date.now()-activity<60000){const d=today();d.seconds=(d.seconds||0)+1}},1000)
 
 function coachPanel(r,ok){
  const box=document.createElement('section')
@@ -1095,7 +1096,7 @@ fxStyle.textContent='.fxTools{display:grid;grid-template-columns:repeat(2,minmax
 document.head.append(fxStyle)
 function mobileShortcut(){
  if(!started||quiz||familyInbox())return
- const open=new Map([['#mashq',()=>go(1)],['#bellashuv',()=>go(2)],['#vazifalar',()=>go(3)],['#profil',()=>go(4)],['#family',familyWeek],['#week',weekPlan],['#review',reviewCenter],['#teacher',teacherLink]]).get(location.hash)
+ const open=new Map([['#savol',()=>Atlas.wolfChat()],['#kunlik',()=>Atlas.daily()],['#mashq',()=>go(1)],['#bellashuv',()=>go(2)],['#vazifalar',()=>go(3)],['#profil',()=>go(4)],['#family',familyWeek],['#week',weekPlan],['#review',reviewCenter],['#teacher',teacherLink]]).get(location.hash)
  if(!open)return
  window.history.replaceState(null,'',location.pathname+location.search)
  open()

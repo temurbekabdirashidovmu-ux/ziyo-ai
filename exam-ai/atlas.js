@@ -1,9 +1,37 @@
 'use strict'
 const Atlas=(()=>{
-const chars=['Oq Bo‘ri','Lola','Miro','Ziyo','Nola','Chaqmoq','Yulduz','Bodom','Tomchi','Quyosh','Sadaf','Olov']
+const chars=['Oq Bo‘ri','Lola','Miro','Ziyo','Nola','Chaqmoq','Yulduz','Bodom','Tomchi','Quyosh','Sadaf','Olov','Anor','Buloq','To‘lqin','Yo‘lchi']
 const colors=['#d8edff','#ef639a','#45b4d1','#7266df','#39ac91','#f6b33d','#855ac3','#ba7549','#4799ef','#fea93c','#ce6ca8','#fa705a']
-const animal=['ona bo‘ri','quyon','ayiq','boyqush','mushuk','it','pingvin','sichqon','kit','sher','panda','ajdar']
+const animal=['ona bo‘ri','quyon','ayiq','boyqush','mushuk','it','pingvin','sichqon','kit','sher','panda','ajdar','qizil panda','koala','suvsar','yo‘lbars']
+// New Academy companions. Ears, eyelids and mouth move independently.
+function companion(i){
+ const [fur,shade,inner,scarf]=[
+  ['#ff9358','#b53d32','#633045','#34e1c6'],['#cddeff','#758bc1','#ffadbe','#9d78ff'],
+  ['#94eeda','#249da0','#176274','#ffba45'],['#ffd06f','#d67527','#79333e','#71bbff']
+ ][i-12]
+ const koala=i===13,otter=i===14,tiger=i===15
+ const ear=koala?'<circle cx="23" cy="30" r="22" fill="'+shade+'"/><circle cx="23" cy="30" r="15" fill="'+inner+'"/>':
+ otter||tiger?'<circle cx="22" cy="26" r="15" fill="'+shade+'"/><circle cx="22" cy="26" r="10" fill="'+inner+'"/>':
+ '<path d="M11 40Q4 -2 19 6Q37 9 44 28Z" fill="#fff3de"/><path d="M16 32Q10 4 31 22Z" fill="'+inner+'"/>'
+ const both=shape=>shape+'<g transform="translate(112 0) scale(-1 1)">'+shape+'</g>'
+ const patches=koala?'':otter?'<path fill="#fff7db" d="M12 60Q25 47 44 60Q56 67 68 60Q87 47 100 60Q100 91 56 91Q12 91 12 60Z"/>':
+ tiger?'<path fill="#773548" d="M50 16h12l-6 21Z"/>'+both('<path fill="#773548" d="M30 23l10 -4 2 15ZM11 46l14 6 -16 3ZM10 62l17 -1 -15 9Z"/>'):
+ both('<path fill="#fff5d9" d="M10 54Q20 74 47 53L55 75L35 88Q9 81 10 54M26 40Q34 28 42 36Q41 42 26 40"/>')
+ return `<svg class="axpet wdPet" role="img" aria-label="${chars[i]} · ${animal[i]}" viewBox="0 0 112 108">
+ <path fill="${scarf}" d="M26 77Q11 106 53 102L76 108L71 101Q96 98 86 77Z"/>
+ ${both('<g class="wdEar">'+ear+'</g>')}
+ <path fill="${shade}" d="M8 59Q9 15 56 15Q103 15 104 59Q106 94 56 94Q6 94 8 59"/>
+ <path fill="${fur}" d="M9 54Q12 14 56 14Q100 14 103 54Q105 90 56 90Q7 90 9 54"/>
+ <path fill="#fff" opacity=".33" d="M24 30Q39 12 71 19Q43 19 24 30"/>${patches}
+ ${both('<g class="axeye"><ellipse cx="35" cy="51" rx="9" ry="11" fill="#fff"/><ellipse cx="36" cy="52" rx="7.6" ry="9.4" fill="#262548"/><circle fill="white" cx="38" cy="48" r="3"/><circle cx="33" cy="56" r="1.2" fill="#8cddff"/></g><ellipse cx="25" cy="65" rx="7" ry="3" fill="#ff8d9c" opacity=".8"/>')}
+ <ellipse cx="56" cy="71" rx="21" ry="16" fill="#fff6e3"/>
+ <ellipse cx="56" cy="${koala?55:61}" rx="${koala?10:7}" ry="${koala?13:5}" fill="#292447"/>
+ <ellipse cx="54" cy="${koala?48:59}" rx="3" ry="1.5" fill="#8a82a7"/>
+ <g class="axlip"><path fill="#492742" d="M45 71Q56 74 67 71Q56 93 45 71"/><path fill="#ff7894" d="M50 78Q56 74 62 78Q56 85 50 78"/></g>
+ </svg>`
+}
 function face(i){
+ if(i>=12)return companion(i)
  if(i===0){
   const wolf=document.querySelector('#mascot')?.content?.querySelector('.wolfArt')
   if(wolf)return '<svg class="axpet" viewBox="0 0 112 108" role="img" aria-label="Oq ona bo‘ri">'+wolf.innerHTML+'</svg>'
@@ -19,7 +47,7 @@ function persist(v){
  if(signedIn()&&(prev?.pendingAcademy||JSON.stringify(portable(prev||{}))!==JSON.stringify(portable(v))))v.pendingAcademy=true
  o[p.c]=v;put(o)
 }
-const buddy=()=>Math.max(0,Math.min(11,Number(get().buddy)||0))
+const buddy=()=>Math.max(0,Math.min(chars.length-1,Math.trunc(Number(get().buddy)||0)))
 const action=(label,command,cls='')=>btn(label,'Atlas.'+command,cls)
 const card=(title,body)=>'<section class="card ax"><small>EXAM AI · '+course.name+'</small><h1>'+title+'</h1>'+body+'</section>'
 let sessionRun,rec,call=null,utter
@@ -53,7 +81,7 @@ function hub(){
  retryAcademy()
  cancel();window.foxSpeech?.stop();clearInterval(timer);quiz=null;room=null;epoch++
  const v=stat()
- view(card('Oq Bo‘ri akademiyasi','<div class="row">'+btn('← Fanlar','go(0)','mini')+select().replace('go(tab)','Atlas.hub()')+'</div><div class="axentry">'+face(buddy())+'<div><b>'+chars[buddy()]+' bilan mashq</b><small>'+v.count+' javob · '+v.ok+' to‘g‘ri · '+(v.level||'Darajani aniqlang')+'</small></div></div>'+mentorCard(v)+dailyCard(v)+shortcuts(v)+'<div class="axgrid axmenu">'+[
+ view(card('Oq Bo‘ri akademiyasi','<div class="row">'+btn('← Fanlar','go(0)','mini')+select().replace('go(tab)','Atlas.hub()')+'</div><div class="axentry">'+face(buddy())+'<div><b>'+chars[buddy()]+' bilan mashq</b><small>'+v.count+' javob · '+v.ok+' to‘g‘ri · '+(v.level||'Darajani aniqlang')+'</small></div></div>'+dailyCard(v)+action(gIcon('bulb')+' Ziyo AI bilan suhbat','wolfChat()','wide')+mentorCard(v)+shortcuts(v)+'<div class="axgrid axmenu">'+[
  ['01','Daraja testi','10 savol','begin(1)'],['02','Moslashuvchan mashq','3 000 variant · 8 savol','begin(0)'],['03','Orollar xaritasi','10 asosiy dars','map()'],['04','Jonli suhbat','English · animatsion ustoz','dialog()'],['05','Talaffuz','So‘zlarni tekshiring','pronounce()'],['06','Hikoyalar','Tanlovli sarguzasht','stories()'],['07','Liga va do‘stlar','Haftalik jamoa vazifasi','social()'],['08','Yutuqlar','Medallar va ustozlar','awards()'],['09','Telefon va eslatma','Oflayn · bildirishnomalar','mobile()']].map(([n,label,sub,cmd])=>action('<div class="axidx">'+symbol(n)+'<small>'+n+'</small></div><strong>'+label+'</strong><small>'+sub+'</small>',cmd)).join('')+'</div>'))
 }
 function island(index){
@@ -415,6 +443,7 @@ function renderSim(confirming=false){
  if(label)label.textContent=answered+' / '+total
  s.picks[j]=choices[k]
  $('#axquick').innerHTML=shortcutsHtml()
+ if(r.slot==='daily')dailyFeedback(r,j,q,good)
  const meter=main.querySelector('progress')
  if(meter)meter.value=answered
  const nav=main.querySelectorAll('button[aria-label*="-savol"]')[j]
@@ -490,31 +519,250 @@ function examReview(index=0){
  if(signedIn())syncAcademy(false)
 }
 
-function dailyCard(v){
- const d=studyDay(),run=v.runs?.daily,done=v.daily?.day===d
- const n=done?5:run?.day===d?run.answers.length:0
- const label=done?'Bugungi natija · '+v.daily.hits+'/5':n===5?'Natijani ochish':n?'Davom etish · '+n+'/5':'Beshta savolni boshlash'
- return '<div class="axentry"><div style="flex:1;min-width:0"><b>Kun mashqi · '+safe(course.name)+'</b><small>Har mavzudan bittadan savol. Toshkent vaqti bilan yarim tunda yangilanadi.</small>'+bar(n,5)+action(label,done?'dailyResult()':'daily()','wide '+(done?'':'primary'))+'</div></div>'
+
+// The Academy and the main hub use the same server-side Ziyo quota.
+async function wolfChat(){
+ cancel();window.foxSpeech?.stop();clearInterval(timer);quiz=null;room=null;epoch++
+ const owner=key,i=buddy()
+ view(`<section class="card ax" id="wdChat">
+ <div class="wdTop">${btn('← Ortga','go(tab)','mini')}<b>Oq Bo‘ri akademiyasi</b>${foxControl().replace('<button','<button data-muted="'+(p.narrate===false)+'"')}</div>
+ <div class="wdStage"><div><small>ZIYO AI</small><h1>Savol bering</h1><span id="wdQuota">Limit tekshirilmoqda…</span></div><i class="wdWolf" aria-hidden="true"></i></div>
+ <div role="log" id="wdLog" aria-label="Ziyo bilan suhbat"></div>
+ <div id="wdForm"></div><p id="wdStatus" role="status"></p><small data-voice-status></small></section>`)
+ const root=$('#wdChat'),box=$('#wdForm'),quota=$('#wdQuota'),status=$('#wdStatus'),log=$('#wdLog')
+ const active=()=>root.isConnected&&owner===key
+ const turns=[]
+ function bubble(text,student){
+  const row=document.createElement('div')
+  row.className='wdBubble'+(student?' wdMine':'')
+  const content=document.createElement('p')
+  content.textContent=text
+  if(!student){
+   row.innerHTML=face(i)
+   const listen=document.createElement('button')
+   listen.type='button';listen.className='mini';listen.innerHTML=gIcon('sound')
+   listen.setAttribute('aria-label','Javobni tinglash')
+   listen.onclick=()=>window.foxSpeech?.speak(text,i)
+   row.append(content,listen)
+  }else row.append(content)
+  log.append(row);log.scrollTop=log.scrollHeight
+  return row
+ }
+ async function request(data){
+  const res=await fetch('/api/ziyo-chat',{cache:'no-store',signal:AbortSignal.timeout(55000),...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})})
+  const state=await res.json()
+  if(!res.ok)throw Object.assign(Error(state.error||'Suhbat vaqtincha mavjud emas.'),{status:res.status,state})
+  return state
+ }
+ let state
+ try{state=await request()}catch(e){
+  if(!active())return
+  const denied=e.status===401||e.status===403
+  quota.textContent=denied?'Go · 10 yoki Premium · 30 savol / kun':'Ulanib bo‘lmadi'
+  status.textContent=denied?e.message:'Suhbatni hozir ochib bo‘lmadi.'
+  box.innerHTML=(denied?'<a class="btn wide" href="'+(e.status===401?'/?login=1':'/?plans=1')+'">'+(e.status===401?'Google orqali kirish':'Tariflarni ko‘rish')+'</a>':action('Qayta urinish','wolfChat()','wide'))+action('Kunlik mashq · 30 savol','daily()','primary wide')
+  return
+ }
+ if(!active())return
+ bubble('Salom! Qaysi mavzuni birga o‘rganamiz?',false)
+ box.innerHTML=`<form><label for="wdText">Savolingiz</label><textarea id="wdText" rows="3" maxlength="900" required placeholder="Masalan, foizni misol bilan tushuntir."></textarea>
+ <small>Shaxsiy ma’lumot yozmang. Har bir xabar 1 ta so‘rov sarflaydi. Limit Toshkent vaqti bilan 00:00 da yangilanadi.</small>
+ <button class="wide primary" type="submit">Yuborish →</button></form>`
+ const form=box.querySelector('form'),field=$('#wdText'),send=form.querySelector('button')
+ function update(){
+  quota.textContent=state.unlimited?'Cheksiz savollar':state.remaining+' / '+state.limit+' ta savol qoldi'
+  send.disabled=state.remaining===0
+  if(send.disabled)box.insertAdjacentHTML('beforeend',action('Limitni tekshirish','wolfChat()','wide'))
+ }
+ update()
+ form.onsubmit=async event=>{
+  event.preventDefault()
+  const message=field.value.trim()
+  if(!active()||!message||send.disabled)return
+  const row=bubble(message,true)
+  send.disabled=true;field.value='';status.textContent='Ziyo javob tayyorlamoqda…'
+  window.foxSpeech?.stop()
+  try{
+   const result=await request({message,history:turns.slice(-3)})
+   if(!active())return
+   if(!result.reply)throw Error()
+   state=result
+   turns.push({question:message,reply:result.reply})
+   bubble(result.reply,false)
+   status.textContent=''
+   if(p.narrate!==false&&!document.hidden)window.foxSpeech?.speak(result.reply,i)
+  }catch(e){
+   if(!active())return
+   row.remove();if(!field.value)field.value=message
+   if(e.status===429)state={...state,...e.state,remaining:0}
+   status.textContent=e.status?e.message:'Javob olinmadi. Qayta urinib ko‘ring.'
+  }finally{if(active())update()}
+ }
+}
+
+const dailyTotal=30
+const guides=[0,12,13,14,15,3]
+function dayState(v){
+ const d=studyDay(),run=v.runs?.daily
+ const saved=run?.day===d?run:v.daily?.day===d?v.daily:null
+ const answers=saved?.answers||[]
+ return {d,answers,n:answers.length,queue:saved?.queue,done:v.daily?.day===d&&v.daily.answers.length===dailyTotal}
+}
+// Preserve old five-question sessions. Each round covers all five topics.
+// Avoid repeated prompts and repeated vocabulary within a topic on the same day.
+function dailyQueue(c,d,answers){
+ const queue=answers.map(a=>a[0]),seen=new Set(),words=new Set()
+ const mark=q=>{seen.add(q.q);words.add(q.t+'|'+q.why.split(' — ')[0])}
+ queue.forEach(id=>mark(atlasBank(c,id)))
+ const pool=Math.floor(atlasBank.size/5)
+ for(let j=queue.length;j<dailyTotal;j++){
+  const t=j%5
+  for(let k=0;k<pool;k++){
+   const id=5*((d*137+t*73+c*31+Math.floor(j/5)*101+k*47)%pool)+t
+   const q=atlasBank(c,id)
+   if(seen.has(q.q)||c<2&&words.has(t+'|'+q.why.split(' — ')[0]))continue
+   queue.push(id);mark(q);break
+  }
+ }
+ return queue
+}
+function dailyHero(){
+ const {n}=dayState(stat())
+ const subjects=courses.map((c,i)=>'<option value="'+i+'" '+(i===p.c?'selected':'')+'>'+safe(c.name)+'</option>').join('')
+ return `<h1>Kunlik mashq<br><span>30 ta savol</span></h1>
+ <div class="wdPick"><select aria-label="Kunlik mashq fani" onchange="p.c=+this.value;go(0)">${subjects}</select>
+ <span>${n} / 30</span></div>
+ <div class="wdTrack">${bar(n,dailyTotal)}</div>
+ ${action((n===30?'Natija':n?'Davom etish':'Boshlash')+' '+gIcon('arrow'),'daily()','primary gStart wdLaunch')}`
+}
+function dailyCard(v=stat()){
+ const {n}=dayState(v)
+ return `<div class="wdCard"><div class="wdBuddies" aria-hidden="true">${[0,12,13].map(face).join('')}</div>
+ <div><b>Kunlik mashq · ${n} / 30</b><small>${safe(course.name)} · 6 bosqich</small>${bar(n,dailyTotal)}</div>
+ ${action(n===30?'Natija':n?'Davom etish':'Boshlash','daily()','primary wdLaunch')}</div>`
 }
 function dailyResult(){
  const v=stat(),result=v.daily
- if(result?.day!==studyDay())return hub()
- const review=result.answers.map(([id,opt])=>{
+ if(result?.day!==studyDay()||result.answers.length!==dailyTotal)return hub()
+ const review=result.answers.map(([id,opt],j)=>{
  const q=atlasBank(p.c,id)
- return '<details><summary>'+ (q.a===opt?'✓ To‘g‘ri':'✗ Xato')+' · '+safe(q.topic)+'</summary><p>'+safe(q.q)+'</p><p>Sizning javobingiz: '+safe(opt)+'</p><b>To‘g‘ri javob: '+safe(q.a)+'</b><p>'+safe(q.why)+'</p></details>'
+ return '<details class="wdReview" data-ok="'+(q.a===opt)+'"><summary>'+ (j+1)+'. '+(q.a===opt?'✓ To‘g‘ri':'✗ Xato')+' · '+safe(q.topic)+'</summary><p>'+safe(q.q)+'</p><p>Sizning javobingiz: '+safe(opt)+'</p><b>To‘g‘ri javob: '+safe(q.a)+'</b><p>'+safe(q.why)+'</p></details>'
  }).join('')
- page('Kun mashqi · '+result.hits+' / 5','<p>Izohni ko‘rish uchun mavzuni tanlang.</p>'+review+plan(v)+action('Natijalar tahlili','report()','wide')+action('Shaxsiy mashq','begin(0)','wide primary'))
+ const wrong=dailyTotal-result.hits
+ const summary=`<div class="wdStage wdFinish"><div><strong>${result.hits} / 30</strong><p>${Math.round(100*result.hits/30)}% to‘g‘ri · ${wrong} ta xato</p><small>Yangi savollar Toshkent vaqti bilan 00:00 da ochiladi.</small></div><i class="wdWolf" aria-hidden="true"></i></div>`
+ page('Kunlik mashq yakunlandi',summary+(wrong?'<button class="wide" aria-pressed="false" onclick="Atlas.onlyErrors(this)">Faqat xatolar · '+wrong+'</button>':'')+'<h2>Javoblar va izohlar</h2>'+review+plan(v)+action('Natijalar tahlili','report()','wide')+action('Shaxsiy mashq','begin(0)','wide primary'))
+}
+function onlyErrors(button){
+ const only=button.getAttribute('aria-pressed')!=='true'
+ button.setAttribute('aria-pressed',String(only))
+ for(const el of main.querySelectorAll('.wdReview[data-ok=true]'))el.hidden=only
+ button.textContent=only?'Barcha javoblar':'Faqat xatolar · '+main.querySelectorAll('.wdReview[data-ok=false]').length
 }
 function daily(){
- const v=stat(),d=studyDay()
- if(v.daily?.day===d)return dailyResult()
- const saved=v.runs?.daily?.day===d?v.runs.daily:null
- if(saved?.answers.length!==5&&blocked())return
- const pool=Math.floor((atlasBank.size||1200)/5)
- const queue=saved?.queue||Array.from({length:5},(_,t)=>5*((d*137+t*73+p.c*31)%pool)+t)
- const rows=(saved?.answers||[]).map(([id,opt])=>{const q=atlasBank(p.c,id);return {...q,opt,correct:q.a===opt}})
- sessionRun={test:0,topic:-1,slot:'daily',day:d,queue,v,rows,hits:rows.filter(x=>x.correct).length,total:5,owner:key,c:p.c}
+ const v=stat(),{d,answers,n,queue:old,done}=dayState(v)
+ if(done)return dailyResult()
+ if(n<dailyTotal&&blocked())return
+ const queue=old?.length===dailyTotal?old:dailyQueue(p.c,d,answers)
+ const rows=answers.map(([id,opt])=>{const q=atlasBank(p.c,id);return {...q,opt,correct:q.a===opt}})
+ sessionRun={test:0,topic:-1,slot:'daily',day:d,queue,v,rows,hits:rows.filter(x=>x.correct).length,total:dailyTotal,owner:key,c:p.c}
  ask()
+}
+function tutorIndex(j){
+ const fixed=get().dailyGuide
+ return Number.isInteger(fixed)&&fixed>=0&&fixed<chars.length?fixed:guides[Math.floor(j/5)%guides.length]
+}
+function dailySettings(){
+ const pinned=get().dailyGuide
+ return `<div class="wdPrefs">
+ <label>Hamroh<select onchange="Atlas.tune(this)" aria-label="Hamroh"><option value="-1">Har bosqichda yangi</option>${chars.map((name,i)=>'<option value="'+i+'" '+(pinned===i?'selected':'')+'>'+name+' · '+animal[i]+'</option>').join('')}</select></label>
+ <button type="button" aria-pressed="${p.narrate!==false}" onclick="Atlas.toggleDaily(this,1)">Ovoz${p.narrate!==false?' ✓':' ×'}</button>
+ <button type="button" aria-pressed="${!!p.sound}" onclick="Atlas.toggleDaily(this,0)">Effekt${p.sound?' ✓':' ×'}</button></div>`
+}
+function toggleDaily(b,voice){
+ const field=voice?'narrate':'sound'
+ p[field]=p[field]===false;save()
+ b.setAttribute('aria-pressed',String(p[field]))
+ b.textContent=(voice?'Ovoz':'Effekt')+(p[field]?' ✓':' ×')
+ if(voice){if(p.narrate)readDaily();else window.foxSpeech?.stop()}
+ else if(p.sound)dailySound('round')
+}
+function tune(el){
+ put({...get(),dailyGuide:Number(el.value)})
+ const j=Number($('#wdDaily').dataset.index),i=tutorIndex(j)
+ $('#wdGuide').innerHTML=face(i)+'<b>'+chars[i]+'</b>'
+ if(p.narrate!==false)window.foxSpeech?.speak('Salom! Men '+chars[i]+'. Birga mashq qilamiz.',i)
+}
+function readDaily(){
+ const root=$('#wdDaily')
+ if(!root||!sessionRun||sessionRun.owner!==key||sessionRun.c!==p.c)return
+ const j=Number(root.dataset.index),q=atlasBank(p.c,sessionRun.queue[j])
+ const answered=sessionRun.rows.length>j
+ const i=tutorIndex(j)
+ if(answered)return window.foxSpeech?.speak('To‘g‘ri javob: '+q.a+'. '+q.why,i)
+ if(p.c<2&&window.speechSynthesis){
+  const first=q.q.split(' · ')[0].replace('___',' … ')
+  return window.foxSpeech?.speak(first,i,p.c===0?'en-US':'de-DE')
+ }
+ window.foxSpeech?.speak(q.q,i)
+}
+// Short, non-musical feedback sounds with a soft attack and decay.
+function dailySound(type){
+ if(!p.sound)return
+ try{
+  audio??=new (window.AudioContext||window.webkitAudioContext)()
+  if(audio.state==='suspended')audio.resume().catch(()=>{})
+  const [from,to,time,echo]={
+   good:[570,1020,.15,0],again:[340,196,.22,0],round:[450,1190,.24,1],finish:[510,1430,.35,2]
+  }[type]
+  for(let i=0;i<=echo;i++){
+   const o=audio.createOscillator(),g=audio.createGain(),at=audio.currentTime+.135*i
+   o.type=type==='again'?'triangle':'sine'
+   o.frequency.setValueAtTime(from,at);o.frequency.exponentialRampToValueAtTime(to,at+time)
+   g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.065/(i+1),at+.012)
+   g.gain.exponentialRampToValueAtTime(.0001,at+time)
+   o.connect(g).connect(audio.destination);o.start(at);o.stop(at+time+.01)
+  }
+ }catch{}
+}
+function dailyQuestion(q,r,j){
+ cancel();window.foxSpeech?.stop();clearInterval(timer);quiz=null;room=null;epoch++
+ const step=Math.floor(j/5),i=tutorIndex(j)
+ const stages=guides.map((id,k)=>`<span class="${k===step?'active':k<step?'passed':''}">${face(id)}${k<step?'<i>✓</i>':''}</span>`).join('')
+ view(`<section class="card ax" id="wdDaily" data-index="${j}">
+ <div class="wdTop">${btn('← Ortga','go(tab)','mini')}<b>${safe(course.name)}</b><details><summary>Sozlash</summary>${dailySettings()}</details></div>
+ <div class="wdStage">
+ <div class="wdInfo">
+ <small>KUNLIK MASHQ · ${step+1}-BOSQICH</small>
+ <h1>${j+1}-savol <span>/ 30</span></h1>
+ <div class="wdSteps" aria-hidden="true">${stages}</div>
+ </div><i class="wdWolf" aria-hidden="true"></i>
+ </div>
+ <div class="wdMeter">${bar(j,30)}<span id="wdCount">${r.hits} ta to‘g‘ri</span></div>
+ <div class="wdTopic"><span id="wdGuide">${face(i)}<b>${chars[i]}</b></span><span>${safe(q.topic)}</span>
+ ${action(gIcon('sound')+' <span>Tinglash</span>','readDaily()','mini wdRead')}</div>
+ <h2 tabindex="-1" id="wdPrompt">${safe(q.q)}</h2>
+ <div class="axgrid" id="axoptions"></div><div id="axfeedback" role="status"></div>
+ <small data-voice-status aria-live="polite"></small>
+ </section>`)
+ $('#wdPrompt').focus({preventScroll:true})
+ if(p.narrate!==false&&!document.hidden)readDaily()
+}
+function dailyFeedback(r,j,q,good){
+ const n=j+1,i=tutorIndex(j),round=n%5===0
+ const phrase=good?['Ajoyib!','Barakalla!','To‘ppa-to‘g‘ri!','Zo‘r!','Juda yaxshi!'][j%5]:['Birga tekshiramiz.','Izohni o‘qib ko‘ring.','Keyingi savolga tayyormisiz?'][j%3]
+ const message=round?n===30?'Barcha savollarga javob berdingiz!':n/5+'-bosqich tugadi!':phrase
+ $('#wdCount').textContent=r.hits+' ta to‘g‘ri'
+ $('#wdDaily').classList.add(good?'wdRight':'wdWrong')
+ $('#axfeedback .axpet').outerHTML=face(i)
+ const title=$('#axfeedback b')
+ title.textContent=good?message:phrase+' Javob: '+q.a
+ const next=$('#axfeedback .primary')
+ next.textContent=n===30?'Natijani ko‘rish →':round?'Keyingi bosqich →':'Keyingi savol →'
+ if(round)main.querySelectorAll('.wdSteps span')[n/5-1].insertAdjacentHTML('beforeend','<i>✓</i>')
+ $('#wdDaily .wdRead span').textContent='Izohni tinglash'
+ dailySound(!good?'again':n===30?'finish':round?'round':'good')
+ window.foxSpeech?.stop()
+ if(p.narrate!==false&&!document.hidden)window.foxSpeech?.speak(good?message:phrase,i)
 }
 function shortcuts(v){
  let html=plan(v)+action('Darslar va natijalar →','report()','wide')+(v.earnedAt?action('Fan sertifikati','certificate()','wide primary'):'')
@@ -717,10 +965,12 @@ function ask(){
  }
  checkpoint(r,id)
  const q=atlasBank(p.c,id)
- page(r.slot==='daily'?'Kun mashqi':r.queue?'Takrorlash':r.test?'Daraja testi':'Shaxsiy mashq',bar(j,r.total)+(r.test?'<small>Darajani aniqlashda jon sarflanmaydi.</small>':'')+'<p>'+(j+1)+' / '+r.total+' · '+safe(q.topic)+'</p><h2>'+safe(q.q)+'</h2><div class="axgrid" id="axoptions"></div><div id="axfeedback" role="status"></div>')
+ if(r.slot==='daily')dailyQuestion(q,r,j)
+ else page(r.queue?'Takrorlash':r.test?'Daraja testi':'Shaxsiy mashq',bar(j,r.total)+(r.test?'<small>Darajani aniqlashda jon sarflanmaydi.</small>':'')+'<p>'+(j+1)+' / '+r.total+' · '+safe(q.topic)+'</p><h2>'+safe(q.q)+'</h2><div class="axgrid" id="axoptions"></div><div id="axfeedback" role="status"></div>')
  const box=$('#axoptions')
  for(const opt of mix(q.choices)){
  const button=document.createElement('button');button.textContent=opt;box.append(button)
+ if(r.slot==='daily')button.dataset.letter='ABCD'[box.children.length-1]
  button.onclick=()=>{
  if(sending||button.disabled||r!==sessionRun||r.owner!==key||r.c!==p.c||blocked())return
  const fresh=stat(),latest=fresh.runs?.[r.slot]
@@ -736,8 +986,9 @@ function ask(){
  schedule(v,id,good)
  v.seen=[...v.seen,id].slice(-130);v.due=v.due.filter(x=>x!==id)
  if(!good)v.due=[...v.due,id].slice(-40)
- checkpoint(r,null);beep(good)
+ checkpoint(r,null);if(r.slot!=='daily')beep(good)
  $('#axfeedback').innerHTML='<div class="axentry '+(good?'axwin':'axtry')+'">'+face(buddy())+'<div><b>'+(good?'Ajoyib!':'Javob: '+safe(q.a))+'</b><p>'+safe(q.why)+'</p></div></div>'+(good?'':'<button id="axcoach" class="wide" onclick="Atlas.coach()">Ziyo AI bilan tahlil · Go / Premium</button><small>1 ta AI so‘rovi ishlatiladi. Savol va tanlagan javobingiz yuboriladi.</small><p id="axnote" role="status"></p>')+action(j+1===r.total?'Natija':'Davom etish →','ask()','primary wide')
+ if(r.slot==='daily')dailyFeedback(r,j,q,good)
  const meter=main.querySelector('progress')
  if(meter)meter.value=j+1
  $('#axfeedback .primary')?.focus({preventScroll:true})
@@ -974,7 +1225,7 @@ async function mobile(){
  }
  try{info.textContent=(await caches.match('/atlas-offline.html'))?'✓ Oflayn mashqlar saqlandi':'Oflayn nusxa hali tayyor emas.'}catch{info.textContent='Oflayn xotira mavjud emas.'}
 }
-return {hub,syncAcademy,mentor,startPlan,simulation,renderSim,flagQuestion,findQuestion,jump,finishSim,examReview,advice,daily,dailyResult,certificate,lesson,revision,entry,map,report,coach,begin,ask,awards,choose,pronounce,dialog,stories,scene,social,remove,mobile,cancel,face,buddy}
+return {hub,wolfChat,dailyHero,dailyCard,toggleDaily,readDaily,tune,onlyErrors,syncAcademy,mentor,startPlan,simulation,renderSim,flagQuestion,findQuestion,jump,finishSim,examReview,advice,daily,dailyResult,certificate,lesson,revision,entry,map,report,coach,begin,ask,awards,choose,pronounce,dialog,stories,scene,social,remove,mobile,cancel,face,buddy}
 })()
 
 
