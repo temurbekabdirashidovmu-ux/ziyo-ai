@@ -1,12 +1,13 @@
-<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="google-site-verification" content="h_r_mjgiCcJAX4BQydQJp4wRHapNVYuAjd9EiMrGI4E" />
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="google-site-verification" content="h_r_mjgiCcJAX4BQydQJp4wRHapNVYuAjd9EiMrGI4E" />
 <link rel="canonical" href="https://exam-ai-temur.onrender.com/">
 <meta property="og:url" content="https://exam-ai-temur.onrender.com/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Exam AI Temur","alternateName":"Exam AI","url":"https://exam-ai-temur.onrender.com/","inLanguage":"uz"}</script>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Exam AI"><meta name="mobile-web-app-capable" content="yes"><title>Exam AI Temur — Bepul imtihon testlari va javoblar izohi</title>
-<meta name="description" content="Exam AI Temur — ingliz tili, nemis tili, ona tili, matematika va mantiqdan bepul testlar. Hisob ochmasdan mashq qiling, javob izohlarini ko‘ring va xatolar ustida ishlang.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Exam AI Temur","alternateName":["Exam AI","exam-ai-temur.onrender.com"],"url":"https://exam-ai-temur.onrender.com/","inLanguage":"uz"}</script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Exam AI"><meta name="mobile-web-app-capable" content="yes"><title>Exam AI Temur — bepul testlar va kunlik 30 ta savol</title>
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<meta name="description" content="Ona tili, matematika, ingliz tili, nemis tili va mantiqdan bepul testlar. Har kuni 30 ta savol yeching yoki milliy sertifikat uchun izohli mashqlarni tanlang.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Exam AI Temur">
-<meta property="og:title" content="Exam AI Temur — 5 yo‘nalishda bepul testlar">
+<meta property="og:title" content="Exam AI Temur — bepul testlar va kunlik 30 ta savol">
 <meta property="og:description" content="Testni boshlang, javoblar izohini ko‘ring va xato qilgan mavzularni takrorlang."><meta name="theme-color" content="#121339"><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icons/icon-180.png">
 <link rel="preload" href="/fox-data.js" as="script"><link rel="preload" href="/fox.js?v=atlas2" as="script"><link rel="stylesheet" href="/atlas.css"><style>
 *{box-sizing:border-box}body{--bg:#f3f6fc;--paper:white;--ink:#192848;--sub:#586985;--edge:#dce4f1;--main:#5841d9;--soft:#eeeaff;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui;margin:0}body.night{--bg:#0e1629;--paper:#1b2742;--ink:#eef2ff;--sub:#bfcae5;--edge:#364666;--soft:#352d66;--main:#ae9aff;color-scheme:dark}
@@ -76,6 +77,22 @@ header,nav,.row,.stats{display:flex;align-items:center;gap:12px}header,nav{backg
 </style>
 <link rel="stylesheet" href="/glass.css">
 <link rel="preload" as="image" href="/wolf-study.webp">
+<style>
+.aurora .gbrand>span{line-height:1.08}
+.aurora .gbrand .brandName{display:block;font-size:11px;font-weight:750;letter-spacing:.24em;text-transform:uppercase;margin-top:2px}
+.aurora .subject-index .samples{margin:18px auto 0;text-align:left;max-width:760px}
+.samples details{border-top:1px solid var(--edge);padding:2px 0}
+.samples summary{cursor:pointer;line-height:1.5;padding:13px 0}
+.samples summary strong{color:var(--main);margin-right:.5em}
+.samples details[open]{padding-bottom:10px}
+.subject-index .samples p{margin:0 0 4px}
+.subject-index .samples a{padding:10px 0;min-height:44px;font-weight:700}
+.aurora .subject-index a:focus-visible,.samples summary:focus-visible{outline:3px solid var(--main);outline-offset:3px}
+@media(max-width:600px){.samples summary strong{display:inline-block}.samples summary span{display:block;margin-top:4px}}
+/* Keep public lessons usable if the interactive session cannot start. */
+.aurora .studyViewport:has(main button[onclick="refreshLife(true)"]) :is(.subject-index,.lesson-directory){display:block}
+</style>
+</head>
 <body class="aurora night">
 <div class="studyViewport">
 <header>
@@ -86,20 +103,57 @@ header,nav,.row,.stats{display:flex;align-items:center;gap:12px}header,nav{backg
  <path fill="#20326a" d="M10 20Q16 20 18 24Q12 25 10 20M34 20Q28 20 26 24Q32 25 34 20M17 28Q22 26 27 28L22 34Z"/>
  <path fill="#19bed0" d="M12 32L22 37L32 32L22 42Z"/>
 </svg>
-<span>Exam <em>AI</em></span></a>
+<span>Exam <em>AI</em> <span class="brandName">Temur</span></span></a>
 <nav aria-label="Asosiy menyu"></nav>
 <div class="gmetrics"><strong id="lives" aria-live="polite"></strong><div class="stats"></div></div>
 <button class="mini" id="theme" aria-label="Rang rejimi" title="Rang rejimi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path class="moon" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button>
 </header>
-<aside hidden id="sponsor"><small>REKLAMA</small><a href="/?plans=1"><b>Go va Premium</b> · Cheksiz jonlar, reklamasiz mashqlar <span>Tariflar ↗</span></a><button type="button" aria-label="Reklamani yopish" onclick="this.parentElement.dataset.closed='yes';this.parentElement.hidden=true">×</button></aside><main><section class="card center"><h1>Nimani o‘rganmoqchisiz?</h1><p>Ingliz tili · Nemis tili · Matematika · Ona tili · Mantiq</p><progress></progress></section></main><section class="subject-index" aria-label="Fanlar bo‘yicha bepul testlar">
-<h2>Exam AI Temur bilan imtihonga tayyorlaning</h2>
-<p>Qisqa mashq uchun quyidagi fanlardan birini tanlang. Avval ikki savolni mustaqil yeching, keyin javobingizni izoh bilan solishtiring.</p>
-<a href="/testlar/matematika">Matematika testlari</a>
-<a href="/testlar/ingliz-tili">Ingliz tili testlari</a>
-<a href="/testlar/nemis-tili">Nemis tili testlari</a>
-<a href="/testlar/ona-tili">Ona tili testlari</a>
-<a href="/testlar/mantiq">Mantiq testlari</a>
-</section><section class="subject-index"><h2>Mustaqil tayyorgarlik</h2><p>10 savollik daraja testidan boshlang. Natijalar tahlilida ko‘proq xato qilgan mavzuni tanlab, 5 ta savol bilan takrorlang. Natijalar shu brauzerda saqlanadi.</p><a href="/?academy=1">Oq Bo‘ri akademiyasini ochish</a></section><!--guides-->
+<aside hidden id="sponsor"><small>REKLAMA</small><a href="/?plans=1"><b>Go va Premium</b> · Cheksiz jonlar, reklamasiz mashqlar <span>Tariflar ↗</span></a><button type="button" aria-label="Reklamani yopish" onclick="this.parentElement.dataset.closed='yes';this.parentElement.hidden=true">×</button></aside><main>
+<section class="card center" id="welcome">
+  <h1>Exam AI Temur</h1>
+  <p>Kunlik mashq uchun bitta fanni tanlab, 30 ta savolni olti bosqichda yeching. Qisqa mashq uchun quyidagi savollardan boshlang.</p>
+  <a href="/darslar">Barcha 20 ta darsni ko‘rish</a>
+</section>
+</main>
+<section class="subject-index" aria-labelledby="samples-heading">
+  <h2 id="samples-heading">Exam AI Temur bilan besh fandan bepul testlar</h2>
+  <p>Avval o‘zingiz javob bering. So‘ng savolni ochib, yechimingizni izoh bilan solishtiring.</p>
+  <div class="samples">
+    <details>
+      <summary><strong>Ona tili</strong> <span>«Sardor, oynani oching» gapida «Sardor» qanday vazifa bajargan?</span></summary>
+      <p><b>Undalma.</b> So‘zlovchi Sardorga murojaat qilyapti. «Sardor oynani ochdi» desak, «Sardor» endi kim ochganini bildiradi va ega vazifasini bajaradi.</p>
+      <a href="/testlar/ona-tili">Ona tili testlari →</a>
+    </details>
+    <details>
+      <summary><strong>Matematika</strong> <span>Daftar 20% chegirmadan keyin 8 000 so‘m bo‘ldi. Avval qancha edi?</span></summary>
+      <p><b>10 000 so‘m.</b> Chegirmadan keyin narxning 80 foizi qoladi. 8 000 ni 0,8 ga bo‘lsak, dastlabki narxni topamiz. Tekshirib ko‘ring — 10 000 dan 2 000 ni ayirsak, 8 000 qoladi.</p>
+      <a href="/testlar/matematika">Matematika testlari →</a>
+    </details>
+    <details>
+      <summary><strong>Ingliz tili</strong> <span lang="en">I have lived here ___ 2022. Since or for?</span></summary>
+      <p><b lang="en">Since.</b> 2022-yil yashash boshlangan vaqtni bildiradi. Muddatni aytish uchun esa <i lang="en">for</i> ishlatamiz, masalan, <i lang="en">for three years</i>.</p>
+      <a href="/testlar/ingliz-tili">Ingliz tili testlari →</a>
+    </details>
+    <details>
+      <summary><strong>Nemis tili</strong> <span lang="de">Ich fahre mit ___ Bus. Der, den oder dem?</span></summary>
+      <p><b lang="de">Dem.</b> <i lang="de">Mit</i> ko‘makchisidan keyin Dativ keladi. Shuning uchun <i lang="de">der Bus</i> birikmasi <i lang="de">mit dem Bus</i> shakliga o‘tadi.</p>
+      <a href="/testlar/nemis-tili">Nemis tili testlari →</a>
+    </details>
+    <details>
+      <summary><strong>Mantiq</strong> <span>12 o‘quvchi futbol, 9 o‘quvchi voleybol o‘ynaydi. 4 nafari ikkala sport bilan shug‘ullanadi. Kamida bittasini o‘ynaydiganlar nechta?</span></summary>
+      <p><b>17 nafar.</b> 12 va 9 ni qo‘shsak, ikkala o‘yinda qatnashadigan 4 o‘quvchini ikki marta sanaymiz. Ularni bir marta ayiramiz. 12 + 9 − 4 = 17.</p>
+      <a href="/testlar/mantiq">Mantiq testlari →</a>
+    </details>
+  </div>
+</section>
+<section class="subject-index" aria-labelledby="cert-heading">
+  <h2 id="cert-heading">Ona tili va adabiyotdan milliy sertifikatga tayyorgarlik</h2>
+  <p>Har bir variantda 10 ta savol bor. Birinchi variantni yeching, xatolaringizni izohlar yordamida tahlil qiling va ikkinchi variantda o‘zingizni sinang.</p>
+  <a href="/testlar/milliy-sertifikat-ona-tili">1-variantni yechish</a>
+  <a href="/testlar/milliy-sertifikat-ona-tili-2">2-variantni yechish</a>
+  <p>Qaysi mavzuni takrorlashni bilmayapsizmi? <a href="/?academy=1">Oq Bo‘ri akademiyasida darajangizni tekshiring</a></p>
+</section>
+<!--guides-->
 </div>
 <script>
 // Keep the tab bar outside the scrolling study area on compact screens.
@@ -139,4 +193,4 @@ header,nav,.row,.stats{display:flex;align-items:center;gap:12px}header,nav{backg
 <g class="paw"><path fill="#f4faff" stroke="#91a8da" stroke-width="2" d="M69 144Q50 142 43 124C33 104 10 119 20 137Q33 161 65 163"/><ellipse cx="33" cy="132" rx="8" ry="6" fill="#eba7ca"/></g>
 <path class="glint" fill="#ffe46b" d="M10 46L13 55L21 58L13 61L10 70L7 61L0 58L7 55ZM187 22L190 33L199 36L190 39L187 50L184 39L175 36L184 33Z"/>
 </svg></template>
-<script src="/install.js"></script><script src="/voice.js?v=20261220"></script><script src="/fox-data.js"></script><script src="/atlas-bank.js"></script><script src="/atlas.js"></script><script src="/fox.js?v=atlas2"></script></html>
+<script src="/install.js"></script><script src="/voice.js?v=20261220"></script><script src="/fox-data.js"></script><script src="/atlas-bank.js"></script><script src="/atlas.js"></script><script src="/fox.js?v=atlas2"></script></body></html>
