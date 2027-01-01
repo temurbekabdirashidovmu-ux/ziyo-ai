@@ -1,6 +1,6 @@
 ;(()=>{
  const cdn='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/'
- let ready,ctx,source,current,sequence=0
+ let ready,ctx,source,current,sequence=0,pendingGreeting
  const hint=t=>{for(const b of document.querySelectorAll('[data-voice-status]'))b.textContent=t}
  async function setup(){
  const [ort,frontend]=await Promise.all([import(cdn+'ort.wasm.min.mjs'),import('/voice/frontend.mjs')])
@@ -10,7 +10,7 @@
  return {ort,frontend,model}
  }
  function stop(){
- sequence++;current=null
+ sequence++;current=null;pendingGreeting?.abort();pendingGreeting=null
  hint('')
  if(source){try{source.stop()}catch{}source=null}
  window.speechSynthesis?.cancel()
@@ -64,5 +64,24 @@
  if(sequence===id){m?.classList.remove('talking');source=null}
  }catch{if(id===sequence){ready=null;native(text,m,lang,guide)}}
  }
- window.foxSpeech={speak,stop}
+ // Avoid fetching the neural voice and WASM runtime just to show the home page.
+ function greet(text){
+  stop()
+  if(window.speechSynthesis?.getVoices().some(v=>/^uz(-|$)/i.test(v.lang))){
+   native(text,document.querySelector('main .fox'),'uz-UZ',0)
+   return
+  }
+  const controller=pendingGreeting=new AbortController()
+  const play=e=>{
+   if(!e.isTrusted)return
+   controller.abort()
+   pendingGreeting=null
+   hint('')
+   if(document.hidden||!document.querySelector('#welcome')||e.target?.closest?.('button,a,input,select,summary,textarea,[role="button"]'))return
+   speak(text)
+  }
+  hint('Ovoz uchun ekranga teging')
+  for(const event of ['click','keydown'])document.addEventListener(event,play,{capture:true,signal:controller.signal})
+ }
+ window.foxSpeech={speak,stop,greet}
 })()

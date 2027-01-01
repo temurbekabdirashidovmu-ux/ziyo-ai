@@ -359,7 +359,9 @@ async function refreshLife(force=false){
  if(refreshing||sending)return
  refreshing=true
  try{
- const res=await fetch('/api/fox-status',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+ const first=window.examInitialStatus
+ delete window.examInitialStatus
+ const res=(first&&await first)||await fetch('/api/fox-status',{cache:'no-store',signal:AbortSignal.timeout(12000)})
  if(!res.ok)throw Error()
  const data=await res.json()
  if(identity&&identity!==data.profileId){location.reload();return}
@@ -410,7 +412,11 @@ document.addEventListener('click',e=>{
  if(!e.target.closest('main button,nav button'))return
  if(sending||(!started&&e.target.closest('nav'))){e.preventDefault();e.stopImmediatePropagation()}
 },true)
-setInterval(()=>{paint();if(life?.left===0&&until<=Date.now()&&started)refreshLife()},1000)
+setInterval(()=>{
+ if(!started||document.hidden||life?.left!==0)return
+ if($('#countdown'))paint()
+ if(until<=Date.now())refreshLife()
+},1000)
 setInterval(()=>{if(started&&!document.hidden)refreshLife()},60000)
 window.addEventListener('pageshow',event=>{if(event.persisted)refreshLife()})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&started)refreshLife()})
@@ -526,7 +532,12 @@ function subjectTile(x,i){
 function welcome(){
  if(!greeted){
   greeted=true
-  queueMicrotask(()=>{if($('#welcome')&&!document.hidden)talk('Salom! Men Oq Bo‘riman. Bugun birga o‘ttizta savol ishlaymiz.')})
+  queueMicrotask(()=>{
+   if(!$('#welcome')||document.hidden||p.narrate===false)return
+   const greeting='Salom! Men Oq Bo‘riman. Bugun birga o‘ttizta savol ishlaymiz.'
+   if(window.foxSpeech?.greet)window.foxSpeech.greet(greeting)
+   else talk(greeting)
+  })
  }
  const nick=safe(p.alias)
  const d=today()
@@ -543,7 +554,7 @@ function welcome(){
    <div class="skyStars" aria-hidden="true"><i></i><i></i><i></i></div>
    <div class="gOrbit" aria-hidden="true"></div>
    <div class="gFox">
-    <img class="fox reader" src="/wolf-study.webp" alt="Oq ona bo‘ri bolasi bilan kitob o‘qiyapti" fetchpriority="high">
+    <img class="fox reader" width="960" height="640" src="${matchMedia('(max-width: 600px)').matches?'/wolf-mobile.webp':'/wolf-study.webp'}" alt="Oq ona bo‘ri bolasi bilan kitob o‘qiyapti" fetchpriority="high">
     <svg class="readerDetails" viewBox="0 0 540 360" aria-hidden="true">
      <defs>
       <linearGradient id="lidL" x2="1" y2=".4"><stop stop-color="#ac8acf"/><stop offset="1" stop-color="#cec5e1"/></linearGradient>

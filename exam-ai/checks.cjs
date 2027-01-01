@@ -20,7 +20,7 @@ assert(!validEndpoint('https://other.example.com/'))
 const courseData=require('./fox-data.cjs')
 assert.equal(courseData.flatMap(c=>c.units.flatMap(x=>x.rows)).length,300)
 const elements=new Map(),storage=new Map()
-function fake(){return {focus(){},scrollIntoView(){},append(...v){this.children.push(...v)},children:[],classList:{add(){}},style:{},querySelector(){return null},querySelectorAll(){return []},insertAdjacentHTML(){},isConnected:true}}
+function fake(){return {setAttribute(){},addEventListener(){},focus(){},scrollIntoView(){},append(...v){this.children.push(...v)},children:[],classList:{add(){}},style:{},querySelector(){return null},querySelectorAll(){return []},insertAdjacentHTML(){},isConnected:true}}
 let env={navigator:{onLine:true},window:{addEventListener(){}},document:{getElementById(id){return elements.get("#"+id)||null},createElement:fake,head:fake(),querySelector(q){if(!elements.has(q))elements.set(q,fake());return elements.get(q)},addEventListener(){},body:{classList:{toggle(){}}}},setInterval(){},clearInterval(){},queueMicrotask(){},setTimeout(){},scrollTo(){},localStorage:{setItem(k,v){storage.set(k,v)},getItem(k){return storage.get(k)||null}},console,assert}
 const ctx=vm.createContext(env)
 for(const p of ['fox-data.cjs','atlas-bank.js','atlas.js','fox.js'])vm.runInContext(fs.readFileSync(p,'utf8').replace(/refreshLife\(true\)\s*$/,''),ctx)
@@ -35,3 +35,29 @@ for(let cc=0;cc<5;cc++){
 }
 `,ctx)
 handler({session:{sub:'x'},req:{method:'POST',async *[Symbol.asyncIterator](){yield JSON.stringify({slot:1,codes:[],action:'league'})}},limit:2,sign:()=> '1234567890123456',database:async()=>[{user_sub:'x',bank:'Fox 1 · a',created_at:new Date().toISOString(),score:5}],send:(s,t)=>({s,t})}).then(({s,t})=>{assert.equal(s,200);assert.equal(t.stats[0][0],5);console.log('PASS 6000 exercises, 300 core, 5 diagnostic flows, week rollover, guest UI, league mock')})
+
+// Initial visit: no neural model, even where autoplay is allowed.
+{
+ const calls=[],events={}
+ const synth={getVoices:()=>[],speak:s=>calls.push(s.lang),cancel(){}}
+ const host={AbortController,SpeechSynthesisUtterance:class{},speechSynthesis:synth,
+ window:{speechSynthesis:synth,AudioContext:class{constructor(){calls.push('audio')}resume(){return new Promise(()=>{})}}},
+ document:{addEventListener(k,fn,o){if(o?.signal)events[k]={fn,signal:o.signal}},querySelectorAll:()=>[],querySelector:()=>null}}
+ vm.runInNewContext(fs.readFileSync('voice.js','utf8'),host)
+ const voice=host.window.foxSpeech
+ voice.greet('Salom')
+ assert.deepEqual(calls,[])
+ voice.stop()
+ assert.ok(events.click.signal.aborted)
+ host.document.querySelector=q=>q==='#welcome'?{}:null
+ voice.greet('Salom')
+ events.click.fn({isTrusted:true,target:{closest:()=>true}})
+ assert.deepEqual(calls,[])
+ voice.greet('Salom')
+ events.click.fn({isTrusted:true,target:{closest:()=>false}})
+ assert.deepEqual(calls,['audio'])
+ synth.getVoices=()=>[{lang:'uz-UZ',name:'Uzbek'}]
+ voice.greet('Salom')
+ assert.deepEqual(calls,['audio','uz-UZ'])
+ console.log('PASS lightweight greeting, mute, controls, first interaction and native Uzbek')
+}
