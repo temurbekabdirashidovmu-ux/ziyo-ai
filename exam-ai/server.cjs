@@ -101,7 +101,6 @@ const baseURL = 'https://exam-ai-temur.onrender.com';
 const lessonPath = row => (guides.includes(row)?'/maqolalar/':'/testlar/') + row[0];
 const library = require('./darslar.cjs');
 const sections = Object.fromEntries(pages.map(row=>[row[0],{name:row[1],url:lessonPath(row)}]));
-const lessonLinks = library.menu+' · '+pages.map(row => '<a href="'+lessonPath(row)+'">'+row[1]+'</a>').join(' · ');
 const home = uiZlib.brotliDecompressSync(Buffer.from(files['/'].body,'base64')).toString();
 const lessonNav = pages.map(row => {
   const items = library.lessons.filter(item => item.group === row[0]).map(item => {
@@ -141,14 +140,64 @@ function versionAssets(html) {
     return attr+'="'+path+'?rev='+rev+'"';
   });
 }
-const landing=learnPage.replace('<style>', feedLink+learnStyle+'<style>').replace('<!--guides-->', navigation)
+// Pair each home example with the lesson that teaches that exact skill.
+const sampleTopics={'ona-tili':'undalma-va-ega',matematika:'teskari-foiz','ingliz-tili':'since-va-for','nemis-tili':'nemis-dativ',mantiq:'ikki-toplam'};
+const homeLessons=learnPage.replace(/<a href="\/testlar\/([a-z-]+)">[^<]+<\/a>/g,(anchor,group)=>{
+  const sample=library.lessons.find(item=>item.group===group&&item.url==='/maqolalar/'+sampleTopics[group]);
+  if(!sample)return anchor;
+  const label=sample.title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  return '<a href="'+sample.url+'">'+label+' →</a><br>'+anchor;
+});
+const landing=homeLessons.replace('<style>', feedLink+learnStyle+'<style>').replace('<!--guides-->', navigation)
   .replace(/Barcha \d+ ta darsni ko‘rish/, 'Barcha '+library.lessons.length+' ta darsni ko‘rish')
   .replace(/<script src=/g,'<script defer src=');
 files['/learn'].body=uiZlib.brotliCompressSync(Buffer.from(versionAssets(landing)),{params:{[uiZlib.constants.BROTLI_PARAM_QUALITY]:5}}).toString('base64');
-function lessonHTML(row) {
-  const [,subject,demo,topic,q,a,q2,a2] = row;
+const practice = {
+ 'matematika':[
+   'Foizni qanday hisoblash mumkin? Sonning foizini toping, ketma-ket chegirmalarni solishtiring va narxdan dastlabki qiymatni hisoblang.',
+   'Do‘konda 15% chegirmadan keyin kitob 68 000 so‘m bo‘ldi. Avvalgi narxni qanday topasiz?',
+   'Dastlabki narxning 85 foizi qoldi. 68 000 ni 85 ga bo‘lsak, 1 foizga mos 800 so‘m chiqadi. 800 × 100 = 80 000 so‘m. Tekshirish uchun 80 000 dan uning 15 foizini, ya’ni 12 000 so‘mni ayiring.'
+ ],
+ 'ingliz-tili':[
+   'Past Simple va Present Perfect farqini uchta gapda tekshiring. Last year, never va since bilan to‘g‘ri zamonni tanlashni o‘rganing.',
+   'We ___ (live) here since 2021. Oilamiz hali ham shu yerda yashaydi. Qaysi zamon mos keladi?',
+   'We have lived here since 2021. Yashash 2021-yilda boshlangan va hozir ham davom etmoqda. Since boshlanish vaqtini ko‘rsatadi. Ko‘chib ketgan bo‘lsak, tugagan davrni Past Simple bilan ifodalaymiz. Masalan, “We lived there from 2021 to 2024.”'
+ ],
+ 'nemis-tili':[
+   'Nemis tilida Akkusativ artikllarini uchta misolda mashq qiling. Der, die va das bilan kelgan otlarni gapga qo‘yib, javobingizni tekshiring.',
+   'Die Lehrerin sieht ___ Schüler und ___ Schülerin. Ikkala otga ham aniq artikl qo‘ying.',
+   'Die Lehrerin sieht den Schüler und die Schülerin. O‘qituvchi kimlarni ko‘ryapti? Ikkala ot ham Akkusativda. Der Schüler birikmasida der o‘rniga den keladi. Die Schülerin birikmasida die saqlanadi.'
+ ],
+ 'ona-tili':[
+   'Jo‘nalish, tushum va qaratqich kelishiklarini gapda ajrating. Uchta izohli mashqda qo‘shimcha qaysi so‘zlarni bog‘layotganini tekshiring.',
+   '“Ustozning daftarini kutubxonachiga berdim” gapida qaysi ikki ot bevosita fe’lga bog‘langan?',
+   'Nimani berdim? Daftarini. Kimga berdim? Kutubxonachiga. Tushum va jo‘nalish kelishigidagi shu ikki ot “berdim” fe’liga bog‘langan. “Ustozning” esa “kimning daftarini?” savoliga javob berib, otga bog‘lanadi.'
+ ],
+ 'mantiq':[
+   'Matn va mantiq testlarida shartdan qanday xulosa chiqariladi? Uchta masalada teskari xulosa qachon xato bo‘lishini misollar bilan tekshiring.',
+   'Barcha sardorlar yig‘ilishga keldi. Madina yig‘ilishga keldi. Uning sardor ekanini isbotlay olamizmi?',
+   'Yo‘q. Yig‘ilishga sardorlar bilan birga murabbiylar ham kelgan bo‘lishi mumkin. Madina murabbiy bo‘lsa ham, berilgan ikki gap rost bo‘lib qoladi. Demak, uning sardorligi haqida ma’lumot yetarli emas.'
+ ],
+ 'ielts-writing':[
+   'IELTS Writing Task 2 uchun uy vazifasi mavzusida fikr bildiring. Inglizcha namunalar orqali dalil keltirishni va misolni asosiy fikrga bog‘lashni mashq qiling.',
+   'Misoldan keyin xatboshini qanday yakunlash mumkin?',
+   '“A shorter assignment can therefore help students notice and correct errors before those errors become habits.” Bu jumla beshta tenglama haqidagi misolni uy vazifasini qisqartirish fikriga bog‘laydi. Endi “more free time” sababini tanlab, unga mos boshqa misol va yakun yozing.'
+ ],
+ 'cefr-speaking':[
+   'CEFR Speaking savollariga inglizcha javob berishni mashq qiling. Maktabdan keyingi mashg‘ulot haqida sabab va shaxsiy misol bilan gapiring.',
+   '“Do you prefer practising alone or with friends?” savoliga javobingizni qanday aniqlashtirasiz?',
+   '“I prefer training with friends because they can point out things I miss. Last week, my teammate noticed that I was standing too far from the goal line.” Avval tanlov, keyin sabab va aniq voqea keldi. Ikkinchi gapni o‘zingiz bilan bo‘lgan voqeaga almashtirib, javobni yana ayting.'
+ ],
+ 'multilevel-reading':[
+   'Multilevel Reading mashqida kutubxona jadvalini o‘qing. Vaqtga oid iboralarni tahlil qilib, noto‘g‘ri fikr bilan matnda berilmagan ma’lumotni ajrating.',
+   '“The library will close at 6 pm this Friday.” Bu fikr False yoki Not Given bo‘ladimi?',
+   'False. E’londa odatdagi yopilish vaqti 18:00 ekani va aynan shu juma kutubxona yana ikki soat ochiq turishi aytilgan. Demak, 18:00 haqidagi da’voni matn rad etadi. Ko‘rgazmaning boshlanish vaqti esa berilmagan. U haqdagi da’vo Not Given bo‘ladi.'
+ ]
+}
+function subjectLesson(row) {
+  const [key,subject,demo,topic,q,a,q2,a2] = row;
   const article = guides.includes(row);
-  const title = article ? subject+' — '+topic+' | Exam AI Temur' : subject+' testlari — '+topic+' | Exam AI Temur';
+  const title = subject+(article?'':' testlari')+' — '+topic;
   const tip={
  'matematika':'Foiz masalasida 100% qaysi son ekanini yozing. Narx ikkinchi marta o‘zgarganda asos ham o‘zgaradi.',
  'ingliz-tili':'Avval vaqtni bildirgan so‘zlarni toping. Tugagan vaqt aniq ko‘rsatilgan bo‘lsa, Past Simple ishlating.',
@@ -159,17 +208,10 @@ function lessonHTML(row) {
  'cefr-speaking':'Javobingizni yozib oling. Ikkinchi urinishda bir xil so‘zni takrorlamasdan mazmunni saqlang.',
  'multilevel-reading':'Matndan javobingizga dalil bo‘ladigan jumlani belgilang. Matnda aytilmagan fikr bilan inkor etilgan fikrni ajrating.'
  }[row[0]]
- const markup = `<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title><link rel="canonical" href="${baseURL+lessonPath(row)}">
-<meta name="description" content="${topic} bo‘yicha ikki savolni yeching, javob va izohlarni tekshiring. Exam AI Temur bilan bepul mashq qiling.">
-<style>body{background:#f4f6ff;color:#192442;font:17px/1.6 system-ui;max-width:680px;margin:4vh auto;padding:18px}a,summary{color:#4732ac;font-weight:650;cursor:pointer}h1{line-height:1.2}article{background:white;border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 4px 18px #2632640d}h2{font-size:1.1em;margin:0 0 12px}main>a{background:#4938bd;color:white;display:inline-block;padding:12px 20px;border-radius:12px;text-decoration:none}nav{margin-top:30px;line-height:2}</style>
-<body><a href="/">← Exam AI Temur</a><main><p>${subject} ${article?'· Mustaqil mashq':'testlari'}</p><h1>${topic}</h1><p>${tip}</p>
-${[[q,a],[q2,a2]].map(([question,answer],i)=>'<article><h2>'+(i+1)+'. '+question+'</h2><details><summary>Javob va izoh</summary><p>'+answer+'</p></details></article>').join('')}
-<a href="/?demo=${demo}">Bepul testni boshlash →</a>${library.related(row[0])}</main><nav>${lessonLinks}</nav></body></html>`;
-  return article ? markup.replaceAll('<details>', '<details open>').replace('Bepul testni boshlash','Ingliz tili testini boshlash') : markup;
+ const [description,q3,a3]=practice[key];
+ return {key,title,description,tip,demo,article,rows:[[q,a],[q2,a2],[q3,a3]]};
 }
-const pageCache = library.build(baseURL,sections);
-for(const row of pages) pageCache.set(lessonPath(row),Buffer.from(lessonHTML(row)));
+const pageCache = library.build(baseURL,sections,pages.map(subjectLesson));
 // Reflect the public lesson hierarchy in search metadata.
 const topics=new Map(library.lessons.map(row=>[row.url,row]));
 for(const [path,bytes] of pageCache){
@@ -195,6 +237,14 @@ for(const [path,bytes] of pageCache){
   pageCache.set(path,Buffer.from(html.replace('<title>',feedLink+script+'<title>')));
 }
 const articlePaths = [...pageCache.keys()];
+// These are content revision dates, independent of deploy time and request time.
+const modified=new Map([['/','2027-01-02'],['/darslar','2027-01-02'],
+  ...pages.map(row=>[lessonPath(row),'2027-01-02']),
+  ...library.lessons.filter(r=>r.solution).map(r=>[r.url,'2027-01-02'])]);
+const sitemapXML='<?xml version="1.0" encoding="UTF-8"?>\n'+
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
+  ['/',...articlePaths].map(p=>'<url><loc>'+baseURL+p+'</loc>'+
+    (modified.has(p)?'<lastmod>'+modified.get(p)+'</lastmod>':'')+'</url>').join('')+'</urlset>\n';
 // Public pages only. Keep stable permalinks and signal edits even when the title stays unchanged.
 const xmlText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function feedItem(path,html){
@@ -380,9 +430,7 @@ http.createServer(async (req,res)=>{
     const robots = path === '/robots.txt';
     const body = robots
       ? 'User-agent: *\nAllow: /\nSitemap: https://exam-ai-temur.onrender.com/sitemap.xml\n'
-      : '<?xml version="1.0" encoding="UTF-8"?>\n' +
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        ['/', ...articlePaths].map(p=>'<url><loc>'+baseURL+p+'</loc></url>').join('') + '</urlset>\n';
+      : sitemapXML;
     res.writeHead(200, {
       'Content-Type': (robots ? 'text/plain' : 'application/xml') + '; charset=utf-8',
       'Cache-Control': 'public, max-age=300'

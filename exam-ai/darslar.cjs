@@ -9,7 +9,8 @@ const link = (href, label) => `<a href="${href}">${escape(label)}</a>`
 const lessons = read('darslar.txt').split(/\n\n+/).map(block => {
   const [header, intro, rule, example, task, ...questions] = block.split('\n')
   const [slug, group, title] = header.split('|')
-  return {url:'/maqolalar/'+slug, group, title, intro, rule, example, task, questions}
+  const solution=questions[0]?.startsWith('=> ')?questions.shift().slice(3):''
+  return {url:'/maqolalar/'+slug, group, title, intro, rule, example, task, solution, questions}
 })
 const questionCount = lessons.reduce((sum,lesson)=>sum+lesson.questions.length,0)
 const catalogTitle = lessons.length+' ta qisqa dars va '+questionCount+' ta izohli savol'
@@ -27,6 +28,34 @@ const tests = variants.map(keys => keys.map(key => {
   selected.add(row)
   return row
 }))
+function filterLessons(){
+  const box=document.getElementById('find-lesson')
+  const status=document.getElementById('matches')
+  const sections=Array.from(document.querySelectorAll('[data-group]'))
+  const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[‘’ʻʼ`'“”«»]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+  function update(){
+    const tokens=normalize(box.value).split(' ').filter(Boolean)
+    let count=0
+    for(const section of sections){
+      let matches=0
+      const group=section.querySelector('h2').textContent
+      for(const li of section.querySelectorAll('li')){
+        const label=normalize(group+' '+li.textContent+' '+li.dataset.slug)
+        li.hidden=!tokens.every(t=>label.includes(t))
+        if(!li.hidden)matches++
+      }
+      section.hidden=!matches
+      count+=matches
+    }
+    document.getElementById('subjects').hidden=!!tokens.length
+    document.getElementById('certificate').hidden=!!tokens.length
+    status.textContent=!tokens.length?'':count?count+' ta dars topildi.':'Dars topilmadi. Masalan, «foiz» yoki «kelishik» deb qidiring.'
+  }
+  box.parentElement.hidden=false
+  box.addEventListener('input',update)
+  box.addEventListener('keydown',event=>{if(event.key==='Escape'){box.value='';update()}})
+  update()
+}
 const css = `
 *{box-sizing:border-box}html{color-scheme:light;scroll-padding:18px}
 body{margin:0;background:#f5f6ff;color:#1d2549;font:17px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
@@ -45,6 +74,15 @@ h1{font-size:clamp(1.7rem,5.6vw,2.65rem);margin:14px 0}h2{font-size:1.34rem;marg
 .subjects{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
 .subjects a{padding:9px 14px;border-radius:24px;border:1px solid currentColor;text-decoration:none;font-size:.9rem}
 .subjects a:hover{text-decoration:underline}
+.subjects[hidden]{display:none}
+#find-lesson{width:100%;height:48px;padding:10px 14px;font:inherit;border-radius:13px;border:1px solid currentColor;background:transparent;color:inherit}
+#find-lesson::placeholder{color:inherit;opacity:.74}
+#matches:empty{display:none}
+.solution{border:1px solid currentColor;border-radius:14px;padding:0 16px}
+.solution summary{padding:13px 0;line-height:1.35}
+.solution[open] summary{border-bottom:1px solid currentColor}
+.lessonTrail{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:.92rem;margin:0 0 16px}
+.lessonTrail a{padding:4px 0}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .list a{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 18px;border:1px solid #dcdef2;border-radius:14px;background:white;text-decoration:none}
 .list a:after{content:'→';font-size:1.25rem}.list a:hover,label:hover{background:#efedff}
@@ -129,12 +167,12 @@ function quiz(rows,seed){
   <section class="result" id="result" tabindex="-1" hidden><h2></h2><p></p><button type="button">Qayta yechish</button></section>
   <script>(${gradeQuiz.toString()})()</script>`
 }
-const list=rows=>'<ul class="list">'+rows.map(r=>'<li>'+link(r.url,r.title)+'</li>').join('')+'</ul>'
+const list=rows=>'<ul class="list">'+rows.map(r=>'<li data-slug="'+r.url.split('/').pop()+'">'+link(r.url,r.title)+'</li>').join('')+'</ul>'
 function related(group){
   const rows=lessons.filter(r=>r.group===group)
   return '<section><h2>Mavzuni davom ettiring</h2>'+list(rows)+(group==='ona-tili'?'<p>'+link(exam,'Milliy sertifikat uchun ikki variant')+'</p>':'')+'</section>'
 }
-function build(base,sections){
+function build(base,sections,subjects=[]){
   const out=new Map()
   function page(url,title,description,category,content,article=false){
     const addr=base+url
@@ -149,18 +187,34 @@ function build(base,sections){
     <footer>${link('/','Bosh sahifa')} ${link(catalog,'Barcha darslar')} ${link('/privacy','Maxfiylik')}</footer></body></html>`))
   }
   const groups=Object.entries(sections)
-  const directory=groups.map(([key,s])=>`<section id="${key}"><h2>${link(s.url,s.name)}</h2>${list(lessons.filter(r=>r.group===key))}</section>`).join('')
-  const jumps='<nav class="subjects" aria-label="Fanni tanlang">'+groups.map(([key,s])=>link('#'+key,s.name)).join('')+'</nav>'
-  page(catalog,catalogTitle,'Fanni tanlang, ishlangan misolni ko‘rib chiqing va savollarni yeching. Hisob ochmasdan natija va izohlarni ko‘ring.','Mustaqil tayyorgarlik',
-    jumps+`<div class="card"><span class="kicker">Ona tili va adabiyot</span><h2>Milliy sertifikatga tayyorgarlik</h2><p>Ikki variant, har birida 10 ta savol. Xatolaringiz izoh bilan ko‘rsatiladi.</p><a class="cta" href="${exam}">Testga o‘tish →</a></div>`+directory)
+  for(const {key,title,description,tip,demo,article,rows} of subjects){
+    const group=sections[key]
+    const examples=rows.map(([question,answer],i)=>
+      `<section class="card"><h2>${i+1}. ${escape(question)}</h2>
+       <details${article&&i===0?' open':''}><summary>Javob va izoh</summary><p>${escape(answer)}</p></details></section>`).join('')
+    const browse=groups.filter(([id])=>id!==key).map(([,s])=>link(s.url,s.name)).join('')
+    page(group.url,title,description,link(catalog,'Darslar')+' · 3 ta izohli mashq',
+      `<article><section class="card example"><h2>Qanday yechiladi?</h2><p>${escape(tip)}</p></section>
+       ${examples}</article>${related(key)}
+       <a class="cta" href="/?demo=${demo}">${article?'Ingliz tili testini boshlash':'Bepul testni boshlash'} →</a>
+       <h2>Boshqa yo‘nalishlar</h2><nav class="subjects" aria-label="Boshqa yo‘nalishlar">${browse}</nav>`,true)
+  }
+  const search=`<div hidden><h2 id="search-heading">Darsni qidiring</h2><input id="find-lesson" type="search" aria-labelledby="search-heading" placeholder="Masalan, foiz yoki IELTS"><p id="matches" role="status"></p></div>`
+  const directory=groups.map(([key,s])=>`<section data-group id="${key}"><h2>${link(s.url,s.name)}</h2>${list(lessons.filter(r=>r.group===key))}</section>`).join('')
+  const jumps='<nav id="subjects" class="subjects" aria-label="Fanni tanlang">'+groups.map(([key,s])=>link('#'+key,s.name)).join('')+'</nav>'
+  page(catalog,catalogTitle,'Ona tili, matematika, ingliz va nemis tili, mantiq, IELTS, CEFR va Multilevel bo‘yicha bepul darslar. Har bir darsda misol, mustaqil mashq va namunaviy yechim bor.','Mustaqil tayyorgarlik',
+    search+jumps+`<div id="certificate" class="card"><span class="kicker">Ona tili va adabiyot</span><h2>Milliy sertifikatga tayyorgarlik</h2><p>Ikki variant, har birida 10 ta savol. Xatolaringiz izoh bilan ko‘rsatiladi.</p><a class="cta" href="${exam}">1-variant →</a> <a class="cta" href="${exam}-2">2-variant →</a></div>`+directory+`<script>(${filterLessons.toString()})()</script>`)
   lessons.forEach((r,i)=>{
     const parent=sections[r.group]
     const next=lessons.filter(l=>l!==r&&l.group===r.group)
     const follow=next.length?list(next):'<p>'+link(parent.url,parent.name+' bo‘yicha yana ikki mashq')+'</p>'
     page(r.url,r.title,r.intro,link(parent.url,parent.name)+' · Mustaqil dars',
-    `<article><section class="card"><h2>Yechish usuli</h2><p>${escape(r.rule)}</p></section>
+    `<nav class="lessonTrail" aria-label="Darslar bo‘limi">${link(catalog+'#'+r.group,parent.name+' darslari')} ${link('#mustaqil','Mustaqil mashq')} ${link('#sinov','Testni yechish')}</nav>
+    <article><section class="card"><h2>Yechish usuli</h2><p>${escape(r.rule)}</p></section>
     <section class="card example"><span class="kicker">Ishlangan misol</span><p>${escape(r.example)}</p></section>
-    <h2>Mustaqil mashq</h2><p>${escape(r.task)}</p></article><h2>O‘zingizni sinang · ${r.questions.length} ta savol</h2>${quiz(r.questions,i)}
+    <h2 id="mustaqil">Mustaqil mashq</h2><p>${escape(r.task)}</p>
+    ${r.solution?'<details class="solution"><summary>Namunaviy yechimni ko‘rish</summary><p>'+escape(r.solution)+'</p></details>':''}</article>
+    <h2 id="sinov">O‘zingizni sinang · ${r.questions.length} ta savol</h2>${quiz(r.questions,i)}
     <h2>Keyingi mashq</h2>${follow}${r.group==='ona-tili'?'<p>'+link(exam,'Milliy sertifikat sinovini yechish')+'</p>':''}`,true)
   })
   tests.forEach((rows,i)=>{
