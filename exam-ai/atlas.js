@@ -34,7 +34,7 @@ function face(i){
  if(i>=12)return companion(i)
  if(i===0){
   const wolf=document.querySelector('#mascot')?.content?.querySelector('.wolfArt')
-  if(wolf)return '<svg class="axpet" viewBox="0 0 112 108" role="img" aria-label="Oq ona bo‘ri">'+wolf.innerHTML+'</svg>'
+  if(wolf)return '<svg class="axpet" viewBox="0 0 112 108" role="img" aria-label="Oq ona bo‘ri"><g class="wolfNod">'+wolf.innerHTML+'</g></svg>'
  }
  const c=colors[i],ears=['M12 40L7 6L42 26 M88 40L93 6L58 26','M25 37Q-2 -19 39 10L44 30 M75 37Q102 -19 61 10L56 30','M17 43A16 16 0 1 1 37 24 M83 43A16 16 0 1 0 63 24','M16 44L8 13L48 29 M84 44L92 13L52 29','M15 38L15 5L42 23 M85 38L85 5L58 23','M31 23Q0 7 3 64L23 55 M69 23Q100 7 97 64L77 55','','M25 52A22 22 0 1 1 43 24 M75 52A22 22 0 1 0 57 24','M37 28Q22 -11 50 18Q77 -11 63 28','M10 49L1 22L26 20L37 1L53 16L72 3L79 22L99 28L90 53L99 80L68 82L52 99L29 85L3 80Z','M16 47A17 17 0 1 1 39 23 M84 47A17 17 0 1 0 61 23','M17 42L7 4L35 26L50 2L66 26L93 4L83 42']
  return '<svg class="axpet" viewBox="0 0 100 102" role="img" aria-label="'+chars[i]+' · '+animal[i]+'"><path fill="'+(i===10?'#253151':c)+'" d="'+ears[i]+'"/><rect x="10" y="18" width="80" height="74" rx="35" fill="'+(i===9?'#ffe490':c)+'"/><ellipse cx="50" cy="63" rx="32" ry="25" fill="#fff7e9"/>'+[33,67].map(x=>'<circle cx="'+x+'" cy="49" r="15" fill="'+(i===10?'#273756':'#fff')+'"/><g class="axeye"><circle cx="'+x+'" cy="49" r="8" fill="#19223c"/><circle cx="'+(x+2)+'" cy="46" r="3" fill="white"/></g>').join('')+'<path d="M44 60L56 60L50 66Z" fill="'+([3,6].includes(i)?'#fe9d1d':'#1f2e43')+'"/><path class="axlip" d="M40 70Q50 84 60 70Z" fill="#bd4361" stroke="#4d273d" stroke-width="2"/></svg>'
@@ -289,7 +289,7 @@ function assignment(day,topics){
  return topics[([0,1,0,2,3,4,1,0,2,0,3,4])[(day-1-Math.floor((day-1)/7))%12]].t
 }
 function makePlan(v){
- const topics=diagnosis(v)
+ const topics=focusTopics(v)
  v.study={start:studyDay(),tasks:Array.from({length:30},(_,i)=>assignment(i+1,topics)),done:{}}
 }
 function planDay(v){return v.study?studyDay()-v.study.start:-1}
@@ -297,7 +297,7 @@ function logStudy(v,t,score){
  const i=planDay(v)
  if(i<0||i>=30)return
  if(v.study.tasks[i]===t)v.study.done[i]=Math.max(score,v.study.done[i]??0)
- const topics=diagnosis(v)
+ const topics=focusTopics(v)
  for(let j=i+1;j<30;j++)v.study.tasks[j]=assignment(j+1,topics)
 }
 function startPlan(){
@@ -608,23 +608,77 @@ function dayState(v){
  const answers=saved?.answers||[]
  return {d,answers,n:answers.length,queue:saved?.queue,done:v.daily?.day===d&&v.daily.answers.length===dailyTotal}
 }
-// Preserve old five-question sessions. Each round covers all five topics.
-// Avoid repeated prompts and repeated vocabulary within a topic on the same day.
-function dailyQueue(c,d,answers){
- const queue=answers.map(a=>a[0]),seen=new Set(),words=new Set()
- const mark=q=>{seen.add(q.q);words.add(q.t+'|'+q.why.split(' — ')[0])}
+// Keep a daily run stable after it starts. Reserve 20 questions for breadth.
+// Two places in each of the final five rounds can target recent errors.
+function focusTopics(v){
+ const rows=(v.recent||[]).slice(-40)
+ return [0,1,2,3,4].map(t=>{
+  const answers=rows.filter(r=>r.t===t)
+  const misses=answers.filter(r=>!r.good).length
+  const due=v.due.filter(i=>i%5===t).length
+  const n=answers.length
+  const priority=(misses+Math.min(due,3))/(n+3)+(answers.at(-1)?.good===false ? .2 : 0)
+  return {t,n,misses,due,priority}
+ }).sort((a,b)=>b.priority-a.priority||b.misses-a.misses||a.t-b.t)
+}
+function dailyQueue(c,d,answers,v=stat(c)){
+ const queue=answers.map(a=>a[0]),seen=new Set(),words=new Set(),recent=new Set(v.seen)
+ const word=q=>q.t+'|'+q.why.split(' — ')[0]
+ const mark=q=>{seen.add(q.q);words.add(word(q))}
  queue.forEach(id=>mark(atlasBank(c,id)))
+ const focus=focusTopics(v).filter(x=>x.priority>0).slice(0,2)
+ const review=ready(v).filter(id=>Number.isInteger(id)&&id>=0&&id<atlasBank.size)
  const pool=Math.floor(atlasBank.size/5)
  for(let j=queue.length;j<dailyTotal;j++){
-  const t=j%5
-  for(let k=0;k<pool;k++){
-   const id=5*((d*137+t*73+c*31+Math.floor(j/5)*101+k*47)%pool)+t
-   const q=atlasBank(c,id)
-   if(seen.has(q.q)||c<2&&words.has(t+'|'+q.why.split(' — ')[0]))continue
-   queue.push(id);mark(q);break
+  const round=Math.floor(j/5),pos=j%5
+  // Rotate the three mandatory topics so each topic appears at least four times.
+  const t=!focus.length||!round?pos:pos<3?(round+pos)%5:focus[(pos-3)%focus.length].t
+  const fits=q=>!seen.has(q.q)&&(c>=2||!words.has(word(q)))
+  let id=review.find(i=>i%5===t&&fits(atlasBank(c,i)))
+  let fallback
+  for(let k=0;id==null&&k<pool;k++){
+   const x=5*((d*137+t*73+c*31+round*101+j*13+k*47)%pool)+t
+   const q=atlasBank(c,x)
+   if(!fits(q))continue
+   fallback??=x
+   if(!recent.has(x))id=x
   }
+  id??=fallback
+  // A language topic can have only 12 different words. Use a different
+  // topic if its vocabulary is exhausted, never a duplicate prompt.
+  if(id==null)for(let x=0;x<atlasBank.size;x++){
+   if(fits(atlasBank(c,x))){id=x;break}
+  }
+  queue.push(id);mark(atlasBank(c,id))
  }
  return queue
+}
+function focusPanel(v=stat()){
+ const list=focusTopics(v),first=list[0],weak=first.priority>0
+ const total=Math.min(40,v.recent?.length||0)
+ const hint=weak?safe(atlasBank(p.c,first.t).topic):total?'Aralash mashq':'Darajangizni aniqlang'
+ const detail=weak?(first.misses?first.n+' javobdan '+first.misses+' ta xato':'Takrorlash vaqti keldi'):
+  total?'Oxirgi '+total+' javobda xato yo‘q':'10 savol · jon sarflanmaydi'
+ return '<section class="focusCard"><div class="focusSummary">'+face(0)+'<div><small>'+safe(course.name)+' · Bugungi tavsiya</small><h2>'+hint+'</h2><span>'+detail+'</span></div></div>'+
+ '<div class="focusActions">'+action(weak?'5 ta savol':total?'8 ta savol':'Daraja testi',weak?'begin(0,'+first.t+')':total?'begin(0)':'begin(1)','primary')+action('Tahlil va reja','focusPlan()')+'</div></section>'
+}
+function focusPlan(){
+ const v=stat(),topics=focusTopics(v),current=planDay(v)
+ const ordered=topics.map(x=>x.t)
+ const proposed=[ordered[0],ordered[1],ordered[0],ordered[2],ordered[3],ordered[4],-1]
+ const active=current>=0&&current<30
+ const intro='<p>'+safe(course.name)+' · Oxirgi '+Math.min(40,v.recent?.length||0)+' ta javob va takrorlashga qolgan savollar.</p>'
+ const breakdown=topics.map(x=>'<div class="focusLine"><div><b>'+safe(atlasBank(p.c,x.t).topic)+'</b><small>'+(x.n?x.misses+' ta xato / '+x.n+' ta javob':'Hali sinalmagan')+' · '+x.due+' ta takrorlashga</small></div>'+action('Mashq','begin(0,'+x.t+')','mini')+'</div>').join('')
+ const days=active?v.study.tasks.slice(current,current+7):proposed
+ const timetableHtml=days.map((t,i)=>{
+  const date=new Date((studyDay()+i)*86400000).toISOString().slice(5,10).split('-').reverse().join('.')
+  const completed=active?v.study.done[current+i]:null
+  return '<div class="focusLine"><span>'+(i?date:'Bugun')+'</span><b>'+(t<0?'Sinov · 30 savol':safe(atlasBank(p.c,t).topic)+' · 5 savol')+'</b>'+(completed!=null?'<span>✓ '+completed+'%</span>':'')+'</div>'
+ }).join('')
+ const todayTask=days[0]
+ page('Tahlil va reja',intro+breakdown+plan(v)+'<h2>'+(active?'Rejangiz · yaqin kunlar':'7 kunlik tavsiya')+'</h2><small>'+(active?'30 kunlik rejangizdan olindi.':'Javoblaringizga qarab yangilanadi. Birinchi mavzu haftada ikki marta takrorlanadi.')+'</small>'+timetableHtml+
+ action(todayTask<0?'Sinov tafsilotlari':'Bugungi mashq',todayTask<0?'mentor()':'begin(0,'+todayTask+')','wide primary')+
+ action(active?'30 kunlik rejam':'30 kunlik reja tuzish','startPlan()','wide')+action('Barcha natijalar','report()','wide'))
 }
 function dailyHero(){
  const {n}=dayState(stat())
@@ -650,7 +704,7 @@ function dailyResult(){
  }).join('')
  const wrong=dailyTotal-result.hits
  const summary=`<div class="wdStage wdFinish"><div><strong>${result.hits} / 30</strong><p>${Math.round(100*result.hits/30)}% to‘g‘ri · ${wrong} ta xato</p><small>Yangi savollar Toshkent vaqti bilan 00:00 da ochiladi.</small></div><i class="wdWolf" aria-hidden="true"></i></div>`
- page('Kunlik mashq yakunlandi',summary+(wrong?'<button class="wide" aria-pressed="false" onclick="Atlas.onlyErrors(this)">Faqat xatolar · '+wrong+'</button>':'')+'<h2>Javoblar va izohlar</h2>'+review+plan(v)+action('Natijalar tahlili','report()','wide')+action('Shaxsiy mashq','begin(0)','wide primary'))
+ page('Kunlik mashq yakunlandi',summary+focusPanel(v)+(wrong?'<button class="wide" aria-pressed="false" onclick="Atlas.onlyErrors(this)">Faqat xatolar · '+wrong+'</button>':'')+'<h2>Javoblar va izohlar</h2>'+review+plan(v)+action('Natijalar tahlili','report()','wide')+action('Shaxsiy mashq','begin(0)','wide primary'))
 }
 function onlyErrors(button){
  const only=button.getAttribute('aria-pressed')!=='true'
@@ -662,7 +716,7 @@ function daily(){
  const v=stat(),{d,answers,n,queue:old,done}=dayState(v)
  if(done)return dailyResult()
  if(n<dailyTotal&&blocked())return
- const queue=old?.length===dailyTotal?old:dailyQueue(p.c,d,answers)
+ const queue=old?.length===dailyTotal?old:dailyQueue(p.c,d,answers,v)
  const rows=answers.map(([id,opt])=>{const q=atlasBank(p.c,id);return {...q,opt,correct:q.a===opt}})
  sessionRun={test:0,topic:-1,slot:'daily',day:d,queue,v,rows,hits:rows.filter(x=>x.correct).length,total:dailyTotal,owner:key,c:p.c}
  ask()
@@ -938,6 +992,11 @@ function ask(){
  const pct=Math.round(r.hits*100/j)
  if(r.test){v.level=pct>=80?'Yuqori':pct>=50?'O‘rta':'Boshlang‘ich';v.theta=(v.theta+(pct-60)/22)/2}
  if(r.slot==='daily'){
+ if(v.study){
+  const current=planDay(v)
+  const order=focusTopics(v)
+  if(current>=0&&current<30)for(let k=current+1;k<30;k++)v.study.tasks[k]=assignment(k+1,order)
+ }
  v.daily={day:r.day,hits:r.hits,answers:r.rows.map(x=>[x.i,x.opt])}
  persist(v)
  dailyResult()
@@ -1225,7 +1284,7 @@ async function mobile(){
  }
  try{info.textContent=(await caches.match('/atlas-offline.html'))?'✓ Oflayn mashqlar saqlandi':'Oflayn nusxa hali tayyor emas.'}catch{info.textContent='Oflayn xotira mavjud emas.'}
 }
-return {hub,wolfChat,dailyHero,dailyCard,toggleDaily,readDaily,tune,onlyErrors,syncAcademy,mentor,startPlan,simulation,renderSim,flagQuestion,findQuestion,jump,finishSim,examReview,advice,daily,dailyResult,certificate,lesson,revision,entry,map,report,coach,begin,ask,awards,choose,pronounce,dialog,stories,scene,social,remove,mobile,cancel,face,buddy}
+return {focusPanel,focusPlan,hub,wolfChat,dailyHero,dailyCard,toggleDaily,readDaily,tune,onlyErrors,syncAcademy,mentor,startPlan,simulation,renderSim,flagQuestion,findQuestion,jump,finishSim,examReview,advice,daily,dailyResult,certificate,lesson,revision,entry,map,report,coach,begin,ask,awards,choose,pronounce,dialog,stories,scene,social,remove,mobile,cancel,face,buddy}
 })()
 
 

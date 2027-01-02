@@ -61,3 +61,43 @@ handler({session:{sub:'x'},req:{method:'POST',async *[Symbol.asyncIterator](){yi
  assert.deepEqual(calls,['audio','uz-UZ'])
  console.log('PASS lightweight greeting, mute, controls, first interaction and native Uzbek')
 }
+
+// Run the actual daily selector without adding a public test API.
+{
+ const source=fs.readFileSync('atlas.js','utf8').replace('return {focusPanel,focusPlan,hub','return {dailyQueue,focusPanel,focusPlan,hub')
+ const {dailyQueue}=vm.runInNewContext(source+'\nAtlas',{atlasBank:f,window:{addEventListener(){}},document:{addEventListener(){}}})
+ for(let c=0;c<5;c++)for(const day of [20630,20631,20637])for(let weak=-1;weak<5;weak++){
+  const state={seen:[],due:weak<0?[]:[weak],recent:weak<0?[]:[{t:weak,good:false}]}
+  const ids=dailyQueue(c,day,[],state)
+  assert.equal(ids.length,30)
+  assert.equal(new Set(ids.map(i=>f(c,i).q)).size,30)
+  for(let t=0;t<5;t++){
+   const n=ids.filter(i=>i%5===t).length
+   assert(weak<0?n===6:t===weak?n>6:n>=4)
+  }
+  if(weak>=0)assert(ids.includes(weak))
+  if(c<2)assert.equal(new Set(ids.map(i=>f(c,i).t+'|'+f(c,i).why.split(' — ')[0])).size,30)
+  assert.deepEqual(dailyQueue(c,day,ids.slice(0,15).map(i=>[i,f(c,i).a]),state),ids)
+ }
+ console.log('PASS adaptive selection, balance, vocabulary and resume')
+}
+async function checkBoards(){
+ const {results}=require('./fox-results.cjs')
+ const bank='Fox 1 · '+courseData[0].name+' · 1'
+ for(const period of ['day','week']){
+  let from
+  const response=await results({board:true,req:{method:'GET',url:'/api/fox-board?period='+period},session:{sub:'a'},plan:'free',
+   database:async path=>{
+    from=new Date(new URL(path,'https://example.org').searchParams.get('created_at').slice(4))
+    return [['a',4],['a',6],['b',6],['c',2]].map(([user_sub,score])=>({bank,user_sub,score}))
+   },sign:value=>require('node:crypto').createHash('sha256').update(value).digest('hex'),send:(status,body)=>({status,body})})
+  assert.equal(response.status,200)
+  assert.equal(from.getTime(),period==='week'?weekStart(Date.now()):Math.floor((Date.now()+18000000)/86400000)*86400000-18000000)
+  assert.deepEqual(response.body.list.map(x=>[x.rank,x.score]),[[1,6],[1,6],[3,2]])
+  assert.equal(response.body.positions[0].score,6)
+  assert.equal(response.body.positions[1],null)
+  assert(!JSON.stringify(response.body).includes('user_sub'))
+ }
+ console.log('PASS daily and weekly ranking, best lesson scores, ties and own place')
+}
+checkBoards().catch(err=>{console.error(err);process.exitCode=1})

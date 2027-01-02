@@ -8,6 +8,10 @@ const uiZlib = require('node:zlib');
 for (const [route, name, type] of [['/wolf-scenes.webp','wolf-scenes.webp','image/webp'],['/wolf-study.webp','wolf-study.webp','image/webp'],['/wolf-mobile.webp','wolf-mobile.webp','image/webp'],['/glass.css','glass.css','text/css; charset=utf-8'],...['atlas.js','atlas-bank.js','atlas.css','atlas-offline.html'].map(n=>['/'+n,n,(n.endsWith('.css')?'text/css':n.endsWith('.html')?'text/html':'text/javascript')+'; charset=utf-8']),['/voice.js','voice.js','text/javascript; charset=utf-8'],['/learn','learn.html','text/html; charset=utf-8'],['/fox.js','fox.js','text/javascript; charset=utf-8'],['/fox-data.js','fox-data.cjs','text/javascript; charset=utf-8'],['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/speaking-recorder.js','speaking-recorder.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
   files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name)),{params:{[uiZlib.constants.BROTLI_PARAM_QUALITY]:5}}).toString('base64')};
 }
+// One content-versioned academy script. Keep the original files for offline and legacy routes.
+const academyScripts=['/fox-data.js','/atlas-bank.js','/atlas.js','/fox.js'];
+const academySource=academyScripts.map(route=>uiZlib.brotliDecompressSync(Buffer.from(files[route].body,'base64')).toString()).join('\n;\n');
+files['/study.js']={type:'text/javascript; charset=utf-8',body:uiZlib.brotliCompressSync(Buffer.from(academySource),{params:{[uiZlib.constants.BROTLI_PARAM_QUALITY]:6}}).toString('base64')};
 const lessons = [
   [
     "matematika",
@@ -125,13 +129,13 @@ const directoryStyle = `<style>
 .lesson-directory ul{padding:0 16px 10px 30px;margin:0;font-size:.94rem}
 .lesson-directory li{padding:6px 0}
 </style>`;
-files['/'].body = uiZlib.brotliCompressSync(home.replace('</head>',directoryStyle+feedLink+glassLink+'</head>').replace('<footer>', navigation+'<footer>')).toString('base64');
+files['/'].body = uiZlib.brotliCompressSync(home.replace('</head>',directoryStyle+feedLink+glassLink+'</head>').replace('<footer>', navigation+'<footer>'),{params:{[uiZlib.constants.BROTLI_PARAM_QUALITY]:5}}).toString('base64');
 const learnPage=uiZlib.brotliDecompressSync(Buffer.from(files['/learn'].body,'base64')).toString();
 const learnStyle = directoryStyle.replace('var(--line)', 'var(--edge)').replace('var(--card)', 'var(--paper)').replace('margin:24px auto;', 'margin:24px auto 120px;');
 // Only cache public assets whose URL matches this build. The offline bank is managed by sw.js.
 const revisions=new Map();
 function versionAssets(html) {
-  return html.replace(/(src|href)="(\/(?:(?:atlas|glass)\.css|(?:install|voice|fox-data|atlas|fox)\.js))(?:\?[^"]*)?"/g,(_,attr,path)=>{
+  return html.replace(/(src|href)="(\/(?:(?:atlas|glass)\.css|(?:install|voice|study|fox-data|atlas|fox)\.js))(?:\?[^"]*)?"/g,(_,attr,path)=>{
     const rev=crypto.createHash('sha256').update(files[path].body).digest('hex').slice(0,16);
     revisions.set(path,rev);
     return attr+'="'+path+'?rev='+rev+'"';
@@ -140,7 +144,7 @@ function versionAssets(html) {
 const landing=learnPage.replace('<style>', feedLink+learnStyle+'<style>').replace('<!--guides-->', navigation)
   .replace(/Barcha \d+ ta darsni ko‘rish/, 'Barcha '+library.lessons.length+' ta darsni ko‘rish')
   .replace(/<script src=/g,'<script defer src=');
-files['/learn'].body=uiZlib.brotliCompressSync(versionAssets(landing)).toString('base64');
+files['/learn'].body=uiZlib.brotliCompressSync(Buffer.from(versionAssets(landing)),{params:{[uiZlib.constants.BROTLI_PARAM_QUALITY]:5}}).toString('base64');
 function lessonHTML(row) {
   const [,subject,demo,topic,q,a,q2,a2] = row;
   const article = guides.includes(row);

@@ -361,7 +361,7 @@ async function refreshLife(force=false){
  try{
  const first=window.examInitialStatus
  delete window.examInitialStatus
- const res=(first&&await first)||await fetch('/api/fox-status',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+ const res=(first&&await first)||await fetch('/api/fox-status',{cache:'no-store',signal:AbortSignal.timeout?.(12000)})
  if(!res.ok)throw Error()
  const data=await res.json()
  if(identity&&identity!==data.profileId){location.reload();return}
@@ -399,7 +399,7 @@ async function lose(){
  sending=true
  if(life.left!==null){life.left=Math.max(0,life.left-1);paint()}
  try{
- const res=await fetch('/api/fox-miss',{method:'POST',signal:AbortSignal.timeout(12000)})
+ const res=await fetch('/api/fox-miss',{method:'POST',signal:AbortSignal.timeout?.(12000)})
  if(!res.ok)throw Error()
  applyLife(await res.json())
  blocked()
@@ -444,7 +444,7 @@ async function loadCloud(){
  if(identity==='guest')return
  const v=++cloudVersion
  try{
- const res=await fetch('/api/fox-results',{headers:{'X-Fox-Account':identity},cache:'no-store',signal:AbortSignal.timeout(12000)})
+ const res=await fetch('/api/fox-results',{headers:{'X-Fox-Account':identity},cache:'no-store',signal:AbortSignal.timeout?.(12000)})
  if(!res.ok)throw Error()
  const data=await res.json()
  if(v!==cloudVersion)return
@@ -578,6 +578,10 @@ function welcome(){
    <div class="gSpeaker">${foxControl().replace('<button','<button data-muted="'+(p.narrate===false)+'"')}<small data-voice-status aria-live="polite"></small></div>
  </section>
  ${foxAssignment()}${resumePanel()}
+ <div class="quickStudy">${Atlas.focusPanel()}<div class="studyLinks">
+ ${btn(gIcon('cup')+' Reyting','boardFox()','mini')}
+ <a href="/?plans=1&tarif=premium">${gIcon('target')} Premium</a>
+ </div></div>
  <div class="gTitle"><h2>Fanlar</h2><a href="/darslar">${gIcon('book')} Barcha darslar ${gIcon('arrow')}</a></div>
  <div class="pick">${courses.map(subjectTile).join('')}</div>
  <div class="glassDashboard">
@@ -608,15 +612,20 @@ function reportFox(){
  const rows=identity==='guest'?(p.logs||[]):cloudRows.filter(x=>x.slot===activeSlot)
  view(`<section class="card center">${back()}<h1>${label()} · Natijalar</h1>${trend()}<p>${identity==='guest'?'Shu qurilmada':cloudState} · Asosiy darslar</p>${rows.slice(0,30).map(r=>'<div class="tag"><div class="row"><b>'+courses[r.c].name+'</b><b>'+r.score+'/6</b></div><small>'+courses[r.c].units[r.u].title+' · '+new Date(r.date).toLocaleDateString('uz-UZ')+'</small>'+bar(r.score,6)+'</div>').join('')||'<p>Hozircha yakunlangan dars yo‘q.</p>'}${btn('Mashqni tanlash','go(0)','wide primary')}</section>`)
 }
-async function boardFox(){
- view('<section class="card center">'+back()+'<h1>🏆 Haftalik reyting</h1><p>Oxirgi 7 kundagi eng so‘nggi 1000 natija. Har mavzudan eng yaxshi ball hisoblanadi. Ismlar ko‘rsatilmaydi.</p><div id="leaders">Yuklanmoqda…</div></section>')
+async function boardFox(period='week'){
+ const daily=period==='day'
+ const tab=(id,text)=>'<button aria-pressed="'+(id===period)+'" onclick="boardFox(\''+id+'\')">'+text+'</button>'
+ view('<section class="card scoreBoard">'+back()+'<h1>Reyting</h1><div class="focusActions" role="group" aria-label="Davr">'+tab('day','Bugun')+tab('week','Shu hafta')+'</div><p>'+(daily?'Bugun':'Dushanba kuni')+' 00:00 dan boshlab · Toshkent vaqti</p><div id="leaders" role="status">Yuklanmoqda…</div><small>Hisobga saqlangan oxirgi 1 000 tagacha asosiy dars natijasi. Har bir darsning eng yaxshi bali qo‘shiladi. Ismlar ko‘rsatilmaydi.</small></section>')
  const box=$('#leaders')
  try{
- const response=await fetch('/api/fox-board')
- if(!response.ok)throw Error()
- const {list,mine}=await response.json()
- box.innerHTML=list.map((r,i)=>'<div class="row tag"><b>'+(i+1)+'. '+(r.id===mine[activeSlot-1]?'Siz':'O‘quvchi · '+safe(r.id))+'</b><b>'+r.score+' / 300</b></div>').join('')||'Birinchi natija hali qayd etilmadi.'
- }catch{box.textContent='Reyting vaqtincha mavjud emas.'}
+  const response=await fetch('/api/fox-board?period='+period,{cache:'no-store',signal:AbortSignal.timeout?.(10000)})
+  if(!response.ok)throw Error()
+  const {list,mine,positions}=await response.json()
+  if(!box.isConnected)return
+  const me=mine[activeSlot-1],own=positions?.[activeSlot-1]
+  const summary=own?'<p class="myPlace">Siz · '+own.rank+'-o‘rin · '+own.score+' ball</p>':identity==='guest'?'<p>Natijangiz reytingga kirishi uchun <a href="/?login=1">hisobga kiring</a> va asosiy darsni yakunlang.</p>':'<p>Bu davrda saqlangan natijangiz hali yo‘q.</p>'
+  box.innerHTML=summary+(list.map(r=>'<div class="focusLine"><span>'+r.rank+'.</span><b>'+(r.id===me?'Siz':'O‘quvchi · '+safe(r.id))+'</b><strong>'+r.score+' ball</strong></div>').join('')||'<p>Bu davrda hali natija yo‘q.</p>')
+ }catch{box.innerHTML='<p>Reytingni yuklab bo‘lmadi.</p>'+btn('Qayta urinish',"boardFox('"+period+"')",'mini')}
 }
 let activity=Date.now()
 for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=>activity=Date.now())

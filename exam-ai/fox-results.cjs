@@ -8,7 +8,11 @@ async function results({req,session,plan,database,rpc,send,sign,board}){
  const limit=limitFor(plan)
  try{
  if(board&&req.method==='GET'){
- const q=new URLSearchParams({select:'user_sub,bank,score',bank:'like.Fox *',created_at:'gte.'+new Date(Date.now()-604800000).toISOString(),order:'created_at.desc',limit:1000})
+ const period=new URL(req.url||'/','http://localhost').searchParams.get('period')
+ const now=Date.now()
+ const start=period==='day'?Math.floor((now+18000000)/86400000)*86400000-18000000:
+   period==='week'?require('./atlas-server.cjs').weekStart(now):now-604800000
+ const q=new URLSearchParams({select:'user_sub,bank,score',bank:'like.Fox *',created_at:'gte.'+new Date(start).toISOString(),order:'created_at.desc',limit:1000})
  const rows=await database('exam_results?'+q),scores=new Map()
  for(const r of rows){
  const entry=lookup.get(r.bank);if(!entry)continue
@@ -16,8 +20,12 @@ async function results({req,session,plan,database,rpc,send,sign,board}){
  if(!scores.has(alias))scores.set(alias,new Map())
  const best=scores.get(alias);best.set(r.bank,Math.max(best.get(r.bank)||0,r.score))
  }
- const list=Array.from(scores,([id,best])=>({id,score:[...best.values()].reduce((a,b)=>a+b,0)})).sort((a,b)=>b.score-a.score).slice(0,20)
- return send(200,{list,mine:session?Array.from({length:limit},(_,i)=>sign('fox-board:'+session.sub+':'+(i+1)).slice(0,8)):[]})
+ const sorted=Array.from(scores,([id,best])=>({id,score:[...best.values()].reduce((a,b)=>a+b,0)}))
+   .sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))
+ sorted.forEach((row,i)=>row.rank=i&&row.score===sorted[i-1].score?sorted[i-1].rank:i+1)
+ const mine=session?Array.from({length:limit},(_,i)=>sign('fox-board:'+session.sub+':'+(i+1)).slice(0,8)):[]
+ const positions=mine.map(id=>sorted.find(row=>row.id===id)||null)
+ return send(200,{list:sorted.slice(0,20),mine,positions})
  }
  if(!session)return send(401,{})
  if(req.method==='GET'){

@@ -1212,3 +1212,47 @@ main:has(.subscriptions) #google-login:empty:before{content:"Google orqali kiris
 @media(prefers-reduced-motion:reduce){
  #wdChat *{animation:none!important}
 }
+
+/* Study summary, topic review and calendar leaderboard */
+.aurora .quickStudy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:16px 0}
+.aurora .focusCard,.aurora .studyLinks{border:1px solid var(--rim,#9184d953);background:linear-gradient(112deg,#9781ee21,#4dd7ec12);border-radius:22px;padding:16px;min-width:0}
+.aurora .focusCard{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;text-align:left}
+.aurora .focusSummary{display:flex;align-items:center;gap:12px;min-width:0}
+.aurora .focusSummary .axpet{width:62px;height:60px;flex:none;filter:drop-shadow(0 6px 6px #26349826)}
+.aurora .focusCard .focusSummary h2{font-size:clamp(18px,2.4vw,23px);line-height:1.16;margin:4px 0;color:inherit}
+.aurora .focusSummary small,.aurora .focusLine small{display:block;font-size:13px;line-height:1.4}
+.aurora .focusSummary span{font-size:14px}
+.aurora .focusActions,.aurora .studyLinks{display:grid;gap:8px;align-items:stretch}
+.aurora .focusActions{grid-template-columns:1fr 1fr}
+.aurora :is(.focusActions,.studyLinks) :is(button,a),.aurora .focusLine button{margin:0;min-height:44px;display:flex;justify-content:center;align-items:center;gap:7px;line-height:1.2;padding:11px 15px;font-size:14px;font-weight:750;border-radius:14px;white-space:normal;min-width:0;overflow-wrap:anywhere}
+.aurora .studyLinks a{color:inherit;text-decoration:none;background:#9670ef20;border:1px solid #987feb66}
+.aurora .studyLinks svg{width:19px;height:19px}
+.aurora .scoreBoard{max-width:780px;margin:auto}
+.aurora .scoreBoard [aria-pressed=true],.aurora .focusActions .primary{color:white;background:linear-gradient(118deg,#5840c8,#3554cc);border:1px solid #988ff7;box-shadow:0 5px 14px #39269122}
+.aurora .focusLine{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 0;border-bottom:1px solid #a49ed84d;text-align:left;overflow-wrap:anywhere}
+.aurora .focusLine button{flex:none;white-space:nowrap}
+.aurora .focusLine b{flex:1;font-size:15px}
+.aurora .focusLine strong,.aurora .myPlace{font-weight:800;padding:7px 12px;border-radius:12px;background:#36ccc124}
+.aurora #leaders{margin-bottom:18px}
+@media(max-width:760px){
+ .aurora .quickStudy{display:block;margin:12px auto}
+ .aurora .focusCard{padding:14px;border-radius:18px;gap:12px}
+ .aurora .focusActions{width:100%}
+ .aurora .studyLinks{margin-top:8px;grid-template-columns:1fr 1fr;background:none;border:0;padding:0}
+ .aurora :is(.focusActions,.studyLinks) :is(button,a){padding:10px 6px}
+ .aurora .focusLine{gap:7px;font-size:14px}
+ .aurora .focusLine strong{padding:6px;font-size:13px}
+ .aurora .focusSummary .axpet{width:52px;height:52px}
+ .aurora .focusSummary small{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .aurora .focusSummary .wolfNod{transform-origin:56px 87px;animation:studyNod 5.8s ease-in-out infinite}
+ .aurora .focusSummary .gaze{animation:studyLook 5.8s ease-in-out infinite}
+ .aurora .focusSummary .axeye{transform-origin:56px 55px;animation:studyBlink 5.8s ease-in-out infinite}
+ .aurora .focusCard:focus-within .wolfNod,.aurora .focusCard:hover .wolfNod{animation:studyPraise .55s ease-out}
+ @keyframes studyNod{0%,60%,100%{transform:rotate(0)}72%,84%{transform:rotate(6deg)}}
+ @keyframes studyLook{0%,57%,90%,100%{transform:translateX(0)}64%,83%{transform:translateX(2px)}}
+ @keyframes studyBlink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}
+ @keyframes studyPraise{0%,100%{transform:translateY(0)}35%,76%{transform:translateY(4px) rotate(4deg)}55%{transform:translateY(-1px)}}
+}
+@media(prefers-reduced-motion:reduce){.aurora :is(.focusSummary,.readerDetails,.gFox,.wdWolf) *{animation:none!important;transition:none!important}}

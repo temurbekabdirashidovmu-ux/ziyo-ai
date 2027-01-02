@@ -45,7 +45,16 @@ export async function showPlans(root,account){
   const signedIn=Boolean(account.name);
   let config,orders;
   try{
-    [config,orders]=await Promise.all([call('/api/order-prices'),signedIn&&!owner?call('/api/orders'):[]]);
+    let timer;
+    try{
+      [config,orders]=await Promise.race([
+        Promise.all([call('/api/order-prices'),signedIn&&!owner?call('/api/orders'):[]]),
+        new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Ulanish cho‘zildi. Internetni tekshirib, qayta urinib ko‘ring.')),12000)})
+      ]);
+    }finally{clearTimeout(timer)}
+    if(!config||!Array.isArray(orders)||config.enabled&&!plans.every(p=>Number.isSafeInteger(config.prices?.[p])&&config.prices[p]>0)){
+      throw Error('Tariflar haqida to‘liq ma’lumot olinmadi.');
+    }
   }catch(error){
     return retry(root,error.message||'Buyurtmalarni yuklab bo‘lmadi.');
   }
@@ -65,13 +74,30 @@ export async function showPlans(root,account){
     const blocked=plan==='go'&&activePremium;
     const message=owner?'Loyiha egasi sifatida barcha imkoniyatlar sizda ochiq. To‘lov kerak emas.':
       blocked?'Premium obunangiz faol. Go tarifiga uning muddati tugagach o‘tishingiz mumkin.':
-      !signedIn?'Davom etish uchun yuqoridagi Google tugmasi orqali kiring. Tanlagan tarifingiz saqlanadi.':
+      !signedIn?'Buyurtma ochish uchun Google hisobingizga kiring. Tanlangan tarif saqlanadi.':
       'Buyurtmani ochgach, karta raqami ko‘rinadi. Bank ilovasida pul o‘tkazing, so‘ng chekdagi tranzaksiya raqamini shu yerga kiriting.';
     const canOrder=signedIn&&!owner&&!blocked;
     root.innerHTML='<section class="paymentStep"><div class="payLabel">EXAM AI · '+(owner?'TARIF':'TO‘LOV')+'</div><h2>'+label(plan)+' · 30 kun</h2><strong class="payAmount">'+money(config.prices[plan])+'</strong><p>'+descriptions[plan]+'</p><p class="payNote">'+message+'</p>'+
       (canOrder?'<p>Buyurtma ochilganda pul yechilmaydi. Obuna to‘lov tasdiqlangach boshlanadi.</p>':'')+
       '<p role="status"></p><div class="payActions">'+(canOrder?'<button type="button" data-order-plan="'+plan+'">Buyurtma ochish</button>':'')+
+      (!signedIn&&!owner?'<button type="button" data-login-step>Google orqali kirishga o‘tish</button>':'')+
       '<button type="button" class="secondary" data-back>← Tariflarga qaytish</button></div></section>';
+    const login=root.querySelector('[data-login-step]');
+    if(login)login.onclick=()=>{
+      const box=document.querySelector('#google-login');
+      const target=box?.querySelector('iframe,button');
+      const status=root.querySelector('[role=status]');
+      status.textContent=target?'':'Google tugmasi yuklanmadi. Internetni tekshiring yoki sahifani qayta yuklang.';
+      if(target){
+        target.scrollIntoView({block:'center'});
+        target.focus({preventScroll:true});
+      }else{
+        const refresh=document.createElement('button');
+        refresh.type='button';refresh.textContent='Qayta yuklash';
+        refresh.onclick=()=>location.reload();
+        status.append(' ',refresh);
+      }
+    };
     const back=root.querySelector('[data-back]');
     back.onclick=()=>{setPlan(null);list();focusStep(root)};
     const order=root.querySelector('[data-order-plan]');
@@ -121,6 +147,7 @@ export async function showPlans(root,account){
     showHistory();
   }else if(!available){
     retry(root,'Hozircha to‘lov qabul qilinmayapti. Keyinroq urinib ko‘ring.');
+    showHistory();
   }else if(plans.includes(selected))details(selected);
   else list();
 
