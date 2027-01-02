@@ -157,3 +157,283 @@ Faqat futbolga 13, faqat voleybolga 7, ikkalasiga 5 o‘quvchi boradi. Jami 13 +
 Sinfda jami 32 nafar o‘quvchi bo‘lsa, ikkala doiradan tashqarida necha kishi qoladi? Javobni to‘rtta guruh yig‘indisi yordamida tekshiring.
 Faqat bitta sport turiga qatnashadiganlar nechta?|20|25|30|Faqat futbol va faqat voleybol guruhlari qo‘shiladi. 13 + 7 = 20.
 32 o‘quvchidan nechtasi bu ikki sport turining hech biriga bormaydi?|7|12|2|Kamida bittasiga boradiganlar 25 nafar. 32 − 25 = 7.
+
+yasalish-va-shakl|ona-tili|So‘z yasovchi qo‘shimchani qanday topamiz?
+«Gulchilarimiz» so‘zida gul, gulchi va gulchilar nimasi bilan farq qiladi? So‘zni bo‘laklarga ajratib, yangi ma’no qayerda tug‘ilganini topamiz.
+O‘zakka bittadan qo‘shimcha qo‘shing. Yangi tushuncha hosil bo‘lsa, shu qo‘shimcha so‘z yasaydi. Son, egalik va kelishik shakllari esa mavjud so‘zni gapga moslaydi.
+Gul + chi + lar + imiz. Gul o‘simlikni, gulchi shu ish bilan shug‘ullanuvchi kishini bildiradi. -lar gulchi bir nechta ekanini, -imiz esa bizga aloqadorligini ko‘rsatadi.
+«Ishchilarimizdan» so‘zini ajrating. Avval kasbni bildirgan qismini, keyin qolgan qo‘shimchalarni belgilang.
+«Suvsiz» so‘zida sifat yasagan qism qaysi?|-siz|-iz|suv|Suv otiga -siz qo‘shilib, suvi yo‘q degan belgi hosil bo‘lgan.
+«Bog‘bonlarga» so‘zida kasb nomini qaysi qo‘shimcha yasagan?|-bon|-lar|-ga|Bog‘bon bog‘ni parvarish qiladigan kishi. -lar ko‘plik, -ga jo‘nalish ma’nosini beradi.
+Qaysi juftlikda tuz so‘zidan yangi so‘z yasalgan?|tuz → tuzli|tuz → tuzni|tuz → tuzdan|-li otni sifatga aylantirgan. -ni va -dan kelishik qo‘shimchalaridir.
+«Kitobxonlarimiz» so‘zida -imiz qanday vazifada?|Egalikni bildiradi|Ko‘plikni bildiradi|Shaxs oti yasaydi|Kitobxonlar kimning? Bizning. Ko‘plikni undan oldingi -lar ko‘rsatadi.
+
+boglovchi-turlari|ona-tili|Va, ammo, yoki, na… na bilan gap tuzish
+Ikki fikrni qo‘shish, qarama-qarshi qo‘yish, tanlash yoki ikkisini ham inkor etish uchun turli bog‘lovchilar kerak.
+Avval bo‘laklarning munosabatini ayting. «Va» biriktiradi, «ammo» zidlaydi, «yoki» tanlov bildiradi. Takroriy «na… na» har ikkala bo‘lakni inkor qiladi.
+«Tun sovuq edi, ammo qor eridi». Sovuqda qor saqlanishini kutamiz. Ikkinchi fikr kutilganiga zid kelgani uchun «ammo» mos. «Qor eridi va yo‘llar namlandi» gapida ikki hodisa qo‘shilgan.
+«Choy», «sharbat» so‘zlarini avval ikkala ichimlikni, keyin faqat bittasini taklif qiladigan gapga kiriting.
+«Olma yoki nok tanla» gapida qanday bog‘lovchi bor?|Ayiruv|Biriktiruv|Zidlov|Yoki ikki mevadan birini tanlash imkonini beradi.
+«Na shamol esdi, na yomg‘ir yog‘di» gapida nechta hodisa inkor etilgan?|Ikkita|Bitta|Hech biri|Birinchi na shamol esishini, ikkinchisi yomg‘ir yog‘ishini inkor qiladi.
+«U charchadi, ___ ishini tugatdi». Kutilmagan natijani qaysi so‘z ta’kidlaydi?|lekin|yoki|hamda|Charchash ishni to‘xtatishga sabab bo‘lishi mumkin edi. Lekin zidlikni ta’kidlaydi.
+«Daraxtning va gulning rasmini chizdim». Va qaysi kelishikdagi so‘zlarni bog‘lagan?|Qaratqich|Tushum|Jo‘nalish|Daraxtning va gulning so‘zlari -ning olgan. Rasmini so‘zi bu juftlikka kirmaydi.
+
+kirish-soz-vergul|ona-tili|Kirish so‘z va vergulning o‘rni
+«Balki, u kelar» bilan «U emas, balki men boraman» gaplarida bir so‘z ikki vazifada kelgan.
+So‘z xabarga munosabat bildirsa, uni olib tashlab gapning asosini tekshiring. Kirish so‘z boshda yoki oxirda bir tomondan, o‘rtada ikki tomondan vergul bilan ajratiladi. Bog‘lovchi bo‘lsa, uning bog‘layotgan qismlarini toping.
+«U, ehtimol, bugun qaytar». «U bugun qaytar» xabari saqlanadi, faqat taxmin yo‘qoladi. «U emas, balki men» birikmasida esa balki ikki bo‘lakni bog‘laydi.
+«Menimcha» so‘zini «Bu yo‘l qisqa» gapining boshiga va o‘rtasiga joylashtirib yozing.
+Gap oxiridagi kirish so‘z qaysi gapda to‘g‘ri ajratilgan?|U qaytadi, menimcha.|U, qaytadi menimcha.|U qaytadi menimcha.|Menimcha so‘zlovchining fikrini bildiradi. Gap oxirida undan avval vergul qo‘yiladi.
+«Biz, afsuski, kechikdik». Qanday munosabat ifodalangan?|Afsuslanish|Ishonch|Taxmin|Afsuski so‘zlovchining kechikishdan achinganini bildiradi.
+«U qalam emas, balki ruchka oldi». Balki nima vazifada?|Bog‘lovchi|Kirish so‘z|Undalma|Qalam va ruchka qarama-qarshi qo‘yilgan. Bu yerda taxmin ma’nosi yo‘q.
+
+ravish-va-sifat|ona-tili|Sifat va ravishni bog‘langan so‘ziga qarab tahlil qilish
+«Yashil maydon» va «hozir o‘ynaymiz» birikmalarida belgi turli so‘zlarga tegishli. So‘roqni qaysi so‘zdan beramiz?
+Sifat otning belgisini bildiradi. Ravish ko‘pincha harakatning tarzi, payti, o‘rni yoki miqdorini bildiradi. So‘z turkumi bilan gapdagi vazifani alohida tekshiring.
+«Chaqqon darvozabon oldinga yugurdi». Qanday darvozabon? Chaqqon. Qayerga yugurdi? Oldinga. Darvozabonning belgisi bilan yugurish yo‘nalishi bir xil emas.
+«Bugun yosh sportchilar mashq qilishdi» gapida paytni va sportchilarning belgisini bildirgan so‘zlarni toping.
+«Kecha qiziqarli o‘yin bo‘ldi» gapida payt ravishi qaysi?|Kecha|qiziqarli|o‘yin|Qachon bo‘ldi? Kecha. Qiziqarli esa o‘yinning belgisini bildiradi.
+«Oq qush yuqoriga ko‘tarildi». Rang bildiruvchi so‘z qaysi turkumga kiradi?|Sifat|Ravish|Son|Oq so‘zi qush otiga bog‘langan va rang belgisini bildiradi.
+«U ataylab to‘xtadi» gapida ataylab qaysi ma’noni anglatadi?|Maqsad|Payt|O‘rin|To‘xtash qasddan amalga oshirilgan. Ataylab maqsad ravishidir.
+
+fel-nisbatlari|ona-tili|Fe’l nisbatini harakat ishtirokchilari orqali aniqlash
+«Bola kiyindi» va «Bola kiyintirildi» gaplarida bolaning roli qanday o‘zgaradi? Qo‘shimchani ma’no bilan birga tekshiramiz.
+O‘zlik nisbatida bajaruvchi harakatni o‘ziga qaratadi. Majhul nisbatda bajaruvchi ko‘pincha aytilmaydi. Orttirma nisbatda kimdir boshqasiga ish bajartiradi. Birgalik nisbatida ish birga yoki o‘zaro bajariladi.
+«Murabbiy bolalarni yugurtirdi». Yugurganlar bolalar, ularni yugurishga undagan esa murabbiy. Yugur + tir shaklida -tir orttirma nisbatni hosil qilgan.
+«Yozdi» fe’lidan «yozildi» va «yozdirdi» shakllarini tuzing. Har birida kim yozgani ma’lummi?
+«Xatlar pochtaga topshirildi». Kesim qaysi nisbatda?|Majhul|O‘zlik|Birgalik|Xatlar ishni bajarmagan. Topshirgan kishining nomi aytilmagan.
+«Bola yuvindi» gapida harakat kimga qaratilgan?|Bolaning o‘ziga|Boshqa bolaga|Noma’lum buyumga|Bola o‘zini yuvgan. -in qo‘shimchasi o‘zlik nisbatini bildiradi.
+«Do‘stlar quchoqlashdi» gapidagi o‘zaro harakatni qaysi qo‘shimcha ifodalagan?|-sh|-di|-lar|Quchoqlashdi fe’lida -sh birgalik nisbatini, -di o‘tgan zamonni bildiradi.
+
+omonim-paronim|ona-tili|Shakldosh, ma’nodosh va paronim so‘zlar
+«Ot» va «ot» bilan «asr» va «asir» juftliklari o‘rtasida qanday farq bor? Avval yozilishini, so‘ng ma’nosini taqqoslang.
+Shakldosh so‘zlar bir xil yozilib, boshqa-boshqa ma’nolarni bildiradi. Paronimlarning aytilishi yaqin, lekin shakli va ma’nosi farqli. Ma’nodoshlar esa bir-biriga yaqin mazmunni ifodalaydi.
+«Uning oti Anvar» gapida ot ismni bildiradi. «Ot yaylovda yuribdi» gapida hayvon nazarda tutilgan. «Asr» yuz yil, «asir» esa tutqun kishi. Bitta tovush bu yerda ma’noni o‘zgartiradi.
+«Shoh» va «shox» qatnashgan ikki gap yozing. Qaysi biri daraxtga, qaysi biri hukmdorga tegishli?
+«Yuz so‘m» va «yuzini yuvdi» misollaridagi yuz qanday so‘zlar juftini hosil qiladi?|Shakldosh|Zid ma’noli|Paronim|Son va insonning beti bir xil shaklda ifodalangan.
+Qaysi juftlik ma’nodosh?|chiroyli — go‘zal|oq — qora|asr — asir|Chiroyli va go‘zal yaqin belgini ifodalaydi. Oq va qora esa zid.
+«Daraxtning ___ sindi». Mos so‘zni toping.|shoxi|shohi|shoxni|Daraxtda shox o‘sadi. Shoh hukmdor degan ma’noni bildiradi.
+
+kasrlarni-qoshish|matematika|Maxrajlari har xil kasrlarni qo‘shish
+Yarim soatga yana chorak soat qo‘shilsa, nega 2/6 soat chiqmaydi? Ulushlarni avval bir xil kattalikka keltiramiz.
+Ikkala maxrajga bo‘linadigan son tanlang. Har bir kasrning surat va maxrajini bir xil songa ko‘paytiring. Endi faqat suratlarni qo‘shing va javobni qisqartiring.
+1/2 + 1/4 da yarim soat ikki chorakdir. 2/4 + 1/4 = 3/4. Vaqt bilan tekshirsak, 30 + 15 = 45 daqiqa, ya’ni soatning to‘rtdan uch qismi.
+1/3 + 1/4 ni 12 ta teng katak chizib tasvirlang. Ikki rangda nechta katak bo‘yaysiz?
+1/3 + 1/6 nechaga teng?|1/2|2/9|1/9|1/3 = 2/6. Jami 3/6, ya’ni 1/2.
+4 va 6 uchun eng kichik umumiy maxrajni toping.|12|24|10|4 ning karralari 4, 8, 12. Ulardan birinchi bo‘lib 12 soni 6 ga ham bo‘linadi.
+3/4 + 1/8 ni hisoblang.|7/8|4/12|5/8|3/4 = 6/8. Yana 1/8 qo‘shsak, 7/8 chiqadi.
+Idishga 2/5 litr, keyin 3/10 litr suv quyildi. Jami qancha suv quyildi?|0,7 litr|0,5 litr|0,8 litr|2/5 litr bu 4/10 litr. Yig‘indi 7/10 litrga teng.
+
+ketma-ket-foiz|matematika|Narx 20% oshib, 20% tushsa nima bo‘ladi?
+Narx bir xil foizga oshib tushganda avvalgi qiymatiga qaytmaydi. Sababini yangi narxdan ikkinchi foizni hisoblab ko‘ramiz.
+p foizga oshirish uchun sonni 1 + p/100 ga, kamaytirish uchun 1 − p/100 ga ko‘paytiring. Har bir qadamda oxirgi hosil bo‘lgan qiymatdan boshlang.
+100 000 so‘mga 20% qo‘shsak, 120 000 bo‘ladi. Endi 20% chegirma 24 000 so‘mni tashkil etadi. Yakuniy narx 96 000 so‘m, ya’ni dastlabkidan 4% kam.
+200 000 so‘mni avval 10% kamaytiring, keyin 10% oshiring. Farqni so‘mda ham, foizda ham toping.
+80 soni 25% oshsa, yangi qiymat qancha?|100|105|90|80 ning choragi 20. Uni 80 ga qo‘shamiz.
+100 soni ikki marta 10% dan oshirildi. Natija qancha?|121|120|110|Birinchi o‘sishdan keyin 110 chiqadi. Keyingi 10% endi 11 ga teng.
+50 000 so‘mlik buyumga ikki marta 20% dan chegirma berildi. Yakuniy narx qancha?|32 000|30 000|40 000|50 000 × 0,8 = 40 000. Ikkinchi chegirma 8 000 so‘m.
+Musbat son 50% oshib, so‘ng 50% kamaydi. Dastlabki songa nisbatan qanday o‘zgarish bo‘ldi?|25% kamaydi|O‘zgarmadi|25% oshdi|Musbat boshlang‘ich qiymatni 100 deb oling. 150 ning yarmi 75 bo‘ladi.
+
+tezlik-va-vaqt|matematika|Masofa masalalarida daqiqani soatga aylantirish
+Velosipedchi soatiga 18 km tezlikda 40 daqiqa yurdi. Hisoblashdan oldin tezlik va vaqt birliklarini moslaymiz.
+O‘zgarmas tezlikda masofa tezlik bilan vaqt ko‘paytmasidir. Tezlik km/soat bo‘lsa, daqiqalarni 60 ga bo‘ling. Vaqtni topish uchun esa masofani tezlikka bo‘ling.
+40 daqiqa = 40/60 = 2/3 soat. 18 × 2/3 = 12 km. 40 daqiqani 0,4 soat deb olish xato, chunki 0,4 soat atigi 24 daqiqa.
+Piyoda soatiga 6 km yuradi. 15 daqiqa va 45 daqiqada bosgan yo‘llarini alohida topib, yig‘indisini tekshiring.
+90 daqiqa necha soat?|1,5|1,9|0,9|90 ni 60 ga bo‘lsak, bir yarim soat chiqadi.
+72 km/soat tezlikda 20 daqiqada qancha yo‘l bosiladi?|24 km|36 km|14,4 km|20 daqiqa soatning uchdan biri. 72 ni 3 ga bo‘lamiz.
+5 km/soat tezlikda 2 km yurish uchun necha daqiqa kerak?|24|40|25|2 ÷ 5 = 0,4 soat. 0,4 × 60 = 24 daqiqa.
+
+perimetr-yuza|matematika|To‘g‘ri to‘rtburchakning perimetri va yuzi
+Maydon atrofiga panjara tortish va ichiga maysa ekish uchun ikki xil o‘lchov kerak. Qaysi masalada metr, qaysi birida kvadrat metr ishlatiladi?
+Perimetr to‘rtta tomon uzunliklarining yig‘indisi, P = 2(a + b). Yuza ichki qism qancha joy egallashini bildiradi, S = a × b. Tomonlarni bir xil birlikka keltiring.
+Uzunligi 9 m, eni 4 m maydon atrofi 2 × 13 = 26 m. Maysa uchun 9 × 4 = 36 m² joy bor. Agar panjarada 2 m kenglikdagi ochiq joy qolsa, 24 m panjara yetadi.
+Perimetri 20 m bo‘lgan ikki xil to‘g‘ri to‘rtburchak chizing. Ularning yuzalari teng bo‘lishi shartmi?
+Tomonlari 7 cm va 3 cm bo‘lgan to‘g‘ri to‘rtburchak perimetri qancha?|20 cm|21 cm|10 cm|Har bir uzunlik ikki marta qatnashadi. 2 × (7 + 3) = 20.
+Yuza 48 m², eni 6 m. Uzunligi qancha?|8 m|42 m|16 m|Uzunlikni topish uchun yuzani eniga bo‘lamiz. 48 ÷ 6 = 8.
+Perimetri 30 m, uzunligi 10 m bo‘lgan to‘g‘ri to‘rtburchakning yuzi qancha?|50 m²|100 m²|150 m²|Yarim perimetr 15 m. Eni 15 − 10 = 5 m, yuzi 10 × 5 = 50 m².
+
+manfiy-sonlar|matematika|Manfiy sonni ayirish va sonlar o‘qi
+Tongda harorat −4 °C, kunduzi esa +3 °C bo‘ldi. Farqni topishda ikki minus yonma-yon keladi.
+Sonni ayirish uning qarama-qarshisini qo‘shish demakdir. Musbat sonni qo‘shganda sonlar o‘qida o‘ngga, manfiy sonni qo‘shganda chapga siljiymiz.
+Harorat o‘zgarishi 3 − (−4) = 3 + 4 = 7 °C. Sonlar o‘qida −4 dan nolgacha to‘rt, noldan uchgacha yana uch qadam yuramiz.
+−2 nuqtadan boshlang. Avval 5 qadam chapga, so‘ng 9 qadam o‘ngga yuring. Hisobni ifoda qilib yozing.
+−6 + 9 ning qiymati qaysi?|3|−3|−15|Olti qadamda nolga yetamiz. Yana uch qadam o‘ngda 3 joylashgan.
+−8 − (−5) nechaga teng?|−3|−13|3|−5 ni ayirish 5 ni qo‘shishga teng. −8 + 5 = −3.
+Harorat +2 °C dan −5 °C gacha tushdi. Necha darajaga pasaydi?|7|3|5|Nolgacha 2 daraja, undan pastga yana 5 daraja. Jami pasayish 7 daraja.
+
+bolinish-belgilari|matematika|3, 9 va 6 ga bo‘linishni tez tekshirish
+Katta sonni ustun shaklida bo‘lmay ham tekshirish mumkin. Qachon raqamlar yig‘indisi yetadi, qachon oxirgi raqamga ham qaraymiz?
+Raqamlari yig‘indisi 3 ga bo‘linsa, son 3 ga bo‘linadi. 9 uchun ham shu qoida amal qiladi. 6 ga bo‘linish uchun son juft bo‘lishi va 3 ga bo‘linishi shart.
+234 ning raqamlari yig‘indisi 2 + 3 + 4 = 9. Demak, son 3 ga ham, 9 ga ham bo‘linadi. Oxirgi raqami 4 bo‘lgani uchun 6 ga ham bo‘linadi.
+513 sonini 3, 6 va 9 ga bo‘linish bo‘yicha tekshiring. Qaysi tekshiruvda oxirgi raqam hal qiluvchi bo‘ldi?
+Qaysi son 9 ga bo‘linadi?|432|4231|314|4 + 3 + 2 = 9. Boshqa yig‘indilar 10 va 8 ga teng.
+Qaysi son 3 ga bo‘linadi, ammo 6 ga bo‘linmaydi?|123|126|124|123 ning raqamlari yig‘indisi 6, lekin son toq.
+4□2 soni 9 ga bo‘linishi uchun bo‘sh joyga qaysi raqam yoziladi?|3|6|9|4 + 2 = 6. Eng yaqin mos yig‘indi 9, shuning uchun 3 qo‘shiladi.
+
+past-simple-continuous|ingliz-tili|Past Simple va Past Continuous bilan voqeani hikoya qilish
+«Men kitob o‘qiyotganimda chiroq o‘chdi» gapida bir ish davom etayotgan paytda boshqa voqea yuz beradi.
+O‘tmishdagi ma’lum paytda davom etayotgan jarayonni was yoki were va -ing shakli bilan bering. Tugallangan voqea uchun Past Simple ishlating. Faqat when yoki while so‘ziga qarab tanlamang.
+I was reading when the lights went out. O‘qish avval boshlangan va chiroq o‘chgan paytda davom etayotgan edi. Went fe’li go ning o‘tgan zamon shakli.
+«I was walking home when…» gapini kutilmagan voqea bilan tugating. So‘ng uni we bilan qayta ayting.
+«At six yesterday, we ___ still training.» Qaysi yordamchi fe’l mos?|were|was|are|We bilan o‘tgan zamondagi davomiy shaklda were kerak.
+«I was cooking when the phone ___.» Bir martalik qo‘ng‘iroqni ifodalang.|rang|rings|ring|Ring fe’lining Past Simple shakli rang. Qo‘ng‘iroq pishirish jarayonida yuz berdi.
+«They were playing when it started to rain.» Qaysi ish avval boshlandi?|O‘yin|Yomg‘ir|Ikkisi bir vaqtda|Yomg‘ir boshlanganda o‘yin allaqachon davom etayotgan edi.
+Qaysi gap kecha soat sakkizda aynan davom etayotgan ishni bildiradi?|I was studying at eight.|I study at eight.|I will study at eight.|Was studying o‘tmishdagi ma’lum paytda davom etgan ishni bildiradi.
+
+first-conditional|ingliz-tili|First Conditional bilan shart va natijani bog‘lash
+«Agar ertaga yomg‘ir yog‘sa, zalda mashq qilamiz» kabi real ehtimollarni ingliz tilida ikki qismga ajratamiz.
+Kelajakdagi oddiy shart if qismida Present Simple bilan, bashorat qilinayotgan natija esa will va fe’lning asosiy shakli bilan beriladi. If qismi oldinda bo‘lsa, undan keyin vergul qo‘ying.
+If it rains tomorrow, we will train indoors. Tartibni almashtirsak, We will train indoors if it rains tomorrow. Har ikki holda rains shakli saqlanadi.
+«If I finish my homework early…» gapiga o‘zingiz rejalashtirgan natijani qo‘shing. Ikki qismning o‘rnini almashtiring.
+«If she ___ early, we will start at nine.» To‘ldiring.|arrives|will arrive|arrive|Shart qismida she bilan Present Simple fe’liga -s qo‘shiladi.
+«If you call me, I ___ you the address.» Kelajakdagi natijani tanlang.|will send|sent|sending|Will dan keyin send asosiy shaklda keladi.
+«We will walk if the bus is late.» Shart qaysi?|The bus is late|We will walk|We are walking|If dan keyingi bo‘lak qaysi vaziyatda piyoda yurishimizni bildiradi.
+«If I ___ enough time, I will help.» Inkor shaklini toping.|don’t have|doesn’t have|won’t has|I bilan Present Simple inkori don’t va asosiy fe’l orqali yasaladi.
+
+much-many|ingliz-tili|Much, many va a lot of bilan miqdorni aytish
+Suvni sanamaymiz, lekin stakanlarni sanaymiz. Miqdor so‘zini tanlashda aynan qaysi ot ishlatilganini tekshiring.
+Many sanaladigan ko‘plikdagi otlar bilan, much sanalmaydigan otlar bilan keladi. Oddiy tasdiq gapda a lot of ikkala tur bilan ham ishlatiladi.
+How much water do we need? How many bottles of water do we need? Ikkinchi savolda miqdor bottles so‘ziga tegishli. Suv bir xil, lekin o‘lchov o‘zgardi.
+Rice va bowls of rice bilan ikkita savol tuzing. Miqdori so‘ralayotgan otning tagiga chizing.
+«How ___ advice did she give you?» Mos so‘zni tanlang.|much|many|a few|Advice ingliz tilida sanalmaydi. Alohida maslahatlar uchun pieces of advice deyish mumkin.
+«There aren’t ___ chairs here.» Qaysi variant mos?|many|much|a little|Chairs sanaladigan otning ko‘plik shakli.
+Qaysi birikma grammatik jihatdan to‘g‘ri?|a lot of information|many information|a few information|Information sanalmaydi. A lot of sanalmaydigan ot bilan ham ishlatiladi.
+
+comparatives|ingliz-tili|Ingliz tilida ikki narsani qiyoslash
+Bir yo‘l qisqaroq, ikkinchisi qulayroq. Sifatning qiyosiy shaklini tanlab, taqqoslanayotgan ikki narsani than bilan bog‘laymiz.
+Ko‘p qisqa sifatlarga -er qo‘shiladi. Uzun sifatlarning ko‘pi oldidan more keladi. Ikkalasini birdan ishlatmang. «Good» va «bad» sifatlarining qiyosiy shakllari better va worse.
+This route is shorter than the old one. This seat is more comfortable than mine. Short qisqa, comfortable esa ko‘p bo‘g‘inli. Good ning qiyosiy shakli better.
+Ikki shahar yoki ikki sport turini fast, interesting va good sifatlaridan foydalanib taqqoslang.
+«Today is ___ than yesterday.» Cold ning qiyosiy shaklini toping.|colder|coldest|more colder|Cold ga -er yetarli. Than ikki kunni taqqoslaydi.
+«This story is ___ than the first one.» To‘ldiring.|more interesting|interestinger|most interesting|Interesting bilan ikki hikoyani qiyoslash uchun more ishlatiladi.
+«My second result was ___ than my first.» Good ning qiyosiy shakli qaysi?|better|gooder|best|Good, better, best qatorida better qiyosiy, best orttirma darajani bildiradi.
+
+passive-voice|ingliz-tili|Passive Voice bilan e’tiborni natijaga qaratish
+«O‘quvchilar devorni bo‘yashdi» gapida ishni kim bajargani ma’lum. Devor muhim bo‘lsa, gapni undan boshlash mumkin.
+Faol gapdagi to‘ldiruvchini yangi ega qiling. Be fe’lini zamon va yangi egaga moslang, asosiy fe’lning uchinchi shaklini qo‘ying. Bajaruvchi zarur bo‘lsa, by bilan qo‘shiladi.
+The students painted the wall. → The wall was painted by the students. Ish o‘tmishda, wall birlikda, shuning uchun was ishlatildi. The walls bo‘lsa, were kerak bo‘ladi.
+«They clean the windows every week» gapini windows bilan boshlab qayta yozing. Every week qaysi zamonni ko‘rsatadi?
+«The letters ___ sent yesterday.» Mos shaklni toping.|were|was|are|Letters ko‘plikda, yesterday o‘tmishni bildiradi. Shu sababli were kerak.
+«English is ___ here.» Speak fe’lining mos shaklini tanlang.|spoken|spoke|speaking|Majhul nisbatda is dan keyin uchinchi shakl spoken ishlatiladi.
+«The bridge was designed by Sara.» Ko‘prik loyihasini kim tuzgan?|Sara|Ko‘prik|Bajaruvchi aytilmagan|By dan keyin ishni bajargan insonning ismi keltirilgan.
+
+used-to|ingliz-tili|Used to va be used to orasidagi farq
+«Ilgari erta turardim» va «Erta turishga o‘rganganman» bir xil ma’noni bermaydi. Ikkinchi gapda odatlanish muhim.
+Used to dan keyin asosiy fe’l kelib, o‘tmishdagi odat yoki holatni bildiradi. Be used to dan keyin ot yoki -ing shakli kelib, bir narsaga ko‘nikkanlikni bildiradi.
+I used to wake up at six. Ilgari soat oltida turardim. I am used to waking up at six. Oltida turishga ko‘nikkanman. Ikkinchi gapda am va waking ni birga tekshiring.
+«I used to play…» va «I am used to playing…» gaplarini tugating. Qaysi biri hozir sizga odatiy bo‘lgan ishni aytadi?
+«We used to ___ near a park.» To‘ldiring.|live|living|lived|Ilgari mavjud bo‘lgan holat uchun used to va live ishlatiladi.
+«She is used to ___ in a team.» Qaysi shakl mos?|working|work|worked|Is used to ko‘nikkanlikni bildiradi. Undan keyin fe’l -ing oladi.
+«Did you ___ to cycle to school?» Standart yozma shaklni toping.|use|used|using|O‘tgan zamonni did ko‘rsatib turibdi. Shuning uchun use asosiy shaklda keladi.
+
+nemis-akkusativ|nemis-tili|Akkusativda der qachon den bo‘ladi?
+«Der Hund schläft» va «Ich sehe den Hund» gaplarida bir xil ot ikki vazifani bajaryapti. Artikl o‘zgarishini fe’ldan savol berib tushunamiz.
+Sehen, kaufen kabi fe’llarning bevosita to‘ldiruvchisiga wen yoki was deb savol bering. Akkusativda erkak jinsidagi birlik otlarda der → den, ein → einen bo‘ladi. Die va das shakllari saqlanadi.
+Der Ball ist neu. Ich kaufe den Ball. Birinchi gapda koptok ega. Ikkinchi gapda sotib olinayotgan narsa. Noaniq artikl bilan Ich kaufe einen Ball deymiz.
+Der Tisch, die Tasche, das Heft otlarini «Ich sehe …» gapiga aniq artikl bilan qo‘ying. Qaysi artikl o‘zgardi?
+«Ich sehe ___ Mann.» Der Mann uchun aniq artiklni tanlang.|den|der|dem|Wen sehe ich? Den Mann. Erkak jinsidagi birlik ot Akkusativda den oladi.
+«Sie kauft ___ Buch.» Das Buch uchun noaniq artikl qaysi?|ein|einen|einem|O‘rta jinsdagi otning Akkusativ shaklida ein saqlanadi.
+«Wir besuchen ___ Lehrerin.» Die Lehrerin uchun mos aniq artiklni toping.|die|den|der|Besuchen Akkusativni talab qiladi. Ayol jinsidagi die o‘zgarmaydi.
+«Er hat ___ Bruder.» Der Bruder uchun qaysi variant mos?|einen|ein|einem|Haben dan keyin Bruder bevosita to‘ldiruvchi. Ein o‘rniga einen ishlatiladi.
+
+nemis-sein-haben|nemis-tili|Sein va haben fe’llarini shaxsga moslash
+Ismingizni, holatingizni yoki nimangiz borligini aytishda nemis tilidagi ikki asosiy fe’l yordam beradi.
+Sein holat va kimlikni, haben esa egalikni ifodalashi mumkin. Ich bin, du bist, er ist, wir sind, ihr seid, sie sind. Haben qatori esa habe, hast, hat, haben, habt, haben.
+Ich bin müde. Men charchaganman. Ich habe Zeit. Mening vaqtim bor. Ega du ga o‘zgarsa, Du bist müde va Du hast Zeit bo‘ladi.
+«Wir sind bereit» va «Wir haben einen Plan» gaplaridagi wir o‘rniga ihr qo‘yib yozing. Fe’l oxirini tekshiring.
+«Du ___ sehr nett.» Sein ning qaysi shakli mos?|bist|bin|seid|Du ikkinchi shaxs birlik. U bilan bist ishlatiladi.
+«Wir ___ heute Zeit.» Haben fe’lini tanlang.|haben|habt|hat|Wir bilan haben to‘liq shaklda qoladi.
+«Ihr ___ pünktlich.» Mos shaklni belgilang.|seid|sind|ist|Ihr bir nechta suhbatdoshga murojaat. Sein ning mos shakli seid.
+«Mein Bruder ___ ein Fahrrad.» Qaysi variant mos?|hat|hast|haben|Mein Bruder o‘rniga er deyish mumkin. Er bilan hat keladi.
+
+nemis-modal|nemis-tili|Können va müssen bilan gap tuzish
+«Suzishni bilaman» va «Dars qilishim kerak» gaplarida biri qobiliyatni, boshqasi zaruratni bildiradi.
+Können imkoniyat yoki qobiliyatni, müssen zaruratni anglatadi. Oddiy darak gapda modal fe’l shaxsga moslanadi, asosiy fe’l esa infinitiv shaklida oxirga o‘tadi.
+Mira kann gut schwimmen. Mira yaxshi suza oladi. Heute muss Mira lernen. Bugun Mira o‘qishi kerak. Heute oldinga chiqqanda ham muss ikkinchi o‘rinda qoladi.
+«Wir spielen Fußball» gapiga können qo‘shing. Keyin uni müssen bilan aytib, ma’no qanday o‘zgarganini tushuntiring.
+«Ich ___ Klavier spielen.» Qobiliyatni ifodalang.|kann|muss|bin|Kann bu gapda pianino chalishni bilish ma’nosini beradi.
+«Du musst heute früh ___.» Mos fe’l shakli qaysi?|kommen|kommst|kommt|Musst allaqachon shaxsga moslangan. Oxirida kommen infinitivda qoladi.
+«Wir müssen gehen» qanday tarjima qilinadi?|Ketishimiz kerak|Keta olamiz|Ketdik|Müssen zaruratni bildiradi. Qobiliyat uchun können ishlatiladi.
+
+nemis-ajraluvchi|nemis-tili|Ajraluvchi fe’llar bilan kun tartibini aytish
+Aufstehen va anrufen lug‘atda birga yoziladi. Oddiy darak gapda old qo‘shimcha qayerga ketadi?
+Hozirgi zamondagi sodda bosh gapda ajraluvchi fe’lning asosini shaxsga moslang. Ajraluvchi qismni oxirga qo‘ying. Modal fe’l bilan esa infinitiv butun holda qoladi.
+Ich stehe um sieben Uhr auf. Men yettida turaman. Ich muss um sieben Uhr aufstehen. Men yettida turishim kerak. Ikkinchi gapda fe’lni ajratishga hojat yo‘q.
+Einkaufen fe’li bilan «Wir … heute …» gapini tugating. So‘ng müssen yordamida qaytadan tuzing.
+«Ich rufe dich heute ___.» Anrufen fe’lining ajralgan qismini toping.|an|auf|ein|Anrufen tarkibidagi an gap oxiriga ko‘chadi.
+«Er ___ um sechs Uhr auf.» Mos shaklni belgilang.|steht|stehen|stehe|Er bilan stehen fe’li steht shaklini oladi. Auf oxirida turibdi.
+«Wir wollen morgen ___.» Einkaufen qanday yoziladi?|einkaufen|kaufen ein|eingekauft|Wollen bilan infinitiv oxirga butun holda qo‘yiladi.
+
+nemis-kein-nicht|nemis-tili|Kein va nicht bilan inkor qilish
+«Menda qalam yo‘q» va «Qalam qimmat emas» gaplarida inkor qilinayotgan qismni ajratamiz.
+Noaniq artiklli yoki artiklsiz otni inkor etishda odatda kein oilasi ishlatiladi. Sifatni inkor etishda uning oldiga nicht qo‘yiladi. Kein shakli otning jinsi, soni va kelishigiga moslanadi.
+Ich habe einen Stift. → Ich habe keinen Stift. Bu yerda qalamning borligi inkor etildi. Der Stift ist nicht teuer gapida esa qalam bor, faqat u qimmat emas.
+«Das ist eine Lampe» va «Die Lampe ist hell» gaplarini inkor qiling. Qaysi gapda sifat inkor etiladi?
+«Das ist ___ Auto.» Mashina emasligini ayting.|kein|keine|keinen|Das Auto o‘rta jinsda. Sein bilan bu gapda kein ishlatiladi.
+«Die Suppe ist ___ heiß.» Sifatni inkor qiling.|nicht|kein|keinen|Heiß issiq degan sifat. Uning oldidan nicht keladi.
+«Ich habe ___ Bücher.» Kitoblar yo‘qligini ifodalang.|keine|kein|keinem|Bücher ko‘plikda va Akkusativda. Mos inkor shakli keine.
+
+nemis-perfekt|nemis-tili|Perfektda haben yoki sein tanlash
+Kecha nima qilganingizni nemischa aytish uchun yordamchi fe’l va Partizip II shaklini birga ishlatasiz.
+Ko‘p fe’llar Perfektda haben bilan keladi. Bir joydan boshqasiga o‘tishni bildirgan gehen va kommen esa sein oladi. Yordamchini shaxsga moslang, Partizip II ni gap oxiriga qo‘ying.
+Ich habe Deutsch gelernt. Men nemis tilini o‘rgandim. Ich bin nach Hause gegangen. Men uyga ketdim. Gehen fe’li bilan bin va gegangen birgalikda o‘tgan voqeani bildiradi.
+«Wir lernen Deutsch» va «Wir gehen ins Kino» gaplarini Perfektga aylantiring. Yordamchini wir ga moslang.
+«Sie ___ nach Berlin gegangen.» Sie bu yerda «u» ma’nosida. Qaysi shakl mos?|ist|hat|sind|Gehen bilan sein kerak. Uchinchi shaxs birlik shakli ist.
+«Wir ___ Fußball gespielt.» To‘ldiring.|haben|sind|hat|Spielen Perfektda haben oladi. Wir bilan haben keladi.
+«Ich habe gestern viel ___.» Lernen fe’lining Partizip II shakli qaysi?|gelernt|lernen|lernt|Lernen muntazam fe’l. Ge- va -t yordamida gelernt yasaladi.
+
+mantiq-inkor|mantiq|«Barcha» va «hech bir» qatnashgan fikrni inkor qilish
+«Barcha o‘quvchilar kitob o‘qidi» degan xabarni rad etish uchun butun sinfni tekshirish shartmi? Bitta qarshi misolning kuchini ko‘ramiz.
+«Barcha A lar B» fikrining inkori «Kamida bitta A B emas». «Hech bir A B emas» fikrining inkori esa «Kamida bitta A B». Inkor asl fikr yolg‘on bo‘lgan barcha holatlarni qamrashi kerak.
+O‘nta to‘pning to‘qqiztasi oq, bittasi ko‘k. «Hammasi oq» noto‘g‘ri. «Hammasi oq emas» deganda aynan «Kamida bittasi oq emas» ma’nosini aniq yozish chalkashlikni yo‘qotadi.
+«Har bir daftar faqat chiziqli» gapini inkor qiling. Uni yolg‘on qilish uchun eng kamida nechta katakli daftar ko‘rsatish kifoya?
+«Barcha eshiklar ochiq» fikrining aniq inkori qaysi?|Kamida bitta eshik ochiq emas|Barcha eshiklar yopiq|Faqat bitta eshik ochiq|Bitta ochiq bo‘lmagan eshikning o‘zi umumiy da’voni rad etadi.
+«Hech kim kechikmadi» gapini inkor qiling.|Kamida bir kishi kechikdi|Hamma kechikdi|Faqat ikki kishi kechikdi|Kechikkanlar sonini aniq aytish shart emas. Bir yoki undan ko‘p bo‘lsa yetadi.
+«Kamida bir chiroq yoniq» jumlasining inkori qaysi?|Birorta ham chiroq yoniq emas|Bitta chiroq o‘chiq|Ikkita chiroq yoniq|Bitta yoniq chiroq qolsa ham asl fikr rost bo‘ladi.
+«Barcha tub sonlar toq» fikriga qarshi misolni toping.|2|4|9|2 tub va juft. 4 hamda 9 tub bo‘lmagani uchun da’voni tekshirmaydi.
+
+mantiq-kafolat|mantiq|Ko‘rmasdan tanlashda juftlikni qanday kafolatlaymiz?
+Qutida bir necha rangli qalam bor. Omadga tayanmasdan, albatta ikkita bir xil rang chiqarish uchun nechta qalam olish kerak?
+Avval kerakli natija chiqmay turadigan eng uzun holatni tuzing. Unga yana bitta tanlov qo‘shing. Har gal buyumni qaytarmasdan olamiz va har rangdan yetarlicha bor deb hisoblaymiz.
+Uch rangdan dastlab bittadan olsak, uchalasi ham turlicha bo‘lishi mumkin. To‘rtinchi qalam shu ranglardan birini albatta takrorlaydi. Demak, uchta yetmaydi, to‘rtta yetadi.
+To‘rt rangli kubiklardan uchtasi bir xil rangda bo‘lishini kafolatlang. Har rangdan ikkitadan olgan holatingizni chizing.
+Ikki rangli paypoqlardan bir xil rangdagi juft uchun eng kamida nechta olish kifoya?|3|2|4|Dastlabki ikkisi turlicha bo‘lsa ham uchinchisi ulardan biriga mos tushadi.
+Besh rangli sharlardan bir xil rangdagi ikkitasini kafolatlash uchun eng kam son qaysi?|6|5|10|Beshta turli rang chiqishi mumkin. Oltinchi shar mavjud ranglardan birini takrorlaydi.
+Uch xil rangning har biridan 5 tadan qalam bor. Bir rangdan 3 ta chiqishini kafolatlaydigan eng kam sonni toping.|7|6|9|Juft-juftdan 6 ta olib ham uchlik chiqmasligi mumkin. Yettinchisi uchlik hosil qiladi.
+Qutida 4 ta oq va 7 ta ko‘k shar bor. Kamida bitta oq shar uchun eng kamida nechta olish kerak?|8|5|2|Bu safar aynan oq kerak. Avval 7 ta ko‘k shar chiqib qolishi mumkin.
+
+mantiq-sikl|mantiq|Takrorlanuvchi naqshda kerakli o‘rinni topish
+Uchta rang bir tartibda takrorlanadi. 100-o‘rinni topish uchun yuzta katak chizish kerak emas.
+Bitta to‘liq davr uzunligini aniqlang. Birinchi o‘rinni 1 deb sanab, kerakli raqamni davr uzunligiga bo‘ling. Qoldiq nol bo‘lsa, davrning oxirgi elementini tanlang.
+Qizil, oq, ko‘k tartibi takrorlanadi. 100 = 33 × 3 + 1. Demak, 33 to‘liq davrdan keyin yana birinchi rang, ya’ni qizil keladi. 99-o‘rinda esa ko‘k turadi.
+A, B, C, D ketma-ketligi takrorlansa, 19- va 20-o‘rinlardagi harflarni toping.
+A, B, C takrorlanadi. 17-o‘rinda qaysi harf keladi?|B|C|A|17 = 5 × 3 + 2. Davrning ikkinchi harfi B.
+Olma, nok, anor, uzum takrorlanadi. 32-meva qaysi?|Uzum|Olma|Anor|32 soni 4 ga qoldiqsiz bo‘linadi. Har bir davr uzum bilan tugaydi.
+Bugun seshanba. Bugundan 16 kun keyin qaysi kun bo‘ladi?|Payshanba|Chorshanba|Juma|14 kun o‘tgach yana seshanba. Ikki kun qo‘shsak, payshanba keladi.
+
+mantiq-juftlik|mantiq|Har bir juftni bir martadan sanash
+Guruhdagi har ikki o‘quvchi bir marta qo‘l berib ko‘rishsa, salomlashuvlar sonini qanday topamiz?
+Har bir kishi o‘zidan boshqa n − 1 kishi bilan ko‘rishadi. n × (n − 1) hisobida Ali bilan Vali va Vali bilan Ali alohida sanalgan. Takrorni yo‘qotish uchun 2 ga bo‘ling.
+Besh jamoa bir-biri bilan bir martadan o‘ynasa, 5 × 4 ÷ 2 = 10 uchrashuv bo‘ladi. Ro‘yxat bo‘yicha ham 4 + 3 + 2 + 1 = 10 chiqadi.
+To‘rtta nuqta chizing va har ikki nuqtani bitta kesma bilan tutashtiring. Formuladan chiqqan sonni rasmda tekshiring.
+Olti kishi bir-biri bilan bir martadan ko‘rishdi. Nechta salomlashuv bo‘ldi?|15|30|12|6 × 5 = 30 hisobida har juft ikki marta sanaladi. Yarmi 15.
+Sakkiz jamoa bir davrali turnirda har bir raqib bilan bir martadan o‘ynaydi. Jami nechta o‘yin bor?|28|56|16|8 × 7 ÷ 2 = 28. Har o‘yinda ikki jamoa qatnashadi.
+Besh kishilik guruhga yana bir kishi qo‘shildi. Nechta yangi juft paydo bo‘ldi?|5|6|10|Yangi kishi avvalgi besh kishining har biri bilan bittadan juft hosil qiladi.
+
+mantiq-teskari|mantiq|Oxirgi natijadan boshlab dastlabki sonni topish
+Sonni ikki baravar oshirib, keyin unga besh qo‘shildi. Natija ma’lum bo‘lsa, avval qaysi amalni bekor qilamiz?
+Amallarni oxiridan boshiga qarab teskari bajaring. Qo‘shishni ayirish, ko‘paytirishni noldan farqli songa bo‘lish bilan bekor qilamiz. Javobni dastlabki tartibda sinang.
+Natija 23. Eng so‘nggi amal +5 bo‘lgani uchun 23 − 5 = 18. Undan oldingi amal ×2 edi, demak 18 ÷ 2 = 9. Tekshiruvda 9 × 2 + 5 = 23.
+Bir sonni uchga bo‘lib, yetti qo‘shishdi va 12 chiqdi. Orqaga qaytishda birinchi amalni yozing.
+Sonni 4 ga ko‘paytirib, 3 ayirishdi. Natija 17. Son qaysi?|5|3,5|8|17 ga 3 ni qaytaramiz. 20 ni 4 ga bo‘lsak, 5 chiqadi.
+Songa 6 qo‘shib, yig‘indini 2 ga bo‘lishdi. Natija 11. Dastlabki son qancha?|16|10|28|Avval 11 ni 2 ga ko‘paytiramiz. Keyin 22 dan 6 ni ayiramiz.
+Sonning yarmidan 4 ayirildi va 9 chiqdi. Sonni toping.|26|10|22|Yarmi 9 + 4 = 13 bo‘lgan. To‘liq son 26 ga teng.
+
+mantiq-yollar|mantiq|Yo‘nalishlarni sanashda qo‘shish va ko‘paytirish
+Safarda ikki ketma-ket bosqich bormi yoki bir-birini istisno qiladigan ikkita yo‘nalishdan birini tanlaysizmi? Amal shu farqqa bog‘liq.
+Har bir birinchi tanlovga barcha ikkinchi tanlovlar mos kelsa, sonlarni ko‘paytiring. O‘zaro kesishmaydigan guruhlardan faqat bittasi tanlansa, imkoniyatlar sonini qo‘shing.
+Uydan bekatga 2 yo‘l, bekatdan maktabga 3 yo‘l bor. Bekat orqali 2 × 3 = 6 yo‘nalish chiqadi. Bekatga kirmaydigan yana bitta bevosita yo‘l bo‘lsa, jami 7 ta bo‘ladi.
+Ikki xil futbolka va uch xil shimdan barcha juftliklarni yozing. Bitta juftlikni tanlash mumkin bo‘lmasa, nechta qoladi?
+Menyuda 3 xil sho‘rva va 4 xil salat bor. Bittadan sho‘rva va salat necha usulda tanlanadi?|12|7|4|Har bir sho‘rvaga 4 salatdan istalgani mos keladi. 3 × 4 = 12.
+Faqat bitta kitob tanlanadi. 5 xil hikoya kitobi va 3 xil she’riy to‘plam bor. Nechta tanlov mavjud?|8|15|2|Bitta kitob ikki guruhdan faqat biriga tegishli. 5 + 3 = 8.
+A dan B ga 3 yo‘l, B dan C ga 2 yo‘l bor. A dan C ga B orqali o‘tmaydigan yana 2 yo‘l bo‘lsa, jami nechta yo‘nalish bor?|8|7|12|B orqali 3 × 2 = 6 yo‘nalish bor. Ularga 2 ta alohida yo‘l qo‘shiladi.

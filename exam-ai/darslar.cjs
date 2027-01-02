@@ -6,12 +6,14 @@ const escape = str => str.replaceAll('&','&amp;').replaceAll('<','&lt;').replace
 const catalog = '/darslar'
 const exam = '/testlar/milliy-sertifikat-ona-tili'
 const link = (href, label) => `<a href="${href}">${escape(label)}</a>`
-const menu = link(catalog, '20 ta qisqa dars') + ' · ' + link(exam, 'Milliy sertifikat mashqlari')
 const lessons = read('darslar.txt').split(/\n\n+/).map(block => {
   const [header, intro, rule, example, task, ...questions] = block.split('\n')
   const [slug, group, title] = header.split('|')
   return {url:'/maqolalar/'+slug, group, title, intro, rule, example, task, questions}
 })
+const questionCount = lessons.reduce((sum,lesson)=>sum+lesson.questions.length,0)
+const catalogTitle = lessons.length+' ta qisqa dars va '+questionCount+' ta izohli savol'
+const menu = link(catalog, catalogTitle) + ' · ' + link(exam, 'Milliy sertifikat mashqlari')
 const variants = [
   ['taassurot','oltin qo‘llar','«Kitoblarimizni» so‘zidagi egalik','Qaysi so‘z yasama ot','«Aziza yangi daftar','«U bir oz kutdi','«Agar vaqt topsam','«Yulduzlar marvariddek','«Shum bola» muallifi','«Zebo kutubxonaga'],
   ['mas’uliyat','Qaysi juftlik shakldosh','«Uchovlon»','Qaysi sifat yasama','«Murod ukasiga','«U shoshildi','Qaysi gapda kirish so‘z','«Bir kuldim','«O‘tkan kunlar» muallifi','«Avval yer yumshatildi']
@@ -40,6 +42,9 @@ h1{font-size:clamp(1.7rem,5.6vw,2.65rem);margin:14px 0}h2{font-size:1.34rem;marg
 .card,fieldset,.result{background:white;padding:clamp(14px,4vw,25px);margin:16px 0;border:1px solid #dedff2;border-radius:18px;min-width:0}
 .card h2{margin-top:0}.card p:last-child{margin-bottom:0}.example{border-left:5px solid #08766a}
 .kicker{font-size:.82rem;font-weight:750;color:#086e5d;letter-spacing:.045em;text-transform:uppercase}
+.subjects{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+.subjects a{padding:9px 14px;border-radius:24px;border:1px solid currentColor;text-decoration:none;font-size:.9rem}
+.subjects a:hover{text-decoration:underline}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .list a{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 18px;border:1px solid #dcdef2;border-radius:14px;background:white;text-decoration:none}
 .list a:after{content:'→';font-size:1.25rem}.list a:hover,label:hover{background:#efedff}
@@ -145,8 +150,9 @@ function build(base,sections){
   }
   const groups=Object.entries(sections)
   const directory=groups.map(([key,s])=>`<section id="${key}"><h2>${link(s.url,s.name)}</h2>${list(lessons.filter(r=>r.group===key))}</section>`).join('')
-  page(catalog,'20 ta qisqa dars va 40 ta izohli savol','Fanni tanlang, yechimni o‘rganing va ikki savolga javob bering. Javoblaringizni hisob ochmasdan tekshirishingiz mumkin.','Mustaqil tayyorgarlik',
-    `<div class="card"><span class="kicker">Ona tili va adabiyot</span><h2>Milliy sertifikatga tayyorgarlik</h2><p>Ikki variant, har birida 10 ta savol. Xatolaringiz izoh bilan ko‘rsatiladi.</p><a class="cta" href="${exam}">Testga o‘tish →</a></div>`+directory)
+  const jumps='<nav class="subjects" aria-label="Fanni tanlang">'+groups.map(([key,s])=>link('#'+key,s.name)).join('')+'</nav>'
+  page(catalog,catalogTitle,'Fanni tanlang, ishlangan misolni ko‘rib chiqing va savollarni yeching. Hisob ochmasdan natija va izohlarni ko‘ring.','Mustaqil tayyorgarlik',
+    jumps+`<div class="card"><span class="kicker">Ona tili va adabiyot</span><h2>Milliy sertifikatga tayyorgarlik</h2><p>Ikki variant, har birida 10 ta savol. Xatolaringiz izoh bilan ko‘rsatiladi.</p><a class="cta" href="${exam}">Testga o‘tish →</a></div>`+directory)
   lessons.forEach((r,i)=>{
     const parent=sections[r.group]
     const next=lessons.filter(l=>l!==r&&l.group===r.group)
@@ -154,7 +160,7 @@ function build(base,sections){
     page(r.url,r.title,r.intro,link(parent.url,parent.name)+' · Mustaqil dars',
     `<article><section class="card"><h2>Yechish usuli</h2><p>${escape(r.rule)}</p></section>
     <section class="card example"><span class="kicker">Ishlangan misol</span><p>${escape(r.example)}</p></section>
-    <h2>Mustaqil mashq</h2><p>${escape(r.task)}</p></article><h2>O‘zingizni sinang</h2>${quiz(r.questions,i)}
+    <h2>Mustaqil mashq</h2><p>${escape(r.task)}</p></article><h2>O‘zingizni sinang · ${r.questions.length} ta savol</h2>${quiz(r.questions,i)}
     <h2>Keyingi mashq</h2>${follow}${r.group==='ona-tili'?'<p>'+link(exam,'Milliy sertifikat sinovini yechish')+'</p>':''}`,true)
   })
   tests.forEach((rows,i)=>{
@@ -167,4 +173,4 @@ function build(base,sections){
   })
   return out
 }
-module.exports={build,related,menu,lessons,tests}
+module.exports={build,related,menu,lessons,tests,catalogTitle,questionCount}

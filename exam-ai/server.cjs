@@ -138,7 +138,7 @@ function versionAssets(html) {
   });
 }
 const landing=learnPage.replace('<style>', feedLink+learnStyle+'<style>').replace('<!--guides-->', navigation)
-  .replace('20 ta qisqa dars</a>', '20 ta qisqa dars va 40 ta izohli savol</a>')
+  .replace(/Barcha \d+ ta darsni ko‘rish/, 'Barcha '+library.lessons.length+' ta darsni ko‘rish')
   .replace(/<script src=/g,'<script defer src=');
 files['/learn'].body=uiZlib.brotliCompressSync(versionAssets(landing)).toString('base64');
 function lessonHTML(row) {
@@ -171,7 +171,7 @@ const topics=new Map(library.lessons.map(row=>[row.url,row]));
 for(const [path,bytes] of pageCache){
   const lesson=topics.get(path);
   let html=bytes.toString().replace('</style>','</style>'+glassLink).replace('<body>','<body class="glass-lesson">');
-  if(path==='/darslar')html=html.replace('<title>20 ta qisqa dars va 40 ta izohli savol', '<title>Imtihonga tayyorgarlik: 20 ta dars va 40 ta savol');
+  if(path==='/darslar')html=html.replace('<title>'+library.catalogTitle, '<title>Imtihonga tayyorgarlik: '+library.lessons.length+' ta dars va '+library.questionCount+' ta savol');
   const heading=html.match(/<h1>([^<]+)<\/h1>/)?.[1];
   if(!heading)continue;
   const trail=[['Exam AI Temur','/']];
