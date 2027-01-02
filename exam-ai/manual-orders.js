@@ -174,7 +174,7 @@ export async function showOrders(root){
   if(!queue.length)root.insertAdjacentHTML('beforeend','<p>Tasdiq kutilayotgan buyurtma yo‘q.</p>');
   for(const row of queue){
     const card=document.createElement('article');
-    card.innerHTML='<h3>'+product(row.plan)+' · '+money(row.amount_uzs)+'</h3><p>'+esc(row.exam_accounts?.email||'')+'</p><p>Buyurtma <code>'+esc(row.id)+'</code></p><p>Chek <code>'+esc(row.receipt)+'</code> · '+date(row.created_at)+'</p><div class="actions"><button type="button" data-decision="approve">Tasdiqlash</button><button type="button" class="secondary" data-decision="reject">Rad etish</button></div><p role="status"></p>';
+    card.innerHTML='<h3>'+product(row.plan)+' · '+money(row.amount_uzs)+'</h3><p>'+esc(row.exam_accounts?.email||(isPack(row.plan)?'Olmos hamyoni':''))+'</p><p>Buyurtma <code>'+esc(row.id)+'</code></p><p>Chek <code>'+esc(row.receipt)+'</code> · '+date(row.created_at)+'</p><div class="actions"><button type="button" data-decision="approve">Tasdiqlash</button><button type="button" class="secondary" data-decision="reject">Rad etish</button></div><p role="status"></p>';
     for(const button of card.querySelectorAll('button'))button.onclick=()=>{
       const action=button.dataset.decision;
       if(action==='approve'&&!confirm('Bank ilovasida to‘lov tushganini tasdiqlaysizmi?'))return;

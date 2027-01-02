@@ -97,7 +97,7 @@ const Olmos=(()=>{
   note('')
   for(const tab of document.querySelectorAll('.gemTabs button'))tab.setAttribute('aria-pressed',String(tab.dataset.do==='tab:'+selected))
   if(selected==='log'){
-   target.innerHTML=!wallet?(identity==='guest'?login:'Hamyonni yangilang.'):('<h2>Oxirgi 20 ta amal</h2>'+wallet.history.map(r=>'<div class="gemLine"><span>'+safe(find(r.item)?.name||({pack:'Paket',lesson:'Dars'}[r.item]||'Xarid'))+'<small>'+time(r.created_at)+'</small></span><strong>'+(r.change>0?'+':'')+fmt(r.change)+' ◆</strong></div>').join('')||'')
+   target.innerHTML=!wallet?(identity==='guest'?login:'Hamyonni yangilang.'):('<h2>Oxirgi 20 ta amal</h2>'+wallet.history.map(r=>'<div class="gemLine"><span>'+safe(find(r.item)?.name||({pack:'Paket',lesson:'Dars',refund:'Qaytarildi'}[r.item]||'Xarid'))+'<small>'+time(r.created_at)+'</small></span><strong>'+(r.change>0?'+':'')+fmt(r.change)+' ◆</strong></div>').join('')||'')
    if(wallet&&!wallet.history.length)target.insertAdjacentHTML('beforeend','<p>Hali kirim yoki xarid yo‘q.</p>')
    return
   }

@@ -331,6 +331,7 @@ function assetBody(path,file) {
 const feature = require('./features.cjs');
 const manualOrders = require('./manual-orders.cjs');
 const {database,rpc} = require('./database.cjs');
+const olmosDb=process.env.EXAM_NEON_URL?require('./neon-olmos.cjs').connect(database):null;
 const {banksFor, questionsFor, canPlayAudio, summary} = require('./practice-data.cjs');
 const freeChallenge = banksFor('free');
 const practiceBanks = Object.fromEntries(['go','premium'].map(plan=>[plan,JSON.stringify(banksFor(plan))]));
@@ -485,6 +486,7 @@ http.createServer(async (req,res)=>{
       const current=await findAccount(session.sub)
       if(!current||current.session_generation!==session.generation)return send(401,{})
       await require('./fox-cloud.cjs').remove(session.sub)
+      if(olmosDb)await olmosDb.remove(session)
       const deleted=await rpc('exam_delete_account',{p_sub:session.sub,p_generation:session.generation});
       if(!deleted)return send(401,{error:'Sessiya tugagan. Qayta kiring.'});
       res.setHeader('Set-Cookie',[cookie('session','',0),cookie('nonce','',0)]);
@@ -504,7 +506,7 @@ http.createServer(async (req,res)=>{
     if(!accountRow||accountRow.session_generation!==session.generation)session=null;
   }
   if(path==='/api/diamonds')return require('./diamonds.cjs').handle({
-    req,session,owner:session?.email===ownerEmail,origin,id:session?sign('learn:'+session.sub):null,send,rpc
+    req,session,owner:session?.email===ownerEmail,origin,id:session?sign('learn:'+session.sub):null,send,rpc:olmosDb?olmosDb.forSession(session):rpc
   });
   if(path==='/api/atlas'){
     if(!origin||req.headers.origin!==origin)return send(403,{})
@@ -589,7 +591,7 @@ http.createServer(async (req,res)=>{
       return send(200,{ok:true});
     }catch{return send(503,{error:'Rejani hisobga saqlash xizmati vaqtincha mavjud emas.'});}
   }
-  if(orderRoute)return manualOrders(req,path,session,accountRow,session?.email===ownerEmail,origin,send);
+  if(orderRoute)return manualOrders(req,path,session,accountRow,session?.email===ownerEmail,origin,send,olmosDb);
   if(path==='/api/admin/accounts' && ['GET','POST'].includes(req.method)){
     if(session?.email!==ownerEmail)return send(403,{});
     try{
