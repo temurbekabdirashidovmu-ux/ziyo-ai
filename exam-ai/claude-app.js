@@ -54,7 +54,7 @@ if(p==='plans'){
  const plan=current?url.searchParams.get('tarif'):null;
  url.search='?plans=1';
  url.hash='';
- if(['go','premium'].includes(plan))url.searchParams.set('tarif',plan);
+ if(['go','premium','gem100','gem400','gem900','gem1500'].includes(plan))url.searchParams.set('tarif',plan);
  if(url.href!==location.href)history.replaceState(history.state,'',url);
 }else if(new URLSearchParams(location.search).has('plans')){
  const url=new URL(location.href);

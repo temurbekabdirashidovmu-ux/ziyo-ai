@@ -1,7 +1,9 @@
 import {call} from './features.js';
 
 const esc=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const label=plan=>plan==='go'?'Go':'Premium';
+const isPack=plan=>/^gem(100|400|900|1500)$/.test(plan);
+const label=plan=>isPack(plan)?plan.slice(3)+' olmos':plan==='go'?'Go':'Premium';
+const product=plan=>label(plan)+(isPack(plan)?'':' · 30 kun');
 const money=value=>new Intl.NumberFormat('uz-UZ').format(value)+' so‘m';
 const states={draft:'To‘lov kutilmoqda',pending:'Tasdiqlash kutilmoqda',approved:'Obuna tasdiqlandi',rejected:'Tasdiqlanmadi',cancelled:'Bekor qilindi'};
 const date=value=>new Date(value).toLocaleDateString('uz-UZ',{timeZone:'Asia/Tashkent'});
@@ -61,6 +63,7 @@ export async function showPlans(root,account){
   if(!root.isConnected)return;
   const open=orders.find(item=>['draft','pending'].includes(item.state));
   const available=config.enabled;
+  const packPrices=Object.fromEntries(Object.entries(config.packs||{}).filter(([id,cost])=>isPack(id)&&Number.isSafeInteger(cost)&&cost>0));
   const activePremium=account.plan==='premium'&&Date.parse(account.premiumUntil)>Date.now();
   const reload=async()=>{
     if(!root.isConnected)return;
@@ -71,14 +74,18 @@ export async function showPlans(root,account){
   const selected=new URLSearchParams(location.search).get('tarif');
   const details=(plan)=>{
     setPlan(plan);
+    const bundle=isPack(plan);
+    const price=bundle?packPrices[plan]:config.prices[plan];
+    const detailText=bundle?'Bir martalik xarid. To‘lov tekshirilgach, olmoslar umumiy hisobga qo‘shiladi. Bu obuna emas.':descriptions[plan];
     const blocked=plan==='go'&&activePremium;
     const message=owner?'Loyiha egasi sifatida barcha imkoniyatlar sizda ochiq. To‘lov kerak emas.':
       blocked?'Premium obunangiz faol. Go tarifiga uning muddati tugagach o‘tishingiz mumkin.':
       !signedIn?'Buyurtma ochish uchun Google hisobingizga kiring. Tanlangan tarif saqlanadi.':
       'Buyurtmani ochgach, karta raqami ko‘rinadi. Bank ilovasida pul o‘tkazing, so‘ng chekdagi tranzaksiya raqamini shu yerga kiriting.';
     const canOrder=signedIn&&!owner&&!blocked;
-    root.innerHTML='<section class="paymentStep"><div class="payLabel">EXAM AI · '+(owner?'TARIF':'TO‘LOV')+'</div><h2>'+label(plan)+' · 30 kun</h2><strong class="payAmount">'+money(config.prices[plan])+'</strong><p>'+descriptions[plan]+'</p><p class="payNote">'+message+'</p>'+
-      (canOrder?'<p>Buyurtma ochilganda pul yechilmaydi. Obuna to‘lov tasdiqlangach boshlanadi.</p>':'')+
+    root.innerHTML='<section class="paymentStep"><div class="payLabel">EXAM AI · '+(owner?'TARIF':'TO‘LOV')+'</div><h2>'+product(plan)+'</h2><strong class="payAmount">'+money(price)+'</strong><p>'+detailText+'</p><p class="payNote">'+message+'</p>'+
+      (bundle?'<p><a href="/#olmos">Olmos do‘koniga qaytish</a> · Go 30 kun uchun bevosita narx '+money(config.prices.go)+'.</p>':'')+
+      (canOrder?'<p>Buyurtma ochilganda pul yechilmaydi. '+(bundle?'Faqat tanlangan paket uchun bir marta to‘lang.':'Obuna to‘lov tasdiqlangach boshlanadi.')+'</p>':'')+
       '<p role="status"></p><div class="payActions">'+(canOrder?'<button type="button" data-order-plan="'+plan+'">Buyurtma ochish</button>':'')+
       (!signedIn&&!owner?'<button type="button" data-login-step>Google orqali kirishga o‘tish</button>':'')+
       '<button type="button" class="secondary" data-back>← Tariflarga qaytish</button></div></section>';
@@ -103,14 +110,14 @@ export async function showPlans(root,account){
     const order=root.querySelector('[data-order-plan]');
     if(order)order.onclick=()=>{
       back.disabled=true;
-      void mutation(order,()=>call('/api/orders',{action:'create',plan}),root.querySelector('[role=status]'),reload)
+      void mutation(order,()=>call('/api/orders',{action:'create',plan,...(bundle?{amount:price}:{})}),root.querySelector('[role=status]'),reload)
         .finally(()=>{back.disabled=false});
     };
     focusStep(root);
   };
   function list(){
     const offers=plans.map(plan=>'<article><h3>'+label(plan)+'</h3><p><strong>'+money(config.prices[plan])+'</strong> / 30 kun</p><p>'+descriptions[plan]+'</p><button type="button" data-pick="'+plan+'">'+label(plan)+(owner?' haqida':'ni tanlash')+' →</button></article>').join('');
-    root.innerHTML='<section><h2>Obunalar</h2><p>'+(owner?'Siz loyiha egasisiz. Premium imkoniyatlari bepul ochiq.':'Bir martalik to‘lov. Obuna tasdiqlangach 30 kun amal qiladi.')+'</p><p role="status" id="order-message"></p></section><div class="grid">'+offers+'</div>';
+    root.innerHTML='<section><h2>Obunalar</h2><p>'+(owner?'Siz loyiha egasisiz. Premium imkoniyatlari bepul ochiq.':'Bir martalik to‘lov. Obuna tasdiqlangach 30 kun amal qiladi.')+'</p><p role="status" id="order-message"></p></section><div class="grid">'+offers+'</div><p><a href="/#olmos">Olmos do‘koni →</a></p>';
     for(const button of root.querySelectorAll('[data-pick]'))button.onclick=()=>details(button.dataset.pick);
     showHistory();
   }
@@ -119,7 +126,7 @@ export async function showPlans(root,account){
     root.replaceChildren();
     const section=document.createElement('section');
     section.className='paymentStep';
-    section.innerHTML='<div class="payLabel">'+states[open.state]+'</div><h2>'+label(open.plan)+' · 30 kun</h2><strong class="payAmount">'+money(open.amount_uzs)+'</strong><p>Buyurtma <code>'+esc(open.id)+'</code></p>';
+    section.innerHTML='<div class="payLabel">'+states[open.state]+'</div><h2>'+product(open.plan)+'</h2><strong class="payAmount">'+money(open.amount_uzs)+'</strong><p>Buyurtma <code>'+esc(open.id)+'</code></p>';
     if(open.state==='draft'){
       section.innerHTML+=(open.card?'<p>Bank ilovasida quyidagi kartaga bir marta pul o‘tkazing.</p><code class="payCard">'+esc(open.card.replace(/(.{4})(?!$)/g,'$1 '))+'</code>':'<p>Karta hozir ko‘rsatilmayapti. Pul o‘tkazgan bo‘lsangiz, chek raqamini yuboring.</p>')+
         '<form><label>Chekdagi tranzaksiya raqami<input name="receipt" required maxlength="80" autocomplete="off" spellcheck="false"></label><p>Karta raqami, PIN yoki SMS kodni kiritmang.</p><div class="payActions"><button type="submit">Chek raqamini yuborish</button><button type="button" class="secondary" data-cancel>Buyurtmani bekor qilish</button></div></form><p role="status"></p>';
@@ -148,14 +155,16 @@ export async function showPlans(root,account){
   }else if(!available){
     retry(root,'Hozircha to‘lov qabul qilinmayapti. Keyinroq urinib ko‘ring.');
     showHistory();
-  }else if(plans.includes(selected))details(selected);
+   }else if(isPack(selected)&&!Object.hasOwn(packPrices,selected)){
+    root.innerHTML='<section class="paymentStep"><h2>Olmos do‘koni</h2><p>Hozir paket sotib olib bo‘lmaydi. Pul o‘tkazmang.</p><a href="/#olmos">Do‘konga qaytish</a></section>';
+  }else if(plans.includes(selected)||Object.hasOwn(packPrices,selected))details(selected);
   else list();
 
   function showHistory(){
     const history=orders.filter(order=>order!==open);
     if(!history.length)return;
     const section=document.createElement('section');
-    section.innerHTML='<h3>Oxirgi buyurtmalar</h3><ul>'+history.map(row=>'<li>'+label(row.plan)+' · '+money(row.amount_uzs)+' · '+states[row.state]+(row.approved_until?' · '+date(row.approved_until)+' gacha':'')+'</li>').join('')+'</ul>';
+    section.innerHTML='<h3>Oxirgi buyurtmalar</h3><ul>'+history.map(row=>'<li>'+label(row.plan)+' · '+money(row.amount_uzs)+' · '+(isPack(row.plan)&&row.state==='approved'?'Olmoslar qo‘shildi · <a href="/#olmos">Hamyon</a>':states[row.state])+(row.approved_until?' · '+date(row.approved_until)+' gacha':'')+'</li>').join('')+'</ul>';
     root.append(section);
   }
 }
@@ -165,7 +174,7 @@ export async function showOrders(root){
   if(!queue.length)root.insertAdjacentHTML('beforeend','<p>Tasdiq kutilayotgan buyurtma yo‘q.</p>');
   for(const row of queue){
     const card=document.createElement('article');
-    card.innerHTML='<h3>'+label(row.plan)+' · '+money(row.amount_uzs)+'</h3><p>'+esc(row.exam_accounts?.email||'')+'</p><p>Buyurtma <code>'+esc(row.id)+'</code></p><p>Chek <code>'+esc(row.receipt)+'</code> · '+date(row.created_at)+'</p><div class="actions"><button type="button" data-decision="approve">Tasdiqlash</button><button type="button" class="secondary" data-decision="reject">Rad etish</button></div><p role="status"></p>';
+    card.innerHTML='<h3>'+product(row.plan)+' · '+money(row.amount_uzs)+'</h3><p>'+esc(row.exam_accounts?.email||'')+'</p><p>Buyurtma <code>'+esc(row.id)+'</code></p><p>Chek <code>'+esc(row.receipt)+'</code> · '+date(row.created_at)+'</p><div class="actions"><button type="button" data-decision="approve">Tasdiqlash</button><button type="button" class="secondary" data-decision="reject">Rad etish</button></div><p role="status"></p>';
     for(const button of card.querySelectorAll('button'))button.onclick=()=>{
       const action=button.dataset.decision;
       if(action==='approve'&&!confirm('Bank ilovasida to‘lov tushganini tasdiqlaysizmi?'))return;

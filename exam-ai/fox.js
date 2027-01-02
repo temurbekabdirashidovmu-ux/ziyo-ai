@@ -13,7 +13,7 @@ function save(){
  if(p.last&&day()-p.last>1+p.freeze)p.streak=0
  $('#theme')?.setAttribute('aria-pressed',String(p.night!==false))
  document.body.classList.toggle('night',p.night!==false)
- $('.stats').innerHTML='<span title="Ketma-ket kunlar"><i class="statFire" aria-hidden="true"></i> '+p.streak+'</span><span title="Tajriba ballari"><i class="statXP" aria-hidden="true"></i> '+p.xp+'</span><span title="Olmoslar"><i class="statGem" aria-hidden="true"></i> '+p.gems+'</span>'
+ $('.stats').innerHTML='<span title="Ketma-ket kunlar"><i class="statFire" aria-hidden="true"></i> '+p.streak+'</span><span title="Tajriba ballari"><i class="statXP" aria-hidden="true"></i> '+p.xp+'</span><span title="Yulduzlar">★ '+p.gems+'</span>'
  try{localStorage.setItem(key,JSON.stringify(p))}catch{$('.stats').title='Saqlash imkonsiz'}
 }
 $('#theme').onclick=()=>{p.night=p.night===false;try{localStorage.setItem('exam-theme',p.night?'dark':'light')}catch{}save()}
@@ -28,7 +28,7 @@ const btn=(label,action,cls='wide')=>'<button class="'+cls+'" onclick="'+action+
 const bar=(v,m)=>'<progress value="'+v+'" max="'+m+'"></progress>'
 const back=()=>btn('← Ortga','go(tab)','mini')
 const select=()=>'<select aria-label="Fan" onchange="p.c=+this.value;save();go(tab)">'+courses.map((c,i)=>'<option value="'+i+'" '+(i===p.c?'selected':'')+'>'+c.icon+' · '+c.name+'</option>').join('')+'</select>'
-function view(s){atTabRoot=false;swipeStart=null;main.querySelector(".fxspot")?.cleanup?.();main.innerHTML=s;paint();$('.studyViewport')?.scrollTo?.(0,0);scrollTo(0,0)}
+function view(s){atTabRoot=false;swipeStart=null;main.querySelector(".fxspot")?.cleanup?.();main.innerHTML=s;paint();if(typeof Olmos!=='undefined')Olmos.decorate();$('.studyViewport')?.scrollTo?.(0,0);scrollTo(0,0)}
 let islandLesson=false
 function leaveLesson(){
  if(islandLesson){islandLesson=false;Atlas.map();return}
@@ -106,18 +106,19 @@ function battle(){
 function quests(){
  const d=today(),count=Number(d.xp>=p.goal)+Number(d.good>=10)+Number(d.n>=2),ready=count===3
  view(`<div class="scene gift">
- ${scene('gift','Kunlik vazifalar',d.claim?'Bugungi mukofotni oldingiz!':ready?'20 ta olmos sizni kutmoqda!':'Uchala vazifani bajaring va 20 ta olmos oling.', '<span class="sceneBadge">'+gIcon('target')+count+' / 3 bajarildi</span>')}
- <div class="sceneCols"><section class="card mission"><h2>${gIcon('target')} Bugungi reja</h2>${tasks()}${d.claim?'<p class="sceneNote">Mukofot olindi ✓</p>':ready?btn(gIcon('gem')+' 20 olmos olish','claim()','primary wide'):btn('Mashqni boshlash '+gIcon('arrow'),'go(1)','primary wide')}</section>
- <section class="card shop"><div class="row"><h2>Do‘kon</h2><b class="balance">${gIcon('gem')} ${p.gems}</b></div>
- ${p.freeze?'<p>Bir kunlik himoya faol ✓</p>':btn(gIcon('shield')+' Seriyani saqlash · 30 '+gIcon('gem'),'buy(30)')}
- ${p.boost?'<p>Keyingi darsda 2× XP faol ✓</p>':btn(gIcon('bolt')+' Keyingi darsda 2× XP · 15 '+gIcon('gem'),'buy(15)')}<p id="note" role="status"></p>
- <small>Olmoslar faqat mashqlarda yig‘iladi. Himoya seriyangizni bir kun saqlaydi.</small></section></div>
+ ${scene('gift','Kunlik vazifalar',d.claim?'Bugungi mukofotni oldingiz!':ready?'20 ta yulduz sizni kutmoqda!':'Uchala vazifani bajaring va 20 ta yulduz oling.', '<span class="sceneBadge">'+gIcon('target')+count+' / 3 bajarildi</span>')}
+ <div class="sceneCols"><section class="card mission"><h2>${gIcon('target')} Bugungi reja</h2>${tasks()}${d.claim?'<p class="sceneNote">Mukofot olindi ✓</p>':ready?btn('★ 20 yulduz olish','claim()','primary wide'):btn('Mashqni boshlash '+gIcon('arrow'),'go(1)','primary wide')}</section>
+ <section class="card shop"><a class="gemEntry" href="/#olmos">◆ Olmos do‘koni <span>Go · 1 500 ◆</span></a><div class="row"><h2>Yulduzlar</h2><b class="balance">★ ${p.gems}</b></div>
+ ${p.freeze?'<p>Bir kunlik himoya faol ✓</p>':btn(gIcon('shield')+' Seriyani saqlash · 30 ★','buy(30)')}
+ ${p.boost?'<p>Keyingi darsda 2× XP faol ✓</p>':btn(gIcon('bolt')+' Keyingi darsda 2× XP · 15 ★','buy(15)')}<p id="note" role="status"></p>
+ <small>Eski olmoslaringiz yulduz sifatida saqlandi. Ularni himoya, 2× XP va avatarlar uchun sarflang.</small></section></div>
  <section class="card closet">${wardrobe()}</section></div>`)
 }
 function profile(){
  const rank=leagues[Math.min(9,Math.floor(p.xp/250))]
  view(`<div class="scene me">
  ${scene('me',label(),rank+' · '+p.xp+' XP · '+p.streak+' kun ketma-ket',btn(safe(currentFace())+' Profilni tanlash','profiles()','switchProfile'))}
+ <a class="gemEntry" href="/#olmos">◆ Olmos do‘koni <span data-gem-balance>Go · 1 500 ◆</span></a>
  <div class="sceneCols"><section class="card levels"><h2>${gIcon('cup')} ${rank}</h2>${bar(p.xp>=2250?250:p.xp%250,250)}<p>${p.xp>=2250?'Eng yuqori unvon':'Keyingi unvongacha '+(250-p.xp%250)+' XP'}</p>
  ${courses.map((c,i)=>'<div class="row"><b>'+c.name+'</b><small>'+c.units.filter((_,j)=>p.done[i+'-'+j]).length+' / '+c.units.length+'</small></div>').join('')}
  ${btn('Dars natijalari '+gIcon('arrow'),'reportFox()','primary wide')}</section>
@@ -209,7 +210,7 @@ function finish(){
  const percent=Math.round(score/rows.length*100)
  const summary=(p.alias?p.alias+', ':'')+rows.length+' ta savoldan '+score+' tasi to‘g‘ri. Natija '+percent+' foiz. '+xp+' ball oldingiz.'
  save()
- view(`<div class="card center">${fox}<h1>${perfect?'Mukammal!':mode>=0&&score<4?'Yana bir urinib ko‘ramiz!':'Mashq tugadi!'}</h1>${scoreDial(score,rows.length)}<p>⚡ +${xp} XP · 💎 +${score+(perfect?5:0)} · 🔥 ${p.streak} kun</p>${mistakeReview(wrong,mode)}${btn('🔊 Natijani tinglash','repeatScore()')}<p id="saved"></p><p>${safe(nextReview())}</p><div class="tag">Bugun · ${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daqiqa ${bar(d.seconds||0,(p.minutes||10)*60)}</div>${mode>=0&&score>=4&&next()>=0?btn('Keyingi dars →','start(next())','primary wide'):''}${btn('Xaritaga qaytish',islandLesson?'leaveLesson()':'home()','wide')}${mode===-8?btn('Takrorlash rejasi','reviewCenter()'):mode!==-2||errors().length?btn('Takrorlash','start('+mode+')'):''}${next()<0?btn('Guvohnoma','certificate()'):''}</div>`)
+ view(`<div class="card center">${fox}<h1>${perfect?'Mukammal!':mode>=0&&score<4?'Yana bir urinib ko‘ramiz!':'Mashq tugadi!'}</h1>${scoreDial(score,rows.length)}<p>⚡ +${xp} XP · ★ +${score+(perfect?5:0)} · 🔥 ${p.streak} kun</p>${mistakeReview(wrong,mode)}${btn('🔊 Natijani tinglash','repeatScore()')}<p id="saved"></p><p>${safe(nextReview())}</p><div class="tag">Bugun · ${Math.floor((d.seconds||0)/60)} / ${p.minutes||10} daqiqa ${bar(d.seconds||0,(p.minutes||10)*60)}</div>${mode>=0&&score>=4&&next()>=0?btn('Keyingi dars →','start(next())','primary wide'):''}${btn('Xaritaga qaytish',islandLesson?'leaveLesson()':'home()','wide')}${mode===-8?btn('Takrorlash rejasi','reviewCenter()'):mode!==-2||errors().length?btn('Takrorlash','start('+mode+')'):''}${next()<0?btn('Guvohnoma','certificate()'):''}</div>`)
  if(classToken)offerSubmission(classToken,p.c,mode,answers)
  lastSummary=summary;talk(summary)
  const mascot=main.querySelector?.('.fox')
@@ -225,7 +226,7 @@ function finish(){
 }
 let lastSummary=''
 function repeatScore(){talk(lastSummary,true)}
-function buy(cost){if(p.gems<cost){$('#note').textContent='Yana '+(cost-p.gems)+' ta olmos kerak.';return}p.gems-=cost;if(cost===30)p.freeze=1;else p.boost=true;go(3)}
+function buy(cost){if(p.gems<cost){$('#note').textContent='Yana '+(cost-p.gems)+' ta yulduz kerak.';return}p.gems-=cost;if(cost===30)p.freeze=1;else p.boost=true;go(3)}
 function claim(){let d=today();if(!d.claim&&d.xp>=p.goal&&d.good>=10&&d.n>=2){d.claim=true;p.gems+=20;party();go(3)}}
 function avatar(i){const a=looks();delete a.active;try{localStorage.setItem(skinKey(),JSON.stringify(a))}catch{}p.avatar=['🦊','🐼','🦁','🐣'][i];go(4)}
 function certificate(){if(next()>=0)return
@@ -367,7 +368,8 @@ async function refreshLife(force=false){
  if(identity&&identity!==data.profileId){location.reload();return}
  identity=data.profileId
  applyLife(data)
- if(started&&profileLimit!==data.limit){profileLimit=data.limit;if(activeSlot>profileLimit)restoreSlot(1);go(0);loadCloud()}
+ if(typeof Olmos!=='undefined'&&identity!=='guest')void Olmos.sync()
+ if(started&&profileLimit!==data.limit){profileLimit=data.limit;if(activeSlot>profileLimit)restoreSlot(1);if(!$('#gemStore'))go(0);loadCloud()}
  if(!started){
  baseKey='examFox.v1'+(identity==='guest'?'':':'+identity)
  profileLimit=data.limit
@@ -461,6 +463,7 @@ async function uploadResult(data){
  const row=await res.json()
  if(!row.saved)throw Error()
  if(msg)msg.textContent='☁ Natija hisobga saqlandi'
+ if(typeof Olmos!=='undefined')void Olmos.sync(msg)
  await loadCloud()
  }catch{if(msg)msg.textContent='Faqat shu qurilmada saqlandi. Hisobingizni tekshiring.'}
 }
@@ -582,6 +585,7 @@ function welcome(){
  ${btn(gIcon('cup')+' Reyting','boardFox()','mini')}
  <a href="/?plans=1&tarif=premium">${gIcon('target')} Premium</a>
  </div></div>
+ <a class="gemEntry" href="/#olmos">${gIcon('gem')} Olmos do‘koni <span data-gem-balance>Go · 1 500 ◆</span>${gIcon('arrow')}</a>
  <div class="gTitle"><h2>Fanlar</h2><a href="/darslar">${gIcon('book')} Barcha darslar ${gIcon('arrow')}</a></div>
  <div class="pick">${courses.map(subjectTile).join('')}</div>
  <div class="glassDashboard">
@@ -1099,14 +1103,14 @@ function skinKey(){return key+'.looks'}
 function looks(){return readJSON(skinKey(),{})||{}}
 // Keep the original avatar ID compatible with previously saved cloud profiles.
 function avatarIcon(value){return value==='🦊'?'🐺':value}
-function currentFace(){return foxSkins[looks().active]||avatarIcon(p.avatar)}
+function currentFace(){return (typeof Olmos!=='undefined'&&Olmos.icon())||foxSkins[looks().active]||avatarIcon(p.avatar)}
 function wardrobe(){
  const own=looks()
- return '<h3>Avatarlar · shu qurilmada</h3><div class="fxTools">'+foxSkins.map((icon,i)=>btn(icon+' '+(own.active===i?'Tanlangan':own[i]?'Tanlash':(i+1)*10+' 💎'),'wearFox('+i+')')).join('')+'</div><p id="skinStatus" role="status"></p>'
+ return '<h3>Avatarlar · shu qurilmada</h3><div class="fxTools">'+foxSkins.map((icon,i)=>btn(icon+' '+(own.active===i?'Tanlangan':own[i]?'Tanlash':(i+1)*10+' ★'),'wearFox('+i+')')).join('')+'</div><p id="skinStatus" role="status"></p>'
 }
 function wearFox(i){
  const own=looks(),cost=own[i]?0:(i+1)*10
- if(!foxSkins[i]||p.gems<cost){$('#skinStatus').textContent='Yana '+(cost-p.gems)+' olmos kerak.';return}
+ if(!foxSkins[i]||p.gems<cost){$('#skinStatus').textContent='Yana '+(cost-p.gems)+' yulduz kerak.';return}
  own[i]=true;own.active=i
  try{localStorage.setItem(skinKey(),JSON.stringify(own))}catch{$('#skinStatus').textContent='Saqlab bo‘lmadi.';return}
  p.gems-=cost;go(3)
@@ -1116,7 +1120,7 @@ fxStyle.textContent='.fxTools{display:grid;grid-template-columns:repeat(2,minmax
 document.head.append(fxStyle)
 function mobileShortcut(){
  if(!started||quiz||familyInbox())return
- const open=new Map([['#savol',()=>Atlas.wolfChat()],['#kunlik',()=>Atlas.daily()],['#mashq',()=>go(1)],['#bellashuv',()=>go(2)],['#vazifalar',()=>go(3)],['#profil',()=>go(4)],['#family',familyWeek],['#week',weekPlan],['#review',reviewCenter],['#teacher',teacherLink]]).get(location.hash)
+ const open=new Map([['#olmos',()=>Olmos.open()],['#savol',()=>Atlas.wolfChat()],['#kunlik',()=>Atlas.daily()],['#mashq',()=>go(1)],['#bellashuv',()=>go(2)],['#vazifalar',()=>go(3)],['#profil',()=>go(4)],['#family',familyWeek],['#week',weekPlan],['#review',reviewCenter],['#teacher',teacherLink]]).get(location.hash)
  if(!open)return
  window.history.replaceState(null,'',location.pathname+location.search)
  open()

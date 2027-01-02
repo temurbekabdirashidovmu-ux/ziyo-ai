@@ -1,5 +1,6 @@
 const {createHash}=require('node:crypto');
 const {database,rpc}=require('./database.cjs');
+const {packs,wallet}=require('./diamonds.cjs');
 const card=(process.env.EXAM_TRANSFER_CARD||'').replace(/[ -]/g,'');
 const amount=value=>/^\d{1,9}$/.test(value||'')?Number(value):0;
 const prices={go:amount(process.env.EXAM_GO_PRICE_UZS),premium:amount(process.env.EXAM_PREMIUM_PRICE_UZS)};
@@ -23,7 +24,13 @@ async function readBody(req) {
 
 async function manualOrders(req,path,session,account,owner,origin,send){
   const admin=path==='/api/admin/orders';
-  if(req.method==='GET'&&path==='/api/order-prices')return send(200,{enabled,prices:enabled?prices:null});
+  if(req.method==='GET'&&path==='/api/order-prices'){
+    let ready=false;
+    if(enabled){
+      try{ready=Array.isArray(await database('exam_diamonds?select=balance&limit=0'));}catch{}
+    }
+    return send(200,{enabled,prices:enabled?prices:null,packs:ready?packs:null});
+  }
   if(!['GET','POST'].includes(req.method))return send(405,{});
   if(admin&&!owner)return send(403,{error:'Bu bo‘lim faqat loyiha egasi uchun.'});
   if(!session)return send(401,{error:'Google hisobingizga kiring.'});
@@ -45,10 +52,16 @@ async function manualOrders(req,path,session,account,owner,origin,send){
     }
     if(body.action==='create'){
       if(!enabled)return send(503,{error:'To‘lov sozlamalari hali tayyor emas.'});
-      if(!Object.hasOwn(prices,body.plan))return send(400,{error:'Tarifni tanlang.'});
+      const bundle=typeof body.plan==='string'&&Object.hasOwn(packs,body.plan);
+      if(!bundle&&(typeof body.plan!=='string'||!Object.hasOwn(prices,body.plan)))return send(400,{error:'Tarifni tanlang.'});
+      if(bundle){
+        if(body.amount!==packs[body.plan])return send(409,{error:'Paket narxini qayta tekshiring.'});
+        const state=await wallet(rpc,session);
+        if(!state||!Number.isInteger(state.balance))return send(503,{error:'Hamyon tayyor emas. To‘lov qilmang.'});
+      }
       if(owner)return send(400,{error:'Loyiha egasining kirish huquqi faol.'});
       if(body.plan==='go'&&Date.parse(account.premium_until)>Date.now()&&account.subscription_plan!=='go')return send(409,{error:'Go buyurtmasini Premium muddati tugagach oching.'});
-      const row={plan:body.plan,user_sub:session.sub,amount_uzs:prices[body.plan],recipient_key:recipientKey};
+      const row={plan:body.plan,user_sub:session.sub,amount_uzs:bundle?packs[body.plan]:prices[body.plan],recipient_key:recipientKey};
       const findOpen=()=>orders({select,user_sub,state:'in.(draft,pending)',limit:'1'});
       if((await findOpen()).length)return send(409,{error:'Ochiq buyurtmangiz bor.'});
       try{

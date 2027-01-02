@@ -5,11 +5,11 @@ const files = require('./assets.json');
 const uiFs = require('node:fs');
 const uiPath = require('node:path');
 const uiZlib = require('node:zlib');
-for (const [route, name, type] of [['/wolf-scenes.webp','wolf-scenes.webp','image/webp'],['/wolf-study.webp','wolf-study.webp','image/webp'],['/wolf-mobile.webp','wolf-mobile.webp','image/webp'],['/glass.css','glass.css','text/css; charset=utf-8'],...['atlas.js','atlas-bank.js','atlas.css','atlas-offline.html'].map(n=>['/'+n,n,(n.endsWith('.css')?'text/css':n.endsWith('.html')?'text/html':'text/javascript')+'; charset=utf-8']),['/voice.js','voice.js','text/javascript; charset=utf-8'],['/learn','learn.html','text/html; charset=utf-8'],['/fox.js','fox.js','text/javascript; charset=utf-8'],['/fox-data.js','fox-data.cjs','text/javascript; charset=utf-8'],['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/speaking-recorder.js','speaking-recorder.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
+for (const [route, name, type] of [['/wolf-scenes.webp','wolf-scenes.webp','image/webp'],['/wolf-study.webp','wolf-study.webp','image/webp'],['/wolf-mobile.webp','wolf-mobile.webp','image/webp'],['/glass.css','glass.css','text/css; charset=utf-8'],...['atlas.js','atlas-bank.js','atlas.css','atlas-offline.html'].map(n=>['/'+n,n,(n.endsWith('.css')?'text/css':n.endsWith('.html')?'text/html':'text/javascript')+'; charset=utf-8']),['/voice.js','voice.js','text/javascript; charset=utf-8'],['/learn','learn.html','text/html; charset=utf-8'],['/olmos.js','olmos.js','text/javascript; charset=utf-8'],['/fox.js','fox.js','text/javascript; charset=utf-8'],['/fox-data.js','fox-data.cjs','text/javascript; charset=utf-8'],['/','claude-index.html','text/html; charset=utf-8'],['/weekly-questions.js','weekly-questions.js','text/javascript; charset=utf-8'],['/weekly-practice.js','weekly-practice.js','text/javascript; charset=utf-8'],['/free-practice.js','free-practice.js','text/javascript; charset=utf-8'],['/app.js','claude-app.js','text/javascript; charset=utf-8'],['/speaking-recorder.js','speaking-recorder.js','text/javascript; charset=utf-8'],['/privacy','privacy.html','text/html; charset=utf-8'],['/exam-tasks.js','exam-tasks.js','text/javascript; charset=utf-8'],['/auth-client.js','auth-client.js','text/javascript; charset=utf-8'],['/google.js','google-login.js','text/javascript; charset=utf-8'],['/manifest.json','manifest.json','application/manifest+json'],['/sw.js','sw.js','text/javascript; charset=utf-8'],['/install.js','install.js','text/javascript; charset=utf-8'],['/manual-orders.js','manual-orders.js','text/javascript; charset=utf-8'],['/mascot.js','mascot.js','text/javascript; charset=utf-8'],['/onboarding.js','onboarding.js','text/javascript; charset=utf-8'],['/learning-review.js','learning-review.js','text/javascript; charset=utf-8'],...[180,192,512].map(size=>['/icons/icon-'+size+'.png','icons/icon-'+size+'.png','image/png'])]) {
   files[route] = {type, body: uiZlib.brotliCompressSync(uiFs.readFileSync(uiPath.join(__dirname,name)),{params:{[uiZlib.constants.BROTLI_PARAM_QUALITY]:5}}).toString('base64')};
 }
 // One content-versioned academy script. Keep the original files for offline and legacy routes.
-const academyScripts=['/fox-data.js','/atlas-bank.js','/atlas.js','/fox.js'];
+const academyScripts=['/fox-data.js','/atlas-bank.js','/atlas.js','/olmos.js','/fox.js'];
 const academySource=academyScripts.map(route=>uiZlib.brotliDecompressSync(Buffer.from(files[route].body,'base64')).toString()).join('\n;\n');
 files['/study.js']={type:'text/javascript; charset=utf-8',body:uiZlib.brotliCompressSync(Buffer.from(academySource),{params:{[uiZlib.constants.BROTLI_PARAM_QUALITY]:6}}).toString('base64')};
 const lessons = [
@@ -494,7 +494,7 @@ http.createServer(async (req,res)=>{
   const orderRoute=['/api/orders','/api/admin/orders','/api/order-prices'].includes(path);
   const foxApi=['/api/fox-status','/api/fox-miss','/api/fox-room','/api/fox-room/create'].includes(path);
   const foxResults=path==='/api/fox-results'||path==='/api/fox-board'
-  const accountApi=path==='/api/atlas'||path==="/api/fox-cloud"||foxResults||foxApi||(orderRoute&&path!=='/api/order-prices')||['/api/ziyo-chat','/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks','/api/bank-package'].includes(path)||audioFiles.has(path);
+  const accountApi=path==='/api/diamonds'||path==='/api/atlas'||path==="/api/fox-cloud"||foxResults||foxApi||(orderRoute&&path!=='/api/order-prices')||['/api/ziyo-chat','/api/weekly-progress','/api/admin/accounts','/api/results','/api/evaluate','/api/certificates','/api/banks','/api/bank-package'].includes(path)||audioFiles.has(path);
   let accountRow;
   if(accountApi&&session){
     if(session.generation){
@@ -503,6 +503,9 @@ http.createServer(async (req,res)=>{
     }
     if(!accountRow||accountRow.session_generation!==session.generation)session=null;
   }
+  if(path==='/api/diamonds')return require('./diamonds.cjs').handle({
+    req,session,owner:session?.email===ownerEmail,origin,id:session?sign('learn:'+session.sub):null,send,rpc
+  });
   if(path==='/api/atlas'){
     if(!origin||req.headers.origin!==origin)return send(403,{})
     if(!session||req.headers['x-fox-account']!==sign('learn:'+session.sub))return send(401,{})

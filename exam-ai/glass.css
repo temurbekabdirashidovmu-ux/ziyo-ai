@@ -1256,3 +1256,78 @@ main:has(.subscriptions) #google-login:empty:before{content:"Google orqali kiris
  @keyframes studyPraise{0%,100%{transform:translateY(0)}35%,76%{transform:translateY(4px) rotate(4deg)}55%{transform:translateY(-1px)}}
 }
 @media(prefers-reduced-motion:reduce){.aurora :is(.focusSummary,.readerDetails,.gFox,.wdWolf) *{animation:none!important;transition:none!important}}
+
+/* Olmos — account store */
+.aurora .gemEntry,.aurora .gemStore .gemTop,.gemLine{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.aurora .gemEntry{color:inherit;text-decoration:none;min-height:54px;border:1px solid var(--rim);padding:12px 18px;border-radius:18px;background:linear-gradient(105deg,#34dadb2e,#8c7dff28);font-weight:780;margin:13px auto}
+.aurora .gemEntry span{margin-left:auto;font-size:14px;letter-spacing:.01em}
+.gemEntry .gicon:first-child{color:#1ab9cc}
+.aurora .gemStore{width:min(100%,900px);margin:auto;text-align:left;overflow-wrap:anywhere;padding-bottom:90px}
+.aurora .gemStore :is(h1,h2,h3,p,small){color:inherit;text-align:left;margin:0;line-height:1.35}
+.aurora .gemStore h2{margin:18px 0 10px;font-size:21px}
+.aurora .gemStore p{font-size:15px;margin:9px 0}
+.aurora .gemStore button,.aurora .gemStore a.gemLink,.aurora .gemGame button{font-size:15px;font-weight:720;line-height:1.32;min-height:45px;border-radius:14px;padding:10px 13px;margin:0;width:auto;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.aurora .gemStore .gemTop{font-size:13px;letter-spacing:.07em;margin:0 0 12px}
+.gemStore .gemHero,.gemStore .goExchange{display:grid;grid-template-columns:1fr auto;align-items:center;gap:22px;border-radius:24px;padding:24px;border:1px solid var(--rim2)}
+.gemStore .gemHero{color:#fff;position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 60%,#067baf 0%,transparent 50%),linear-gradient(110deg,#191944,#322687 62%,#0b233a);isolation:isolate}
+.gemHero:before,.gemHero:after{content:"";position:absolute;z-index:-1;width:62%;aspect-ratio:1;right:-9%;border:1px solid #defbff43;transform:rotate(30deg);border-radius:37%}
+.gemHero:after{right:3%;transform:rotate(53deg);border-radius:48%}
+.aurora .gemHero small,.aurora .goExchange small{letter-spacing:.12em;font-weight:bold;font-size:12px}
+.aurora .gemHero h1{font-size:clamp(32px,6vw,52px);letter-spacing:-.04em}
+.aurora .gemHero p{margin:0;color:#cfedff}
+.cutGem{display:inline-block;vertical-align:middle;width:1em;aspect-ratio:1.15;clip-path:polygon(0 32%,22% 0,78% 0,100% 32%,50% 100%);background:conic-gradient(from 0deg at 50% 32%,#78fcff 0deg 36deg,#fcffff 36deg 90deg,#18cadf 90deg 138deg,#2b70da 138deg 178deg,#66edff 178deg 220deg,#1199cc 220deg 270deg,#95fcff 270deg 324deg,#41bddd 324deg)}
+.gemArt{position:relative;filter:drop-shadow(0 12px 15px #00beffe0);margin:0 18px}
+.gemArt .cutGem{width:clamp(72px,18vw,124px);transform:rotate(9deg)}
+.gemArt:before,.gemArt:after{content:"✦";position:absolute;top:-16px;right:-10px;color:#fff;font-size:28px;text-shadow:0 0 12px #aff}
+.gemArt:after{top:auto;bottom:5%;left:-12px;font-size:17px}
+@media(prefers-reduced-motion:no-preference){.gemArt{animation:gemFloat 4.6s ease-in-out infinite}@keyframes gemFloat{50%{transform:translateY(-5px) rotate(-5deg)}}}
+.gemStore .goExchange{background:linear-gradient(120deg,#6d50ff30,#a374f918),var(--sheet);margin-top:12px;grid-template-columns:3fr 2fr}
+.aurora .goExchange h2{font-size:29px;margin:2px 0}
+.gemStore .goExchange a{font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.aurora .goExchange progress{display:block;width:100%;margin:0 0 10px;accent-color:#0ed4bf}
+.gemStore .gemEarn{padding:15px 2px;font-size:15px}
+.gemEarn summary{cursor:pointer;font-weight:750;padding:6px 0}
+.gemStore .gemTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#4a378721;padding:4px;border-radius:16px;border:1px solid var(--rim2)}
+.aurora .gemStore .gemTabs button{background:none;border-color:transparent;box-shadow:none}
+.aurora .gemStore :is(button.gemMain,button[aria-pressed=true],a.gemLink){background:linear-gradient(110deg,#6744cf,#4141bd);color:white;box-shadow:inset 0 1px 1px #ffffff4d;border:1px solid #b3afff50}
+.aurora .gemStore a.gemLink{display:block;text-decoration:none}
+.gemGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(188px,100%),1fr));gap:12px}
+.aurora .gemGrid .gemItem{border-radius:20px;border:1px solid var(--rim);background:var(--sheet);padding:17px;display:flex;gap:9px;flex-direction:column;align-items:start;min-width:0}
+.aurora .gemItem h3{font-size:18px}
+.aurora .gemItem small{margin-top:auto;font-size:13px}
+.aurora .gemItem p{font-size:14px;margin:0}
+.aurora .gemItem button,.aurora .gemItem a.gemLink{width:100%}
+.aurora .gemItem .gicon,.aurora .gemItem .cutGem{width:32px;height:30px}
+.aurora .gemPet{font-size:33px}
+.gemSwatch{display:block;width:100%;height:66px;border-radius:12px}
+.aurora [data-sky=lagoon]{background:radial-gradient(ellipse at 80% 110%,#158a89,#11507a 59%,#152450);color:white}
+.aurora [data-sky=dawn]{background:radial-gradient(ellipse at 80% 141%,#ffae79 12%,#b14677 43%,#412062 77%);color:white}
+.aurora [data-sky=cosmos]{background:radial-gradient(1px 1px at 8px 16px,#fff,transparent) 0 0/37px 39px,radial-gradient(ellipse at 80% 10%,#7242cd,#171d48 62%);color:white}
+.aurora [data-sky=spring]{background:linear-gradient(142deg,transparent 55%,#118073 55.5% 65%,transparent 65.5%),linear-gradient(212deg,transparent 50%,#085049 50.5%),linear-gradient(120deg,#16527a,#6dbdc3);color:white}
+.aurora .glassHero[data-sky]:not([data-sky=""]) :is(h1,.gHello,.gHello b){color:#fff}
+.gemSignature{display:inline-flex;gap:6px;align-items:center;padding:5px 9px;border-radius:18px;font-size:14px;max-width:100%;white-space:normal}
+.gHello:has(.gemSignature){flex-wrap:wrap}
+.gemSignature[data-frame=ice]{box-shadow:0 0 0 2px #56e1ff,inset 0 0 16px #59d3ff55}
+.gemSignature[data-frame=sun]{box-shadow:0 0 0 2px #ffc961,inset 0 0 14px #ffc96166}
+.gemSignature[data-frame=iris]{box-shadow:0 0 0 2px #ec82dc,0 0 0 4px #6dcdec}
+.gemLine{border-bottom:1px solid var(--rim);padding:13px 3px}
+.gemLine small{display:block}
+.aurora .gemStore dialog{max-width:min(90vw,410px);border:1px solid #989edd78;background:#151942;color:white;padding:22px;border-radius:22px;box-shadow:0 25px 65px #09072380}
+.aurora .gemStore dialog button{display:block;width:100%;margin-top:10px}
+.gemStore dialog::backdrop{background:#060932a8;backdrop-filter:blur(5px)}
+.aurora .gemGame button{width:100%;margin-top:7px}
+.aurora .gemStore #gemStatus:not(:empty){background:#47bcee26;padding:14px;border-radius:14px}
+@media(max-width:630px){
+ .gemGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .gemStore .goExchange{grid-template-columns:1fr;gap:12px}
+ .gemStore .gemHero,.gemStore .goExchange{padding:16px;gap:9px;border-radius:20px}
+ .aurora .gemStore .gemTabs button{font-size:clamp(11px,3.3vw,14px);padding:8px 1px}
+ .aurora .gemStore .gemTop{letter-spacing:0;font-size:11px}
+ .aurora .gemStore .gemTop button{padding:7px 10px;font-size:13px}
+ .aurora .gemGrid .gemItem{padding:13px}
+ .aurora .gemItem h3{font-size:16px}
+ .aurora .gemEntry{font-size:14px;gap:7px;padding:10px 12px}
+ .aurora .gemEntry span{font-size:12px}
+ .gemArt{margin:0 10px}
+}
+@media(max-width:760px){.aurora .gHello:has(.gemSignature){max-width:calc(100% - 56px);row-gap:8px}.aurora .gHello .gemSignature{font-size:12px;padding:3px 7px}}
